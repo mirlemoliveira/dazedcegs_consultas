@@ -3247,7 +3247,9 @@ const NAV = [
      Tudo fica registrado, com quem fez e quando. */
   const LB = { ceg: 0, estado: 'revisao', busca: '', marcados: new Set(), limite: 200 };
   const PESO_ESTADO_LB = { revisao: 0, aberto: 1, rascunho: 2, liberado: 3, cancelado: 4 };
-  const passaEstadoLB = (s) => LB.estado === 'todos' || (LB.estado === 'nosite' ? noSiteSC(s) : s.estado === LB.estado);
+  /* "Fora do site (ainda não subiu)": rascunho, em aberto ou em revisão que ainda não foi para a Área do Joiner. É o oposto de "No site, sem pagamento aberto". Liberado e cancelado ficam de fora (liberado já aparece para os joiners; cancelado nunca sobe). */
+  const foraDoSiteLB = (s) => !!s && DB.siteOk && s.no_site !== true && (s.estado === 'rascunho' || s.estado === 'aberto' || s.estado === 'revisao');
+  const passaEstadoLB = (s) => LB.estado === 'todos' || (LB.estado === 'nosite' ? noSiteSC(s) : LB.estado === 'fora' ? foraDoSiteLB(s) : s.estado === LB.estado);
   function setsFiltradosLB() {
     const b = semAcento(LB.busca).trim();
     let ss = DB.sets.filter((s) => (!LB.ceg || s.ceg_id === LB.ceg) && passaEstadoLB(s));
@@ -3273,7 +3275,7 @@ const NAV = [
   function htmlListaLB() {
     const ss = setsFiltradosLB(); const mostrar = ss.slice(0, LB.limite);
     const cab = '<div role="row" class="lb-linha lb-cab"><div role="columnheader">Marcar</div><div role="columnheader">Set</div><div role="columnheader">Claims</div><div role="columnheader">Valor total</div><div role="columnheader">Prazo e multa</div><div role="columnheader">Estado</div></div>';
-    if (!ss.length) return '<section class="sc-card" aria-label="Sets"><p class="g-muted" style="margin:0">' + (LB.estado === 'revisao' && !LB.busca && !LB.ceg ? 'Nenhum set esperando liberação agora. Quando um set for enviado para revisão em Sets e Claims, ele aparece aqui.' : 'Nenhum set com esse filtro.') + '</p></section>';
+    if (!ss.length) return '<section class="sc-card" aria-label="Sets"><p class="g-muted" style="margin:0">' + (LB.estado === 'revisao' && !LB.busca && !LB.ceg ? 'Nenhum set esperando liberação agora. Quando um set for enviado para revisão em Sets e Claims, ele aparece aqui.' : (LB.estado === 'fora' && !LB.busca && !LB.ceg ? 'Nenhum set fora do site agora. Tudo o que dá para subir já está no site.' : 'Nenhum set com esse filtro.')) + '</p></section>';
     const prontos = ss.filter(prontoParaLiberarLB).length; const marcaveis = ss.filter(marcavelLB).length;
     const ferr = (marcaveis ? '<button type="button" class="ml-lnk" data-acao="lb-marcar-todos">' + (DB.siteOk ? 'Marcar todos (' + marcaveis + ')' : 'Marcar todos os prontos (' + marcaveis + ')') + '</button>' : '') +
       (DB.siteOk && prontos && prontos < marcaveis ? '<button type="button" class="ml-lnk" data-acao="lb-marcar-prontos">Marcar só os prontos (' + prontos + ')</button>' : '') +
@@ -3329,9 +3331,9 @@ const NAV = [
   function htmlLiberarReal() {
     const cegs = listaCegsSC();
     if (LB.ceg && !IX.ceg.has(LB.ceg)) LB.ceg = 0;
-    if (!DB.siteOk && (LB.estado === 'nosite' || LB.estado === 'cancelado')) LB.estado = 'revisao';
+    if (!DB.siteOk && (LB.estado === 'nosite' || LB.estado === 'cancelado' || LB.estado === 'fora')) LB.estado = 'revisao';
     if (!DB.abertoOk && LB.estado === 'aberto') LB.estado = 'revisao';
-    const estados = [['revisao', 'Em revisão']].concat(DB.abertoOk ? [['aberto', 'Set em aberto']] : []).concat([['rascunho', 'Rascunho']]).concat(DB.siteOk ? [['nosite', 'No site, sem pagamento aberto']] : []).concat([['liberado', 'Liberado']]).concat(DB.siteOk ? [['cancelado', 'Cancelado']] : []).concat([['todos', 'Todos']]);
+    const estados = [['revisao', 'Em revisão']].concat(DB.abertoOk ? [['aberto', 'Set em aberto']] : []).concat([['rascunho', 'Rascunho']]).concat(DB.siteOk ? [['fora', 'Fora do site (ainda não subiu)']] : []).concat(DB.siteOk ? [['nosite', 'No site, sem pagamento aberto']] : []).concat([['liberado', 'Liberado']]).concat(DB.siteOk ? [['cancelado', 'Cancelado']] : []).concat([['todos', 'Todos']]);
     return '<main class="sc-main" id="lb-main"><header class="sc-cab"><div><h1>Liberar pagamento</h1><p class="sc-sub">' + (DB.abertoOk ? 'Escolha os sets e confirme. Colocar em aberto mostra o set na página Sets Abertos; subir para o site leva o set fechado para a Área do Joiner, sem abrir o pagamento; liberar abre o pagamento para quem pegou as vagas.' : DB.siteOk ? 'Escolha os sets e confirme. Subir para o site mostra o set aos joiners sem abrir o pagamento; liberar abre o pagamento para quem pegou as vagas.' : 'Escolha os sets e confirme. Depois de liberar, o pagamento fica aberto para quem pegou as vagas.') + '</p></div><div class="sc-chips"><span class="g-chip violeta">Somente administradora</span></div></header>' +
       '<section class="sc-card" aria-label="Filtros"><div class="sc-sel">' +
       '<div class="cs-campo"><label for="f-ceg">CEG</label><select id="f-ceg" data-lb="ceg"><option value="">Todas as CEGs</option>' + cegs.map((c) => opcaoSC(c.id, c.nome, c.id === LB.ceg)).join('') + '</select></div>' +
