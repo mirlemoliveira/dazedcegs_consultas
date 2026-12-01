@@ -1920,6 +1920,11 @@
 <script>
   const API_URL = 'https://dazedcegs-backend.onrender.com/exec';
   const IMG_FOLDER = '../imagens/';
+  // Foto enviada pela GOM no painel (tela "Fotos Pobs"): o servidor manda `fotoUrl` só quando existe (a do membro; se ele não tem, a do set).
+  // Só aceito o endereço público do Supabase neste formato: https://<projeto>.supabase.co/storage/v1/object/public/pobs-fotos/<CEG>/<POB>/<arquivo>.jpg
+  // Qualquer outra coisa é ignorada e a página usa as fotos antigas da pasta imagens, como sempre. Se a foto nova não carregar, também cai nas antigas.
+  const FOTO_NOVA_OK = /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/pobs-fotos\/[a-z0-9-]+\/[a-z0-9-]+\/(?:principal|m-[a-z0-9-]+)-[0-9]{10,16}\.jpg$/;
+  function fotoNova(p) { return p && typeof p.fotoUrl === 'string' && FOTO_NOVA_OK.test(p.fotoUrl) ? p.fotoUrl : ''; }
   let PAGE_SIZE = 12;
 
 
@@ -2411,8 +2416,11 @@
 
   function thumbHtml(p) {
     const slug = p.pobSlug || '';
-    if (!slug) return '';
+    const nova = fotoNova(p);
+    if (!slug && !nova) return '';
     const folder = p.imgFolder ? IMG_FOLDER + p.imgFolder + '/' : IMG_FOLDER;
+    // foto nova: data-ext-idx="-1" faz o 1º erro cair em .png, depois .jpg e .jpeg (as fotos antigas)
+    if (nova) return `<img src="${nova}" alt="${p.pob || ''}" data-slug="${slug}" data-folder="${p.imgFolder || ''}" data-ext-idx="-1" onerror="window.__tryNextExt(this)" />`;
     const imgSrc = folder + slug + '.png';
     return `<img src="${imgSrc}" alt="${p.pob || ''}" data-slug="${slug}" data-folder="${p.imgFolder || ''}" data-ext-idx="0" onerror="window.__tryNextExt(this)" />`;
   }
@@ -2423,12 +2431,17 @@
 
   function carouselHtml(p) {
     const slug = p.pobSlug || '';
-    if (!slug) return '<div class="order-thumb-empty"></div>';
+    const nova = fotoNova(p);
+    if (!slug && !nova) return '<div class="order-thumb-empty"></div>';
     const folder = p.imgFolder ? IMG_FOLDER + p.imgFolder + '/' : IMG_FOLDER;
     const cid = 'car' + (carouselSeq++);
+    // foto nova: uma só foto (sem procurar -2, -3...); se ela não carregar, __carouselImgFallback volta para as fotos antigas
+    const primeira = nova
+      ? `<img src="${nova}" alt="${p.pob || ''}" data-nova="1" onerror="window.__carouselImgFallback(this,'${cid}')" />`
+      : `<img src="${folder}${slug}-1.png" alt="${p.pob || ''}" onerror="window.__carouselImgFallback(this,'${cid}')" />`;
     return `
       <div class="carousel-track" id="${cid}" data-folder="${folder}" data-slug="${slug}" data-count="1">
-        <div class="carousel-slide"><img src="${folder}${slug}-1.png" alt="${p.pob || ''}" onerror="window.__carouselImgFallback(this,'${cid}')" /></div>
+        <div class="carousel-slide">${primeira}</div>
       </div>
       <button type="button" class="carousel-arrow prev" style="display:none;" onclick="window.__carouselNav('${cid}',-1)" aria-label="Anterior">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M15 18l-6-6 6-6"/></svg>
@@ -2484,6 +2497,14 @@
     if (!track) return;
     const folder = track.dataset.folder;
     const slug = track.dataset.slug;
+    if (imgEl.dataset.nova === '1') {   // a foto nova não carregou: volta para as fotos antigas, na ordem de sempre (-1.png, .png, .jpg, .jpeg)
+      delete imgEl.dataset.nova;
+      if (slug) { imgEl.src = `${folder}${slug}-1.png`; return; }
+      const wrapNova = imgEl.closest('.product-photo');
+      if (wrapNova) wrapNova.style.background = 'var(--purple-tint)';
+      imgEl.remove();
+      return;
+    }
     if (!imgEl.dataset.fallenBack) {
       imgEl.dataset.fallenBack = '1';
       imgEl.onerror = function() { window.__carouselExtFallback(imgEl); };
@@ -2609,7 +2630,7 @@
           const baseImg = track.querySelector('img');
           if (baseImg) {
             baseImg.addEventListener('load', () => {
-              if (!baseImg.dataset.fallenBack) enhanceCarousel(track.id, folder, slug);
+              if (!baseImg.dataset.fallenBack && baseImg.dataset.nova !== '1') enhanceCarousel(track.id, folder, slug);
             }, { once: true });
           }
         }
@@ -2760,7 +2781,7 @@
     const slug = imgEl.getAttribute('data-slug');
     const folderAttr = imgEl.getAttribute('data-folder') || '';
     const folder = folderAttr ? IMG_FOLDER + folderAttr + '/' : IMG_FOLDER;
-    if (idx < exts.length) {
+    if (slug && idx < exts.length) {
       imgEl.setAttribute('data-ext-idx', String(idx));
       imgEl.src = folder + slug + '.' + exts[idx];
     } else {
@@ -3006,6 +3027,8 @@
 
 
   function itemImgSrc(p) {
+    const nova = fotoNova(p);
+    if (nova) return nova;
     const slug = p.pobSlug || '';
     if (!slug) return '';
     return itemImgFolder(p) + slug + '-1.png';
@@ -3016,7 +3039,9 @@
     const stage = parseInt(imgEl.dataset.stage || '0', 10);
     const folder = imgEl.dataset.folder;
     const slug = imgEl.dataset.slug;
+    if (imgEl.dataset.nova === '1' && !slug) { imgEl.onerror = null; imgEl.style.opacity = 0; return; }
     const stages = [
+      ...(imgEl.dataset.nova === '1' ? [folder + slug + '-1.png'] : []),   // foto nova que não carregou: segue a ordem das antigas
       folder + slug + '.png',
       folder + slug + '-1.jpg',
       folder + slug + '.jpg',
@@ -3034,9 +3059,28 @@
   };
 
 
+  // A foto nova fica em outro endereço (Supabase) e o atributo "download" não vale entre sites: baixa como arquivo pelo navegador e, se não der, abre a foto em outra aba.
+  async function baixarFotoNova(url, p) {
+    try {
+      const resp = await fetch(url, { mode: 'cors' });
+      if (!resp.ok) throw new Error('http ' + resp.status);
+      const objUrl = URL.createObjectURL(await resp.blob());
+      const a = document.createElement('a');
+      a.href = objUrl;
+      a.download = (p.pobSlug || 'item') + '.jpg';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(() => URL.revokeObjectURL(objUrl), 10000);
+    } catch (err) {
+      window.open(url, '_blank', 'noopener');
+    }
+  }
+
   function downloadFoto(p) {
     const src = itemImgSrc(p);
     if (!src) return;
+    if (fotoNova(p)) { baixarFotoNova(src, p); return; }
     const a = document.createElement('a');
     a.href = src;
     a.download = (p.pobSlug || 'item') + '.png';
@@ -3128,7 +3172,7 @@
     const items = allPedidos.filter(p => selectedUids.has(p.__uid));
     compareGrid.innerHTML = items.map(p => `
       <div class="compare-item">
-        <img src="${itemImgSrc(p)}" data-folder="${itemImgFolder(p)}" data-slug="${p.pobSlug || ''}" data-stage="0" alt="${p.pob || ''}" onerror="window.__itemImgFallback(this);">
+        <img src="${itemImgSrc(p)}" data-folder="${itemImgFolder(p)}" data-slug="${p.pobSlug || ''}" data-stage="0" ${fotoNova(p) ? 'data-nova="1" ' : ''}alt="${p.pob || ''}" onerror="window.__itemImgFallback(this);">
         <h4>${p.pob || 'Item'}</h4>
         <div class="cr"><span>Membro</span><span>${(p.membro || '-').toUpperCase()}</span></div>
         <div class="cr"><span>CEG</span><span>${p.ceg || '-'}</span></div>
