@@ -190,6 +190,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 .lb-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 .lb-ferr{display:inline-flex;flex-wrap:wrap;gap:4px}
 .lb-av{color:var(--warn-ink)}
+.lb-dica{margin:0 0 12px;padding:12px 16px;border-radius:12px;background:var(--band);font-size:14px;line-height:1.5}
 .ini-duas{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(360px,100%),1fr));gap:24px;align-items:start}
 .ini-lista{display:flex;flex-direction:column}
 .ini-linha{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line)}
@@ -2965,9 +2966,9 @@ const NAV = [
     }
     if (set.estado === 'liberado') return '<div class="sc-site" id="sc-site"><div>Este set está no site com o <strong>pagamento aberto</strong>.</div></div>';
     const no = set.no_site === true;
-    const txt = no ? '<strong>No site' + (set.no_site_em ? ' desde ' + momentoBR(set.no_site_em) : '') + '.</strong> Os joiners veem o set e quem pegou cada vaga, mas ainda não podem pagar. O pagamento só abre quando você libera.'
+    const txt = no ? '<strong>No site' + (set.no_site_em ? ' desde ' + momentoBR(set.no_site_em) : '') + '.</strong> Os joiners veem o set e quem pegou cada vaga, mas ainda não podem pagar. O pagamento só abre quando você libera. O set já conta como fechado e certo: você libera quando quiser' + (temPerm(S.sessao, 'liberar_pagamento') ? ', em Liberar pagamento (mesmo que ainda tenha aviso de conferência).' : '.')
       : '<strong>Ainda fora do site.</strong> Os joiners não veem este set. Para mostrar o set e quem pegou cada vaga, suba para o site: o pagamento continua fechado até você liberar.';
-    const bt = (podeSubirSC() ? '<button type="button" class="g-btn' + (no ? '' : ' primario') + '" data-acao="' + (no ? 'sc-site-tirar' : 'sc-site-subir') + '">' + (no ? 'Tirar do site' : 'Subir para o site') + '</button>' : '') +
+    const bt = (no && temPerm(S.sessao, 'liberar_pagamento') ? '<a class="g-btn primario" href="#/painel/liberar">Ir para Liberar pagamento</a>' : '') + (podeSubirSC() ? '<button type="button" class="g-btn' + (no ? '' : ' primario') + '" data-acao="' + (no ? 'sc-site-tirar' : 'sc-site-subir') + '">' + (no ? 'Tirar do site' : 'Subir para o site') + '</button>' : '') +
       (podeCancelarSC() ? '<button type="button" class="g-btn" data-acao="sc-set-cancelar">Cancelar set</button>' : '');
     return '<div class="sc-site' + (no ? ' no-site' : '') + '" id="sc-site"><div>' + txt + '</div>' + (bt ? '<div class="cs-acoes">' + bt + '</div>' : '') + '</div>';
   }
@@ -3094,7 +3095,11 @@ const NAV = [
     const n = preenchidasSC(vs); const av = vs.filter(temAvisoSC).length;
     if (set.estado === 'rascunho' || set.estado === 'aberto') {
       const pode = n > 0 && av === 0 && (temPerm(S.sessao, 'criar_sets') || temPerm(S.sessao, 'anotar_claims'));
-      const msg = av > 0 ? 'Resolva ' + plm(av, 'aviso', 'avisos') + ' para enviar o set para revisão.' : (n === 0 ? 'Anote pelo menos um claim para enviar o set para revisão.' : 'Tudo conferido. Pode enviar o set para revisão.');
+      /* 02/12: set no site conta como fechado e certo, então libera mesmo com aviso. A dica só cita "Liberar pagamento" para quem tem essa permissão; e só oferece "subir" para quem pode subir. */
+      const dicaSite = !DB.siteOk ? '' : (set.no_site === true
+        ? ' Como o set já está no site, ' + (temPerm(S.sessao, 'liberar_pagamento') ? 'dá para liberar o pagamento mesmo com aviso (em Liberar pagamento).' : 'quem libera o pagamento pode liberar mesmo com aviso.')
+        : (podeSubirSC() ? ' Ou suba o set para o site: set no site pode ser liberado mesmo com aviso.' : ''));
+      const msg = av > 0 ? 'Resolva ' + plm(av, 'aviso', 'avisos') + ' para enviar o set para revisão.' + dicaSite : (n === 0 ? 'Anote pelo menos um claim para enviar o set para revisão.' : 'Tudo conferido. Pode enviar o set para revisão.');
       return '<div class="sc-rodape" id="sc-rodape"><div class="cs-acoes"><button type="button" class="g-btn primario" data-acao="sc-enviar-revisao"' + (pode ? '' : ' disabled') + '>Enviar para revisão</button></div><p class="cs-nota" id="sc-rodape-msg">' + msg + '</p></div>';
     }
     if (set.estado === 'revisao') {
@@ -3784,7 +3789,8 @@ const NAV = [
   const PESO_ESTADO_LB = { revisao: 0, aberto: 1, rascunho: 2, liberado: 3, cancelado: 4 };
   /* "Fora do site (ainda não subiu)": rascunho, em aberto ou em revisão que ainda não foi para a Área do Joiner. É o oposto de "No site, sem pagamento aberto". Liberado e cancelado ficam de fora (liberado já aparece para os joiners; cancelado nunca sobe). */
   const foraDoSiteLB = (s) => !!s && DB.siteOk && s.no_site !== true && (s.estado === 'rascunho' || s.estado === 'aberto' || s.estado === 'revisao');
-  const passaEstadoLB = (s) => LB.estado === 'todos' || (LB.estado === 'nosite' ? noSiteSC(s) : LB.estado === 'fora' ? foraDoSiteLB(s) : s.estado === LB.estado);
+  /* "Prontos para liberar" junta, de qualquer estado, os sets que já podem abrir o pagamento (com claim e sem aviso). Vem depois da definição de prontoParaLiberarLB, que é usada só quando a função roda. */
+  const passaEstadoLB = (s) => LB.estado === 'todos' || (LB.estado === 'prontos' ? prontoParaLiberarLB(s) : LB.estado === 'nosite' ? noSiteSC(s) : LB.estado === 'fora' ? foraDoSiteLB(s) : s.estado === LB.estado);
   const porNomeSetLB = (x, y) => semAcento(nomePobSC(x.pob_id)).localeCompare(semAcento(nomePobSC(y.pob_id))) || (x.numero - y.numero);
   /* os sets que passam na CEG e no estado escolhidos: é daqui que saem as opções das setinhas de POB e de Set (nunca uma opção que deixaria a lista vazia) */
   const setsDoEstadoLB = () => DB.sets.filter((s) => (!LB.ceg || s.ceg_id === LB.ceg) && passaEstadoLB(s));
@@ -3805,7 +3811,7 @@ const NAV = [
     return opcaoSC('', 'Todas as POBs', !LB.pob) + opcoesPorCegSC(itens);
   }
   function opcoesSetLB() {
-    const mistos = LB.estado === 'todos' || LB.estado === 'fora' || LB.estado === 'nosite';   /* com estados misturados, o estado aparece no nome */
+    const mistos = LB.estado === 'todos' || LB.estado === 'fora' || LB.estado === 'nosite' || LB.estado === 'prontos';   /* com estados misturados, o estado aparece no nome */
     const itens = setsDoEstadoLB().filter((s) => !LB.pob || s.pob_id === LB.pob).sort(porNomeSetLB)
       .map((s) => ({ ceg: s.ceg_id, v: s.id, t: (LB.pob ? 'Set ' + s.numero : nomePobSC(s.pob_id) + ', Set ' + s.numero) + (mistos && ROT_SET[s.estado] ? ' · ' + ROT_SET[s.estado] : ''), sel: s.id === LB.set }));
     return opcaoSC('', 'Todos os sets', !LB.set) + opcoesPorCegSC(itens);
@@ -3815,8 +3821,22 @@ const NAV = [
     const p = $('#f-pob'); if (p) p.innerHTML = opcoesPobLB();
     const s = $('#f-set'); if (s) s.innerHTML = opcoesSetLB();
   }
-  const prontoParaLiberarLB = (s) => s.estado === 'revisao' && !vagasDoSetSC(s.id).some(temAvisoSC) && preenchidasSC(vagasDoSetSC(s.id)) > 0;
-  /* quais sets podem ser marcados: com a opção do site, qualquer set em rascunho ou em revisão; sem ela (antes do SQL 05), só os prontos para liberar */
+  /* "Pronto para liberar": set que ainda não foi liberado nem cancelado (anotando claims, em aberto ou em revisão), com pelo menos um claim e nenhum aviso para resolver.
+     O banco já libera set em qualquer um desses três estados (gom_liberar_sets e gom_liberar_sets_ja_pagos); "Enviar para revisão" é uma etapa a mais, não é obrigatória.
+     02/12: set que a dona SUBIU para o site conta como fechado e certo ("se subiu, está certo; se precisar mudar, eu mudo depois"): os avisos de conferência não atrapalham.
+     Na hora de liberar, a tela marca esses avisos como conferidos (gom_confirmar_claim, um registro por vaga, só muda a conferência) e depois libera. Set que ainda não subiu continua exigindo "sem aviso". */
+  const ESTADOS_LIBERAVEIS_LB = ['rascunho', 'aberto', 'revisao'];
+  const podeConferirLB = () => temPerm(S.sessao, 'anotar_claims');
+  const avisosDoSetLB = (s) => vagasDoSetSC(s.id).filter(temAvisoSC);
+  const prontoParaLiberarLB = (s) => {
+    if (ESTADOS_LIBERAVEIS_LB.indexOf(s.estado) < 0) return false;
+    const vs = vagasDoSetSC(s.id);
+    if (preenchidasSC(vs) === 0) return false;
+    return !vs.some(temAvisoSC) || (DB.siteOk && s.no_site === true && podeConferirLB());
+  };
+  /* os prontos que têm aviso (só os que já estão no site): os avisos deles serão marcados como conferidos ao liberar */
+  const comAvisoParaConferirLB = (sets) => sets.filter((s) => avisosDoSetLB(s).length > 0);
+  /* quais sets podem ser marcados: com a opção do site, qualquer set em rascunho, em aberto ou em revisão; sem ela (antes do SQL 05), só os prontos para liberar */
   const marcavelLB = (s) => (DB.siteOk ? (s.estado === 'rascunho' || s.estado === 'aberto' || s.estado === 'revisao') : prontoParaLiberarLB(s));
   const totalSetLB = (s) => vagasDoSetSC(s.id).filter((v) => v.joiner_handle).reduce((t, v) => t + (v.valor === null || v.valor === undefined ? 0 : Number(v.valor)), 0);
   function linhaSetLB(s) {
@@ -3825,16 +3845,28 @@ const NAV = [
     const multa = Number(s.multa_dia || 0);
     const claims = n === vs.length ? String(n) : n + ' de ' + vs.length;
     const falta = n === vs.length || s.estado === 'cancelado' ? '' : '<div class="ml-meta">faltam ' + plm(vs.length - n, 'vaga', 'vagas') + '</div>';
-    const obs = av && aberto ? '<div class="ml-meta lb-av">' + plm(av, 'aviso', 'avisos') + ' para resolver</div>' : '';
+    const obs = av && aberto ? '<div class="ml-meta lb-av">' + plm(av, 'aviso', 'avisos') + (prontoParaLiberarLB(s) ? ', conferidos ao liberar' : ' para resolver') + '</div>' : '';
     const check = '<input type="checkbox" class="mlp-check" data-lb="marca" data-id="' + s.id + '" aria-label="Selecionar ' + nome + '"' + (LB.marcados.has(s.id) ? ' checked' : '') + (marcavelLB(s) ? '' : ' disabled') + '>';
     return '<div role="row" class="lb-linha"><div role="cell">' + check + '</div><div role="cell"><div><strong>' + nome + '</strong></div><div class="ml-meta">' + esc(nomeCegSC(s.ceg_id)) + '</div></div><div role="cell" data-rot="Claims">' + claims + falta + obs + '</div>' +
       '<div role="cell" data-rot="Valor total">' + (n ? brl(totalSetLB(s)) : '—') + '</div><div role="cell" data-rot="Prazo e multa"><div>' + (s.prazo ? dataCurta(s.prazo) + ' às ' + horaCurta(s.hora_limite) : 'sem prazo') + '</div><div class="ml-meta">' + (multa ? brl(multa) + ' por dia' + (s.multa_por_item ? ' por item' : '') : 'sem multa') + '</div></div>' +
-      '<div role="cell">' + chipSet(s) + (s.estado !== 'liberado' ? '<button type="button" class="sc-mini" data-acao="sc-abrir-set" data-id="' + s.id + '" aria-label="Abrir ' + nome + '">Abrir</button>' : '') + '</div></div>';
+      '<div role="cell">' + chipSet(s) + (s.estado === 'rascunho' ? '<span class="g-chip">Anotando claims</span>' : '') + (s.estado !== 'liberado' ? '<button type="button" class="sc-mini" data-acao="sc-abrir-set" data-id="' + s.id + '" aria-label="Abrir ' + nome + '">Abrir</button>' : '') + '</div></div>';
   }
-  function htmlListaLB() {
+  /* Na vista "Em revisão" (a que abre sozinha), avisa dos sets prontos que não passaram por revisão e leva para eles com um clique:
+     assim, quem não usa a revisão não acha que não há nada para liberar. Conta só o que está nos filtros de CEG, POB e Set. */
+  function prontosForaDaRevisaoLB() {
+    return DB.sets.filter((s) => s.estado !== 'revisao' && (!LB.ceg || s.ceg_id === LB.ceg) && (!LB.pob || s.pob_id === LB.pob) && (!LB.set || s.id === LB.set) && prontoParaLiberarLB(s)).length;
+  }
+  function htmlDicaProntosLB() {
+    if (LB.estado !== 'revisao') return '';
+    const n = prontosForaDaRevisaoLB(); if (!n) return '';
+    return '<p class="lb-dica" id="lb-dica">Fora da revisão, ' + (n === 1 ? 'há <strong>1 set pronto para liberar</strong> (por exemplo, um set que você subiu para o site).' : 'há <strong>' + n + ' sets prontos para liberar</strong> (por exemplo, sets que você subiu para o site).') +
+      ' <button type="button" class="ml-lnk" data-acao="lb-ver-prontos">' + (n === 1 ? 'Ver o set pronto' : 'Ver os sets prontos') + '</button></p>';
+  }
+  function htmlListaLB() { return htmlDicaProntosLB() + htmlTabelaLB(); }
+  function htmlTabelaLB() {
     const ss = setsFiltradosLB(); const mostrar = ss.slice(0, LB.limite);
     const cab = '<div role="row" class="lb-linha lb-cab"><div role="columnheader">Marcar</div><div role="columnheader">Set</div><div role="columnheader">Claims</div><div role="columnheader">Valor total</div><div role="columnheader">Prazo e multa</div><div role="columnheader">Estado</div></div>';
-    if (!ss.length) return '<section class="sc-card" aria-label="Sets"><p class="g-muted" style="margin:0">' + (LB.estado === 'revisao' && semFiltroLB() ? 'Nenhum set esperando liberação agora. Quando um set for enviado para revisão em Sets e Claims, ele aparece aqui.' : (LB.estado === 'fora' && semFiltroLB() ? 'Nenhum set fora do site agora. Tudo o que dá para subir já está no site.' : 'Nenhum set com esse filtro.')) + '</p></section>';
+    if (!ss.length) return '<section class="sc-card" aria-label="Sets"><p class="g-muted" style="margin:0">' + (LB.estado === 'revisao' && semFiltroLB() ? 'Nenhum set esperando liberação agora. Quando um set for enviado para revisão em Sets e Claims, ele aparece aqui.' : (LB.estado === 'fora' && semFiltroLB() ? 'Nenhum set fora do site agora. Tudo o que dá para subir já está no site.' : (LB.estado === 'prontos' && semFiltroLB() ? 'Nenhum set pronto para liberar agora. O set fica pronto quando tem pelo menos um claim e nenhum aviso para resolver, ou quando já está no site.' : 'Nenhum set com esse filtro.'))) + '</p></section>';
     const prontos = ss.filter(prontoParaLiberarLB).length; const marcaveis = ss.filter(marcavelLB).length;
     const ferr = (marcaveis ? '<button type="button" class="ml-lnk" data-acao="lb-marcar-todos">' + (DB.siteOk ? 'Marcar todos (' + marcaveis + ')' : 'Marcar todos os prontos (' + marcaveis + ')') + '</button>' : '') +
       (DB.siteOk && prontos && prontos < marcaveis ? '<button type="button" class="ml-lnk" data-acao="lb-marcar-prontos">Marcar só os prontos (' + prontos + ')</button>' : '') +
@@ -3850,7 +3882,7 @@ const NAV = [
     const tirar = DB.siteOk ? marc.filter((s) => s.no_site === true) : [];
     const abrir = DB.abertoOk ? marc.filter((s) => s.estado === 'rascunho' || s.estado === 'revisao') : [];   /* podem ser colocados em aberto */
     const fechar = DB.abertoOk ? marc.filter((s) => s.estado === 'aberto') : [];   /* podem ser tirados de aberto */
-    if (!marc.length) return { n: 0, marc, sel, subir, tirar, abrir, fechar, titulo: 'Nenhum set escolhido', texto: DB.abertoOk ? 'Marque os sets que você quer liberar para pagamento, colocar em aberto ou subir para o site.' : DB.siteOk ? 'Marque os sets que você quer liberar para pagamento ou subir para o site.' : 'Marque os sets em revisão que você quer liberar para pagamento.' };
+    if (!marc.length) return { n: 0, marc, sel, subir, tirar, abrir, fechar, conferir: [], nAvisos: 0, titulo: 'Nenhum set escolhido', texto: DB.abertoOk ? 'Marque os sets que você quer liberar para pagamento, colocar em aberto ou subir para o site.' : DB.siteOk ? 'Marque os sets que você quer liberar para pagamento ou subir para o site.' : 'Marque os sets em revisão que você quer liberar para pagamento.' };
     let claims = 0; let total = 0; const prazos = []; const multas = [];
     sel.forEach((s) => {
       claims += preenchidasSC(vagasDoSetSC(s.id)); total += totalSetLB(s);
@@ -3862,21 +3894,46 @@ const NAV = [
     const prazosTxt = lista.length > 1 ? lista.slice(0, -1).join(', ') + ' e ' + lista[lista.length - 1] : lista[0];
     const multaTxt = multas.length === 1 ? 'Multa: ' + multas[0] + ', depois do prazo.' : 'Multas diferentes entre os sets.';
     const detalhe = pl(claims, 'claim', 'claims') + ', no valor total de ' + brl(total) + '. Prazos: ' + prazosTxt + '. ' + multaTxt;
-    if (!DB.siteOk) return { n: sel.length, marc, sel, subir, tirar, abrir, fechar, sets: sel, claims, total, titulo: 'Você vai liberar ' + pl(sel.length, 'set', 'sets'), texto: detalhe };
+    if (!DB.siteOk) return { n: sel.length, marc, sel, subir, tirar, abrir, fechar, conferir: [], nAvisos: 0, sets: sel, claims, total, titulo: 'Você vai liberar ' + pl(sel.length, 'set', 'sets'), texto: detalhe, textoBase: detalhe };
     const naoProntos = marc.length - sel.length;
+    const conferir = comAvisoParaConferirLB(sel); const nAvisos = conferir.reduce((n, x) => n + avisosDoSetLB(x).length, 0);
     const partes = [];
     if (sel.length) partes.push('Prontos para liberar o pagamento: ' + pl(sel.length, 'set', 'sets') + ' (' + detalhe + ')');
     if (naoProntos) {
       const jaNoSite = marc.filter((s) => !prontoParaLiberarLB(s) && s.no_site === true).length; const podeSubir = naoProntos - jaNoSite;
       const destino = podeSubir && jaNoSite ? ': ' + (podeSubir === 1 ? '1 pode subir para o site' : podeSubir + ' podem subir para o site') + ' e ' + (jaNoSite === 1 ? '1 já está no site' : jaNoSite + ' já estão no site')
         : (podeSubir ? ': ' + (podeSubir === 1 ? 'ele pode' : 'eles podem') + ' subir para o site' : ': ' + (jaNoSite === 1 ? 'ele já está no site' : 'eles já estão no site'));
-      partes.push((naoProntos === 1 ? '1 set ainda não está pronto' : naoProntos + ' sets ainda não estão prontos') + ' para liberar (em preenchimento, com avisos ou sem claims)' + destino + '.');
+      partes.push((naoProntos === 1 ? '1 set ainda não está pronto' : naoProntos + ' sets ainda não estão prontos') + ' para liberar (sem claim ou com avisos para resolver)' + destino + '.');
+      /* set com claim e aviso: fora do site, fica pronto quando sobe (subir = "está certo"); no site, só falta a permissão de conferir os avisos */
+      const comAviso = (s) => !prontoParaLiberarLB(s) && ESTADOS_LIBERAVEIS_LB.indexOf(s.estado) >= 0 && preenchidasSC(vagasDoSetSC(s.id)) > 0 && avisosDoSetLB(s).length > 0;
+      const porSubir = marc.filter((s) => comAviso(s) && s.no_site !== true).length; const semPermissao = marc.filter((s) => comAviso(s) && s.no_site === true).length;
+      if (porSubir) partes.push((porSubir === 1 ? 'O set com aviso fica pronto' : 'Os sets com aviso ficam prontos') + ' depois que ' + (porSubir === 1 ? 'sobe' : 'sobem') + ' para o site.');
+      if (semPermissao) partes.push('Para liberar set com aviso é preciso a permissão de anotar claims.');
     }
-    return { n: sel.length, marc, sel, subir, tirar, abrir, fechar, sets: sel, claims, total, titulo: pl(marc.length, 'set marcado', 'sets marcados'), texto: partes.join(' ') };
+    const frase = fraseAvisosLB(sel.length, conferir, nAvisos);
+    return { n: sel.length, marc, sel, subir, tirar, abrir, fechar, conferir, nAvisos, sets: sel, claims, total, titulo: pl(marc.length, 'set marcado', 'sets marcados'), texto: (frase ? partes.slice(0, 1).concat([frase], partes.slice(1)) : partes).join(' '), textoBase: partes.join(' ') };
+  }
+  /* "Ele já está no site e tem 2 avisos de conferência: os avisos serão marcados como conferidos ao liberar." (só quando algum dos prontos tem aviso) */
+  const fraseAvisosLB = (nSel, conferir, nAv) => (!conferir.length ? '' : (nSel === 1 ? 'Ele já está no site e tem ' : (conferir.length === nSel ? 'Todos já estão no site e têm ' : (conferir.length === 1 ? '1 deles já está no site e tem ' : conferir.length + ' deles já estão no site e têm '))) + plm(nAv, 'aviso', 'avisos') + ' de conferência: ' + (nAv === 1 ? 'o aviso será marcado como conferido' : 'os avisos serão marcados como conferidos') + ' ao liberar.');
+  /* a janela de liberar explica os avisos (e quais sets) antes de confirmar */
+  function blocoAvisosLB(r) {
+    if (!r.conferir || !r.conferir.length) return '';
+    const lista = '<ul class="g-lista">' + r.conferir.slice(0, 6).map((s) => '<li>' + esc(nomePobSC(s.pob_id) + ', Set ' + s.numero) + ' · ' + plm(avisosDoSetLB(s).length, 'aviso', 'avisos') + '</li>').join('') + (r.conferir.length > 6 ? '<li>e mais ' + plm(r.conferir.length - 6, 'set', 'sets') + '</li>' : '') + '</ul>';
+    return '<p style="margin:0 0 6px"><strong>' + (r.conferir.length === 1 ? 'Este set já está no site e tem ' : 'Estes sets já estão no site e têm ') + plm(r.nAvisos, 'aviso', 'avisos') + ' de conferência</strong> (por exemplo, a mesma pessoa em várias vagas ou o final do telefone diferente do cadastro). Ao liberar, ' + (r.nAvisos === 1 ? 'o aviso fica marcado como conferido' : 'os avisos ficam marcados como conferidos') + ', com um registro por vaga. Se precisar mudar algo, você edita depois em Sets e Claims.</p>' + lista;
+  }
+  /* marca os avisos como conferidos, um por vez (gom_confirmar_claim só muda a conferência da vaga e registra). Se algum falhar, para antes de liberar. */
+  async function conferirAvisosLB(vagas) {
+    let n = 0;
+    for (const id of vagas) {
+      const c = await rpc('gom_confirmar_claim', { p_vaga: id });
+      if (!c.ok) return { ok: false, n, msg: 'Não consegui conferir os avisos: ' + c.msg + ' Nada foi liberado.' + (n ? ' ' + plm(n, 'aviso já ficou conferido', 'avisos já ficaram conferidos') + ' (aparece em Últimas mudanças).' : '') };
+      n += 1;
+    }
+    return { ok: true, n };
   }
   function htmlResumoLB() {
     const r = resumoLB();
-    const notaLiberar = r.n ? '<p class="cs-nota" style="margin-top:10px">Liberar não marca ninguém como pago: só abre o pagamento.' + (DB.siteOk ? ' Se o set ainda não estava no site, ele passa a aparecer para os joiners.' : '') + ' Depois de liberar, as ADMs não editam valor nem dono dos claims; só você. A ação fica registrada com data e hora, e dá para desfazer em Sets e Claims (Últimas mudanças) enquanto nenhum pagamento tiver chegado.</p>' : '';
+    const notaLiberar = r.n ? '<p class="cs-nota" style="margin-top:10px">Liberar não marca ninguém como pago: só abre o pagamento.' + (DB.siteOk ? ' Se o set ainda não estava no site, ele passa a aparecer para os joiners.' : '') + (r.sel.some((s) => s.estado === 'aberto') ? ' Set que está em aberto deixa de aparecer na página Sets Abertos.' : '') + ' Depois de liberar, as ADMs não editam valor nem dono dos claims; só você. A ação fica registrada com data e hora, e dá para desfazer em Sets e Claims (Últimas mudanças) enquanto nenhum pagamento tiver chegado.</p>' : '';
     const notaSite = DB.siteOk && (r.subir.length || r.tirar.length) ? '<p class="cs-nota" style="margin-top:10px">Subir para o site mostra o set e quem pegou cada vaga aos joiners, sem abrir o pagamento. O pagamento só abre quando você libera.</p>' : '';
     const notaAberto = DB.abertoOk && (r.abrir.length || r.fechar.length) ? '<p class="cs-nota" style="margin-top:10px">Colocar em aberto mostra o set na página Sets Abertos do site (as vagas livres e o @ de quem já pegou), sem abrir o pagamento. Set que já está no site (Área do Joiner) não aparece nessa página.</p>' : '';
     const notaBaixa = podeBaixaLB() && r.n ? '<p class="cs-nota" style="margin-top:10px">Se os joiners já pagaram por fora do site, use "Já foram pagos": o set é liberado e as vagas que já têm @ ficam marcadas como pagas, de uma vez. Ninguém paga de novo. Fica registrado e dá para desfazer em Sets e Claims (Últimas mudanças).</p>' : '';
@@ -3896,7 +3953,7 @@ const NAV = [
     if (!DB.abertoOk && LB.estado === 'aberto') LB.estado = 'revisao';
     if (LB.estado === 'rascunho') LB.estado = 'revisao';
     validarSelecaoLB();
-    const estados = [['revisao', 'Em revisão']].concat(DB.abertoOk ? [['aberto', 'Set em aberto']] : []).concat(DB.siteOk ? [['fora', 'Fora do site (ainda não subiu)']] : []).concat(DB.siteOk ? [['nosite', 'No site, sem pagamento aberto']] : []).concat([['liberado', 'Liberado']]).concat(DB.siteOk ? [['cancelado', 'Cancelado']] : []).concat([['todos', 'Todos']]);
+    const estados = [['revisao', 'Em revisão'], ['prontos', 'Prontos para liberar']].concat(DB.abertoOk ? [['aberto', 'Set em aberto']] : []).concat(DB.siteOk ? [['fora', 'Fora do site (ainda não subiu)']] : []).concat(DB.siteOk ? [['nosite', 'No site, sem pagamento aberto']] : []).concat([['liberado', 'Liberado']]).concat(DB.siteOk ? [['cancelado', 'Cancelado']] : []).concat([['todos', 'Todos']]);
     const comoPagos = podeBaixaLB() ? '<section class="sc-card" id="lb-como" aria-label="Sets que já foram pagos"><div><h2 style="margin:0">Alguns sets já foram pagos?</h2><p class="g-muted" style="margin:4px 0 0">Se os joiners já pagaram por fora do site (PIX direto), marque os sets na lista e use o botão "Já foram pagos: liberar e dar baixa", logo abaixo da lista. O set é liberado e as vagas que já têm @ ficam marcadas como pagas. Ninguém paga de novo. Se eles ainda vão pagar pelo site, use "Liberar".</p></div></section>' : '';
     return '<main class="sc-main" id="lb-main"><header class="sc-cab"><div><h1>Liberar pagamento</h1><p class="sc-sub">' + (DB.abertoOk ? 'Escolha os sets e confirme. Colocar em aberto mostra o set na página Sets Abertos; subir para o site leva o set fechado para a Área do Joiner, sem abrir o pagamento; liberar abre o pagamento para quem pegou as vagas.' : DB.siteOk ? 'Escolha os sets e confirme. Subir para o site mostra o set aos joiners sem abrir o pagamento; liberar abre o pagamento para quem pegou as vagas.' : 'Escolha os sets e confirme. Depois de liberar, o pagamento fica aberto para quem pegou as vagas.') + '</p></div><div class="sc-chips"><span class="g-chip violeta">Somente administradora</span></div></header>' + comoPagos +
       '<section class="sc-card" aria-label="Filtros"><div class="sc-sel">' +
@@ -3924,24 +3981,29 @@ const NAV = [
   }
   function pedirLiberarLB() {
     const r = resumoLB(); if (!r.n) return toast('Marque os sets que você quer liberar.');
-    abrirModal('<h2>Liberar ' + pl(r.n, 'set', 'sets') + '?</h2><p>' + esc(r.sets.length === r.marc.length || !DB.siteOk ? r.texto : detalheLiberarLB(r)) + '</p><p class="g-muted" style="margin:0">Isto só abre o pagamento: ninguém é marcado como pago.' + (DB.siteOk ? ' Se o set ainda não estava no site, ele passa a aparecer para os joiners.' : '') + ' Depois de liberar, só a administradora troca valor ou dono dos claims. Fica registrado.</p>' +
+    abrirModal('<h2>Liberar ' + pl(r.n, 'set', 'sets') + '?</h2><p>' + esc(r.sets.length === r.marc.length || !DB.siteOk ? r.textoBase : detalheLiberarLB(r)) + '</p>' + blocoAvisosLB(r) + '<p class="g-muted" style="margin:0">Isto só abre o pagamento: ninguém é marcado como pago.' + (DB.siteOk ? ' Se o set ainda não estava no site, ele passa a aparecer para os joiners.' : '') + (r.sel.some((s) => s.estado === 'aberto') ? ' Set que está em aberto deixa de aparecer na página Sets Abertos.' : '') + ' Depois de liberar, só a administradora troca valor ou dono dos claims. Fica registrado.</p>' +
       '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="lb-liberar-ok">Liberar ' + pl(r.n, 'set', 'sets') + '</button></div>');
   }
   /* no aviso de confirmação só entram os sets que serão liberados de fato (os outros marcados ficam de fora) */
+  /* frase dos marcados que não estão prontos, com o singular certo: "O outro set marcado não está pronto…" / "Os outros 2 sets marcados não estão prontos…" */
+  const foraLB = (n, comPara) => (n === 1 ? 'O outro set marcado não está pronto' : 'Os outros ' + plm(n, 'set marcado', 'sets marcados') + ' não estão prontos') + (comPara ? ' para liberar' : '') + (n === 1 ? ' e fica de fora.' : ' e ficam de fora.');
   function detalheLiberarLB(r) {
-    return pl(r.claims, 'claim', 'claims') + ', no valor total de ' + brl(r.total) + ', em ' + pl(r.sets.length, 'set', 'sets') + '.' + (r.marc.length > r.sets.length ? ' Os outros ' + plm(r.marc.length - r.sets.length, 'set marcado', 'sets marcados') + ' não estão prontos e ficam de fora.' : '');
+    return pl(r.claims, 'claim', 'claims') + ', no valor total de ' + brl(r.total) + ', em ' + pl(r.sets.length, 'set', 'sets') + '.' + (r.marc.length > r.sets.length ? ' ' + foraLB(r.marc.length - r.sets.length, false) : '');
   }
   function liberarLB() {
     const r = resumoLB(); const ids = (r.sets || []).map((s) => s.id); fecharModal(); if (!ids.length) return;
+    const avisos = (r.conferir || []).reduce((l, s) => l.concat(avisosDoSetLB(s).map((v) => v.id)), []);
     const b = $('[data-acao="lb-liberar"]'); if (b) b.disabled = true;
     enfileirar(async () => {
+      const conf = await conferirAvisosLB(avisos);
+      if (!conf.ok) { try { await atualizar({ sets: ids }); } catch (e) { /* ignora */ } LB.marcados.clear(); desenharListaLB(); return toast(conf.msg); }
       const res = await rpc('gom_liberar_sets', { p_sets: ids });
       if (!res.ok) { toast(res.msg); try { await atualizar({ sets: ids }); } catch (e) { /* ignora */ } LB.marcados.clear(); return desenharListaLB(); }
       const d = res.dados || {}; const pulados = d.pulados || []; const lib = d.liberados || 0;
       try { await atualizar({ sets: ids }); } catch (e) { toast('Liberei, mas não consegui atualizar a tela. Use "Atualizar agora".'); }
       LB.marcados.clear(); desenharListaLB();
       const motivo = (m) => (m === 'pendencias' ? 'tem avisos para resolver' : (m === 'set_vazio' ? 'não tem nenhum claim' : (m === 'cancelado' ? 'está cancelado' : 'não pôde ser liberado')));
-      toast((lib ? plm(lib, 'set liberado', 'sets liberados') + '.' : 'Nenhum set foi liberado.') + (pulados.length ? ' ' + plm(pulados.length, 'set ficou', 'sets ficaram') + ' de fora: ' + motivo(pulados[0].motivo) + '.' : ''));
+      toast((lib ? plm(lib, 'set liberado', 'sets liberados') + '.' + (conf.n ? ' ' + plm(conf.n, 'aviso marcado como conferido', 'avisos marcados como conferidos') + '.' : '') : 'Nenhum set foi liberado.') + (pulados.length ? ' ' + plm(pulados.length, 'set ficou', 'sets ficaram') + ' de fora: ' + motivo(pulados[0].motivo) + '.' : ''));
     });
   }
   /* subir para o site / tirar do site (vários sets de uma vez): não abre o pagamento */
@@ -3949,7 +4011,7 @@ const NAV = [
     const r = resumoLB(); const ss = subir ? r.subir : r.tirar; if (!ss.length) return toast('Marque os sets primeiro.');
     const n = ss.length;
     abrirModal('<h2>' + (subir ? 'Subir ' + pl(n, 'set', 'sets') + ' para o site?' : 'Tirar ' + pl(n, 'set', 'sets') + ' do site?') + '</h2><p>' +
-      (subir ? 'Os joiners vão ver ' + (n === 1 ? 'o set' : 'os sets') + ' e quem pegou cada vaga. Eles ainda não conseguem pagar: o pagamento só abre quando você libera.' : 'Os joiners deixam de ver ' + (n === 1 ? 'o set' : 'os sets') + '. Nada mais muda ' + (n === 1 ? 'nele' : 'neles') + '.') +
+      (subir ? 'Os joiners vão ver ' + (n === 1 ? 'o set' : 'os sets') + ' e quem pegou cada vaga. Eles ainda não conseguem pagar: o pagamento só abre quando você libera. Subir também diz que ' + (n === 1 ? 'o set está fechado e certo' : 'os sets estão fechados e certos') + ': você libera o pagamento quando quiser, mesmo que ainda tenha aviso de conferência.' : 'Os joiners deixam de ver ' + (n === 1 ? 'o set' : 'os sets') + '. Nada mais muda ' + (n === 1 ? 'nele' : 'neles') + '.') +
       '</p><p class="g-muted" style="margin:0">Fica registrado e dá para desfazer em Sets e Claims (Últimas mudanças).</p>' +
       '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="lb-site-ok" data-subir="' + (subir ? '1' : '0') + '">' + (subir ? 'Subir para o site' : 'Tirar do site') + '</button></div>');
   }
@@ -3987,21 +4049,21 @@ const NAV = [
   }
   /* ---- "Já foram pagos": libera os sets e dá baixa manual nas vagas que já têm @, tudo de uma vez (gom_liberar_sets_ja_pagos, SQL 18).
      É para quando os joiners pagaram por fora do site (PIX direto) antes de o set subir: eles não pagam de novo. O banco faz tudo ou nada.
-     Só entram os sets prontos para liberar (em revisão, sem avisos, com claims). O motivo é obrigatório e fica no histórico; dá para desfazer em Últimas mudanças (primeiro a baixa, depois a liberação). */
+     Só entram os sets prontos para liberar (com claim e sem avisos; em rascunho, em aberto ou em revisão). O motivo é obrigatório e fica no histórico; dá para desfazer em Últimas mudanças (primeiro a baixa, depois a liberação). */
   let BAIXA_LB = null;   /* os sets de quando a janela abriu */
   const erroBaixaLB = (msg) => { const x = $('#lb-m-erro'); if (x) { x.textContent = msg; x.hidden = false; } return false; };
   const motivoPuladoBaixaLB = (m) => ({ pendencias: 'tem avisos para resolver', set_vazio: 'não tem nenhum claim', cancelado: 'está cancelado', ja_liberado: 'já estava liberado', nao_existe: 'não existe mais' }[m] || 'não pôde ser liberado');
   function pedirBaixaLB() {
     if (!podeBaixaLB()) return toast(MSG_RPC.sem_permissao);
     const r = resumoLB(); const ss = r.sel || [];
-    if (!ss.length) return toast('Marque os sets que já foram pagos. Só entram sets prontos para liberar: em revisão, sem avisos e com claims.');
-    BAIXA_LB = { ids: ss.map((s) => s.id) };
+    if (!ss.length) return toast('Marque os sets que já foram pagos. Só entram sets prontos para liberar: com claim e sem avisos (ou já no site).');
+    BAIXA_LB = { ids: ss.map((s) => s.id), avisos: (r.conferir || []).reduce((l, x) => l.concat(avisosDoSetLB(x).map((v) => v.id)), []) };
     const fora = r.marc.length - ss.length;
     const lista = '<ul class="g-lista">' + ss.slice(0, 6).map((s) => '<li>' + esc(nomePobSC(s.pob_id) + ', Set ' + s.numero) + ' · ' + plm(preenchidasSC(vagasDoSetSC(s.id)), 'claim', 'claims') + '</li>').join('') + (ss.length > 6 ? '<li>e mais ' + plm(ss.length - 6, 'set', 'sets') + '</li>' : '') + '</ul>';
     abrirModal('<h2>Liberar ' + pl(ss.length, 'set', 'sets') + ' e dar baixa manual?</h2>' +
       '<p><strong>' + pl(ss.length, 'set', 'sets') + ', ' + plm(r.claims, 'claim', 'claims') + ', ' + brl(r.total) + '.</strong></p>' + lista +
-      '<p>Os joiners já pagaram por fora do site. ' + (ss.length === 1 ? 'O set é liberado' : 'Os sets são liberados') + ' e todas as vagas que já têm @ ficam marcadas como pagas. As vagas sem dono não são marcadas. Ninguém paga de novo.</p>' +
-      (fora ? '<p class="g-muted" style="margin:0 0 8px">Os outros ' + plm(fora, 'set marcado', 'sets marcados') + ' não estão prontos para liberar e ficam de fora.</p>' : '') +
+      '<p>Os joiners já pagaram por fora do site. ' + (ss.length === 1 ? 'O set é liberado' : 'Os sets são liberados') + ' e todas as vagas que já têm @ ficam marcadas como pagas. As vagas sem dono não são marcadas. Ninguém paga de novo.</p>' + blocoAvisosLB(r) +
+      (fora ? '<p class="g-muted" style="margin:0 0 8px">' + foraLB(fora, true) + '</p>' : '') +
       '<div class="cs-campo"><label for="lb-motivo">Motivo (obrigatório)</label><input id="lb-motivo" type="text" maxlength="300" value="PIX direto, antes de subir para o site" autocomplete="off"></div>' +
       '<p class="g-muted" style="margin:8px 0 0">Marque só se o dinheiro já entrou. Fica registrado com o seu nome. Dá para desfazer em Sets e Claims (Últimas mudanças): primeiro a baixa, depois a liberação.</p>' +
       '<p class="g-erro" id="lb-m-erro" role="alert" hidden></p>' +
@@ -4014,7 +4076,15 @@ const NAV = [
     if (motivo.length > 300) return erroBaixaLB(MSG_RPC.motivo_longo);
     const ok = $('#lb-m-ok'); if (ok) { ok.disabled = true; ok.textContent = 'Gravando…'; }
     const ids = p.ids.slice();
+    const avisos = (p.avisos || []).slice();
     enfileirar(async () => {
+      const conf = await conferirAvisosLB(avisos);
+      if (!conf.ok) {
+        try { await atualizar({ sets: ids }); } catch (x) { /* ignora */ }
+        desenharListaLB();
+        const ok3 = $('#lb-m-ok'); if (ok3) { ok3.disabled = false; ok3.textContent = 'Liberar e dar baixa'; }
+        return erroBaixaLB(conf.msg);
+      }
       const res = await rpc('gom_liberar_sets_ja_pagos', { p_sets: ids, p_motivo: motivo });
       if (!res.ok) {
         const e = res.erro || {}; const m = String(e.message || '');
@@ -4028,7 +4098,7 @@ const NAV = [
       const d = res.dados || {}; const pulados = d.pulados || []; const lib = d.liberados || 0; const pagas = d.marcadas || 0;
       try { await atualizar({ sets: ids }); } catch (x) { toast('Gravei, mas não consegui atualizar a tela. Use "Atualizar agora".'); }
       LB.marcados.clear(); desenharListaLB();
-      toast((lib ? plm(lib, 'set liberado', 'sets liberados') + ' e ' + plm(pagas, 'vaga marcada como paga', 'vagas marcadas como pagas') + '.' : 'Nenhum set foi liberado.') + (pulados.length ? ' ' + plm(pulados.length, 'set ficou', 'sets ficaram') + ' de fora: ' + motivoPuladoBaixaLB(pulados[0].motivo) + '.' : '') + (lib ? ' Gravado. Dá para desfazer em Sets e Claims (Últimas mudanças).' : ''));
+      toast((lib ? plm(lib, 'set liberado', 'sets liberados') + ' e ' + plm(pagas, 'vaga marcada como paga', 'vagas marcadas como pagas') + '.' + (conf.n ? ' ' + plm(conf.n, 'aviso marcado como conferido', 'avisos marcados como conferidos') + '.' : '') : 'Nenhum set foi liberado.') + (pulados.length ? ' ' + plm(pulados.length, 'set ficou', 'sets ficaram') + ' de fora: ' + motivoPuladoBaixaLB(pulados[0].motivo) + '.' : '') + (lib ? ' Gravado. Dá para desfazer em Sets e Claims (Últimas mudanças).' : ''));
     });
   }
   function acaoLiberar(acao, a) {
@@ -4040,6 +4110,7 @@ const NAV = [
     if (acao === 'lb-liberar-ok') { liberarLB(); return true; }
     if (acao === 'lb-site') { pedirSiteLB(a.getAttribute('data-subir') === '1'); return true; }
     if (acao === 'lb-site-ok') { siteLB(a.getAttribute('data-subir') === '1'); return true; }
+    if (acao === 'lb-ver-prontos') { LB.estado = 'prontos'; LB.marcados.clear(); const e = $('#f-estado'); if (e) e.value = 'prontos'; desenharListaLB(); return true; }
     if (acao === 'lb-marcar-todos') { setsFiltradosLB().filter(marcavelLB).forEach((s) => LB.marcados.add(s.id)); desenharListaLB(); return true; }
     if (acao === 'lb-marcar-prontos') { setsFiltradosLB().filter(prontoParaLiberarLB).forEach((s) => LB.marcados.add(s.id)); desenharListaLB(); return true; }
     if (acao === 'lb-limpar-marcas') { LB.marcados.clear(); desenharListaLB(); return true; }

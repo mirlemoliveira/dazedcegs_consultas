@@ -75,8 +75,11 @@ button,input,select,textarea{font-family:inherit}
 .s-link{color:var(--primary-ink);font-weight:600;text-decoration:underline}
 .s-tit{font-size:17px;line-height:1.35;color:var(--ink)}
 .s-resumo ul{margin:6px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:13.5px}
-.s-filtros{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px}
+.s-filtros{display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;scroll-margin-top:84px}
 .s-select{height:44px;min-width:260px;max-width:100%;padding:0 44px 0 18px;border:1px solid var(--field-line);border-radius:999px;background:var(--surface) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%234B5078' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 18px center;font-size:13.5px;font-weight:600;color:var(--primary-ink);-webkit-appearance:none;appearance:none;cursor:pointer}
+#s-pob{max-width:min(420px,100%)}
+.s-ceg-ir{display:inline;padding:0;border:0;background:none;font:inherit;color:inherit;text-align:left;cursor:pointer;text-decoration:underline dotted;text-decoration-thickness:1.5px;text-underline-offset:5px}
+.s-ceg-ir:hover{color:var(--primary-ink);text-decoration-style:solid}
 .s-achar{display:flex;align-items:center;gap:8px;flex:1 1 360px;min-width:0;max-width:580px;margin-left:auto}
 .s-achar input{flex:1 1 auto;min-width:0;height:44px;padding:0 18px;border:1px solid var(--field-line);border-radius:999px;font:inherit;font-size:14px;background:var(--surface);color:var(--ink)}
 .s-achar button{flex:0 0 auto;height:44px;padding:0 24px;border:0;border-radius:999px;background:var(--purple);color:#fff;font-weight:600;font-size:13.5px;cursor:pointer;box-shadow:0 4px 14px rgba(111,112,161,.35)}
@@ -113,6 +116,7 @@ button,input,select,textarea{font-family:inherit}
 @media(max-width:640px){
 .j-main{padding:20px 14px 64px}
 .s-select{width:100%}
+#s-pob{max-width:100%}
 .s-achar{flex:1 1 100%;margin-left:0;max-width:none}
 .s-membros{grid-template-columns:repeat(2,minmax(0,1fr))}
 .j-bloco{padding:16px}.s-set.s-meu{padding:14px}
@@ -164,6 +168,7 @@ button,input,select,textarea{font-family:inherit}
 <header class="j-cab"><h1>Sets abertos</h1><p>Veja os sets que ainda estão em aberto.</p></header>
 <section class="s-filtros" id="s-filtros" aria-label="Filtro e busca" hidden>
 <select id="s-ceg" class="s-select" aria-label="Filtrar por CEG"></select>
+<select id="s-pob" class="s-select" aria-label="Filtrar por POB" hidden></select>
 <div class="s-achar" role="search" aria-label="Achar o meu @ (opcional)"><span class="j-arroba" aria-hidden="true">@</span><input id="s-q" type="text" autocomplete="off" aria-label="Achar o seu @ nos sets abertos (opcional)"><button type="button" data-s="buscar">Achar</button></div>
 </section>
 <div id="s-busca-res" role="status"></div>
@@ -193,7 +198,7 @@ const DATA_OK = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
 const dataReal = (d) => { const x = new Date(d + 'T00:00:00Z'); return !isNaN(x.getTime()) && x.toISOString().slice(0, 10) === d; };   /* 30/02 não existe */
 const LEGADA = 'pobs-du';   /* a única pasta com as fotos antigas do site: ../imagens/pobs-du/<pob>.png (ou .jpg, .jpeg) */
 let SETS = []; let CEGS = [];
-const E = { handle: '', ceg: '' };
+const E = { handle: '', ceg: '', pob: '' };
 const R = { pronto: false, carregando: false, erro: false, acordando: false, falhou: false, ultima: 0, sig: '' };
 
 const idDe = (s) => { let h = 5381; const t = s.ceg + '|' + s.pob + '|' + s.num; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return 's' + s.num + '-' + h.toString(36); };
@@ -215,6 +220,8 @@ const livres = (s) => s.membros.filter((m) => !m.handle);
 const meusMembros = (s, h) => s.membros.filter((m) => m.handle === h);
 const faltantes = (s) => listaE(livres(s).map((m) => m.nome));
 const por = (id) => SETS.find((s) => s.id === id);
+/* as POBs que têm set em aberto numa CEG, em ordem alfabética */
+const pobsDaCeg = (c) => { const r = []; SETS.forEach((s) => { if (s.ceg === c && r.indexOf(s.pob) < 0) r.push(s.pob); }); return r.sort((a, b) => a.localeCompare(b, 'pt-BR')); };
 const reais = (v) => { const p = v.toFixed(2).split('.'); return 'R$\u00a0' + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + p[1]; };
 const dataBR = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
 /* a data de hoje no horário de Brasília (AAAA-MM-DD), para não mostrar prazo que já passou */
@@ -268,11 +275,13 @@ function lista() {
       : '<p class="j-vazio" id="s-carregando" role="status">Carregando os sets abertos…' + (R.acordando ? '<br>O servidor do site pode levar até 1 minuto para acordar. Aguarde, por favor.' : '') + '</p>';
     return;
   }
-  const vis = SETS.filter((s) => !E.ceg || s.ceg === E.ceg);
-  if (!vis.length) { alvo.innerHTML = '<p class="j-vazio" id="s-vazio">' + (E.ceg ? 'Nenhum set aberto nesta CEG no momento.' : 'Nenhum set aberto no momento.') + '</p>'; return; }
+  const vis = SETS.filter((s) => (!E.ceg || s.ceg === E.ceg) && (!E.pob || s.pob === E.pob));
+  if (!vis.length) { alvo.innerHTML = '<p class="j-vazio" id="s-vazio">' + (E.pob ? 'Nenhum set aberto desta POB no momento.' : (E.ceg ? 'Nenhum set aberto nesta CEG no momento.' : 'Nenhum set aberto no momento.')) + '</p>'; return; }
   alvo.innerHTML = CEGS.filter((c) => vis.some((s) => s.ceg === c)).map((c, i) => {
     const grupo = vis.filter((s) => s.ceg === c).sort((a, b) => a.pob.localeCompare(b.pob, 'pt-BR') || a.num - b.num);
-    return '<section class="s-grupo" aria-labelledby="g' + i + '"><h2 id="g' + i + '">' + esc(c) + ' <small>' + pl(grupo.length, 'set aberto', 'sets abertos') + '</small></h2>' + grupo.map(cartao).join('') + '</section>';
+    /* vendo todas as CEGs, o nome da CEG é um botão: clicar nele mostra só aquela CEG e abre o filtro de POB */
+    const nomeCeg = E.ceg ? esc(c) : '<button type="button" class="s-ceg-ir" data-s="ceg" data-ceg="' + esc(c) + '" title="Ver só esta CEG e escolher a POB">' + esc(c) + '</button>';
+    return '<section class="s-grupo" aria-labelledby="g' + i + '"><h2 id="g' + i + '">' + nomeCeg + ' <small>' + pl(grupo.length, 'set aberto', 'sets abertos') + '</small></h2>' + grupo.map(cartao).join('') + '</section>';
   }).join('');
 }
 function controles() {
@@ -284,6 +293,16 @@ function controles() {
     if (sel.getAttribute('data-chave') !== chave) { sel.innerHTML = '<option value="">Todas as CEGs</option>' + CEGS.map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join(''); sel.setAttribute('data-chave', chave); }
     [...sel.options].forEach((o) => { const n = o.value ? SETS.filter((s) => s.ceg === o.value).length : CEGS.length; o.textContent = (o.value || 'Todas as CEGs') + ' (' + n + ')'; });
     sel.value = E.ceg;
+    /* o filtro de POB só aparece com uma CEG escolhida, e só lista as POBs que têm set em aberto nela */
+    const pobSel = $('#s-pob'); const pobs = E.ceg ? pobsDaCeg(E.ceg) : [];
+    if (E.pob && pobs.indexOf(E.pob) < 0) E.pob = '';
+    pobSel.hidden = !E.ceg;
+    if (E.ceg) {
+      const ch = JSON.stringify([E.ceg, pobs]);
+      if (pobSel.getAttribute('data-chave') !== ch) { pobSel.innerHTML = '<option value="">Todas as POBs</option>' + pobs.map((x) => '<option value="' + esc(x) + '">' + esc(x) + '</option>').join(''); pobSel.setAttribute('data-chave', ch); }
+      [...pobSel.options].forEach((o) => { const n = o.value ? SETS.filter((s) => s.ceg === E.ceg && s.pob === o.value).length : pobs.length; o.textContent = (o.value || 'Todas as POBs') + ' (' + n + ')'; });
+      pobSel.value = E.pob;
+    }
   }
   if (!R.pronto) return;
   const aviso = $('#s-atualizado');
@@ -317,13 +336,13 @@ async function carregar() {
 }
 
 /* ---------------- ações ---------------- */
-function buscar() { E.handle = normaliza($('#s-q').value); if (E.handle) E.ceg = ''; desenhar(); }
+function buscar() { E.handle = normaliza($('#s-q').value); if (E.handle) { E.ceg = ''; E.pob = ''; } desenhar(); }
 
 document.addEventListener('click', (e) => {
   const ir = e.target.closest('a[href^="#set-"]');
   if (ir) {
     const id = ir.getAttribute('href').slice(1);
-    if (!document.getElementById(id)) { E.ceg = ''; desenhar(); }
+    if (!document.getElementById(id)) { E.ceg = ''; E.pob = ''; desenhar(); }
     const alvo = document.getElementById(id);
     if (alvo) { e.preventDefault(); alvo.scrollIntoView({ block: 'start' }); }
     return;
@@ -332,6 +351,7 @@ document.addEventListener('click', (e) => {
   const a = el.getAttribute('data-s');
   if (a === 'buscar') buscar();
   else if (a === 'atualizar') carregar();
+  else if (a === 'ceg') { E.ceg = el.getAttribute('data-ceg') || ''; E.pob = ''; desenhar(); const f = $('#s-filtros'); if (f && !f.hidden) f.scrollIntoView({ block: 'start' }); }
 });
 /* foto que não carregou: nova -> antiga .png -> .jpg -> .jpeg (só para a D:U); se não há mais o que tentar, tira a foto do cartão (sem ícone quebrado) */
 document.addEventListener('error', (e) => {
@@ -343,7 +363,8 @@ document.addEventListener('error', (e) => {
   const src = '../imagens/' + LEGADA + '/' + slug + '.' + ordem[prox];
   img.setAttribute('data-etapa', ordem[prox]); link.setAttribute('href', src); img.src = src;
 }, true);
-$('#s-ceg').addEventListener('change', (e) => { E.ceg = e.target.value; desenhar(); });
+$('#s-ceg').addEventListener('change', (e) => { E.ceg = e.target.value; E.pob = ''; desenhar(); });
+$('#s-pob').addEventListener('change', (e) => { E.pob = e.target.value; desenhar(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.id === 's-q') { e.preventDefault(); buscar(); } });
 /* com a página aberta e visível, a lista se atualiza sozinha a cada ~2 minutos */
 setInterval(() => { if (!document.hidden && R.pronto && !R.erro && Date.now() - R.ultima > 110000) carregar(); }, 20000);
