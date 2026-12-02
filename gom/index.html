@@ -2234,7 +2234,7 @@ const NAV = [
     const emAberto = DB.abertoOk ? DB.sets.filter((s) => s.estado === 'aberto') : [];
     const feitos = (s) => (IX.vagasDoSet.get(s.id) || []).filter((v) => v.joiner_handle).length;
     const nomeSet = (s) => 'Set ' + s.numero + ' de ' + ((IX.pob.get(s.pob_id) || {}).nome || '?');
-    const pront = temPerm(S.sessao, 'liberar_pagamento')
+    const pront = temPerm(S.sessao, 'liberar_pagamento') && (botaoRevisaoSC() || emRev.length > 0)
       ? '<section class="g-card" aria-label="Prontos para liberar"><div><h2>Prontos para liberar</h2><p>' + (emRev.length ? plm(emRev.length, 'set completo espera', 'sets completos esperam') + ' a liberação do pagamento.' : 'Nenhum set esperando liberação agora.') + '</p></div>' +
         (emRev.length ? '<p><a class="g-btn primario" href="#/painel/liberar">Abrir Liberar pagamento</a></p>' : '') + '</section>' : '';
     const noSite = DB.siteOk ? DB.sets.filter((s) => s.no_site === true && (s.estado === 'rascunho' || s.estado === 'aberto' || s.estado === 'revisao')) : [];
@@ -2742,7 +2742,7 @@ const NAV = [
     const base = membrosBaseSC(); const membrosAbertos = c.abertoMembros || !base.length;
     const chips = base.map((m) => '<span class="cs-chip" data-nome="' + esc(m) + '">' + esc(m) + '<button type="button" data-acao="sc-rem-membro" data-nome="' + esc(m) + '" aria-label="Remover ' + esc(m) + '">' + SVG_X_CS + '</button></span>').join('');
     const mais = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>';
-    return '<section class="cs-card" aria-label="Novo lote de sets"><div class="cs-cab"><h2>Novo lote de sets</h2><p>Os sets nascem com todas as vagas livres' + (DB.abertoOk ? '. Coloque o set em aberto quando quiser que ele apareça na página Sets Abertos do site. Anote os claims; quando o set fechar, suba para o site (Área do Joiner) e, com tudo conferido, envie para revisão e libere o pagamento.' : DB.siteOk ? ', fora do site. Anote os claims, suba para o site quando quiser mostrar o set aos joiners e, com tudo conferido, envie para revisão e libere o pagamento.' : '. Só depois de anotar os claims e conferir é que você envia o set para revisão e libera o pagamento.') + '</p></div>' +
+    return '<section class="cs-card" aria-label="Novo lote de sets"><div class="cs-cab"><h2>Novo lote de sets</h2><p>Os sets nascem com todas as vagas livres' + (DB.abertoOk ? '. Coloque o set em aberto quando quiser que ele apareça na página Sets Abertos do site. Anote os claims; quando o set fechar, suba para o site (Área do Joiner)' + (botaoRevisaoSC() ? ' e, com tudo conferido, envie para revisão e libere o pagamento.' : ' e libere o pagamento quando quiser.') : DB.siteOk ? ', fora do site. Anote os claims, suba para o site quando quiser mostrar o set aos joiners' + (botaoRevisaoSC() ? ' e, com tudo conferido, envie para revisão e libere o pagamento.' : ' e libere o pagamento quando quiser.') : '. Só depois de anotar os claims e conferir é que você envia o set para revisão e libera o pagamento.') + '</p></div>' +
       '<div class="cs-linha"><div class="cs-campo"><label for="c-ceg">CEG</label><select id="c-ceg" data-sc="criar.ceg"><option value="">—</option>' + cegs.map((x) => opcaoSC(x.id, x.nome, x.id === c.ceg)).join('') + '</select></div>' +
       '<div class="cs-campo"><label for="c-pob">POB</label><select id="c-pob" data-sc="criar.pob"' + (c.ceg ? '' : ' disabled') + '><option value="">' + (c.ceg ? (pobs.length ? '—' : 'Crie a primeira POB desta CEG') : '—') + '</option>' + pobs.map((x) => opcaoSC(x.id, x.nome, x.id === c.pob)).join('') + '</select></div>' +
       '<div class="cs-campo"><label for="c-qtd">Quantidade de sets</label><input id="c-qtd" type="text" inputmode="numeric" value="' + esc(c.qtd) + '" data-sc="criar.qtd" autocomplete="off"></div></div>' +
@@ -2763,7 +2763,7 @@ const NAV = [
       '<div class="cs-resumo" id="cs-resumo" aria-live="polite"></div>' +
       (DB.abertoOk ? '<label class="cs-check"><input id="c-abrir" type="checkbox" data-sc="criar.abrir"' + (c.abrir ? ' checked' : '') + '>Já colocar em aberto (os sets aparecem na página Sets Abertos, com todas as vagas livres)</label>' : '') +
       '<div class="cs-acoes"><button type="button" class="g-btn primario" id="sc-btn-criar" data-acao="sc-criar" disabled>Criar sets</button></div></section>' +
-      '<details class="cs-info"><summary>Como funciona o caminho de um set?</summary><p>1) O set nasce com todas as vagas livres. 2) Você anota quem pegou cada vaga na aba Anotar claims; o painel avisa se um @ repete, se o final do telefone é diferente do que já existe ou se a pessoa também está em outro set da mesma POB.' + (DB.abertoOk ? ' 3) Para os joiners verem as vagas livres e quem já pegou, coloque o set em aberto: ele aparece na página Sets Abertos do site. 4) Quando o set fechar, suba o set para o site (Área do Joiner): os joiners veem quem pegou cada vaga, mas ainda não pagam, e o set sai da página Sets Abertos. 5) Com tudo conferido, envie o set para revisão. 6) Na tela Liberar pagamento a administradora libera os sets. Se o set não fechar, cancele o set.' : DB.siteOk ? ' 3) Quando quiser, suba o set para o site: os joiners veem quem pegou cada vaga, mas ainda não pagam. 4) Com tudo conferido, envie o set para revisão. 5) Na tela Liberar pagamento a administradora libera os sets. Se o set não fechar, cancele o set.' : ' 3) Com tudo conferido, envie o set para revisão. 4) Na tela Liberar pagamento a administradora libera os sets.') + ' Cada passo fica registrado, com quem fez e quando, e dá para desfazer em Últimas mudanças.</p></details>';
+      '<details class="cs-info"><summary>Como funciona o caminho de um set?</summary><p>1) O set nasce com todas as vagas livres. 2) Você anota quem pegou cada vaga na aba Anotar claims; o painel avisa se um @ repete, se o final do telefone é diferente do que já existe ou se a pessoa também está em outro set da mesma POB.' + (DB.abertoOk ? ' 3) Para os joiners verem as vagas livres e quem já pegou, coloque o set em aberto: ele aparece na página Sets Abertos do site. 4) Quando o set fechar, suba o set para o site (Área do Joiner): os joiners veem quem pegou cada vaga, mas ainda não pagam, e o set sai da página Sets Abertos.' + (botaoRevisaoSC() ? ' 5) Com tudo conferido, envie o set para revisão. 6) Na tela Liberar pagamento a administradora libera os sets.' : ' Set no site conta como fechado e certo. 5) Na tela Liberar pagamento a administradora libera os sets quando quiser (set no site pode ser liberado mesmo com aviso de conferência).') + ' Se o set não fechar, cancele o set.' : DB.siteOk ? ' 3) Quando quiser, suba o set para o site: os joiners veem quem pegou cada vaga, mas ainda não pagam.' + (botaoRevisaoSC() ? ' 4) Com tudo conferido, envie o set para revisão. 5) Na tela Liberar pagamento a administradora libera os sets.' : ' Set no site conta como fechado e certo. 4) Na tela Liberar pagamento a administradora libera os sets quando quiser (set no site pode ser liberado mesmo com aviso de conferência).') + ' Se o set não fechar, cancele o set.' : ' 3) Com tudo conferido, envie o set para revisão. 4) Na tela Liberar pagamento a administradora libera os sets.') + ' Cada passo fica registrado, com quem fez e quando, e dá para desfazer em Últimas mudanças.</p></details>';
   }
   function atualizarResumoCriarSC() {
     const c = SC.criar; const r = validarCriarSC();
@@ -2958,6 +2958,9 @@ const NAV = [
   /* ---- no site e cancelar ---- */
   const podeSubirSC = () => DB.siteOk && (temPerm(S.sessao, 'criar_sets') || temPerm(S.sessao, 'liberar_pagamento'));
   const podeCancelarSC = () => DB.siteOk && temPerm(S.sessao, 'liberar_pagamento');
+  /* 02/12: o botão "Enviar para revisão" fica escondido (pedido da Mirlem às 17:16): "Subir para o site" é o sinal de set fechado, e o set com claim já pode ser liberado direto em Liberar pagamento.
+     Só some com o SQL 05 (siteOk): sem ele, só set em revisão libera. Os testes que ainda usam o botão ligam com window.GOM_MOSTRAR_ENVIAR_REVISAO = true. Set que já está em revisão continua igual. */
+  const botaoRevisaoSC = () => !DB.siteOk || window.GOM_MOSTRAR_ENVIAR_REVISAO === true;
   function htmlSiteSC(set) {
     if (!DB.siteOk) return '';
     if (set.estado === 'cancelado') {
@@ -3099,6 +3102,15 @@ const NAV = [
       const dicaSite = !DB.siteOk ? '' : (set.no_site === true
         ? ' Como o set já está no site, ' + (temPerm(S.sessao, 'liberar_pagamento') ? 'dá para liberar o pagamento mesmo com aviso (em Liberar pagamento).' : 'quem libera o pagamento pode liberar mesmo com aviso.')
         : (podeSubirSC() ? ' Ou suba o set para o site: set no site pode ser liberado mesmo com aviso.' : ''));
+      if (!botaoRevisaoSC()) {
+        /* sem o botão "Enviar para revisão": o set é liberado direto, em Liberar pagamento */
+        const podeLib = temPerm(S.sessao, 'liberar_pagamento');
+        const m = n === 0 ? 'Anote pelo menos um claim para o set poder ser liberado.'
+          : (av === 0 ? 'Tudo conferido: o set está pronto para liberar o pagamento' + (podeLib ? ' (em Liberar pagamento).' : '.')
+            : (set.no_site === true ? 'Este set tem ' + plm(av, 'aviso', 'avisos') + ' de conferência. Como o set já está no site, ' + (podeLib ? 'dá para liberar o pagamento mesmo assim (em Liberar pagamento).' : 'quem libera o pagamento pode liberar mesmo assim.')
+              : 'Resolva ' + plm(av, 'aviso', 'avisos') + ' para o set ficar pronto para liberar.' + (podeSubirSC() ? ' Ou suba o set para o site: set no site pode ser liberado mesmo com aviso.' : '')));
+        return '<div class="sc-rodape" id="sc-rodape"><p class="cs-nota" id="sc-rodape-msg">' + m + '</p></div>';
+      }
       const msg = av > 0 ? 'Resolva ' + plm(av, 'aviso', 'avisos') + ' para enviar o set para revisão.' + dicaSite : (n === 0 ? 'Anote pelo menos um claim para enviar o set para revisão.' : 'Tudo conferido. Pode enviar o set para revisão.');
       return '<div class="sc-rodape" id="sc-rodape"><div class="cs-acoes"><button type="button" class="g-btn primario" data-acao="sc-enviar-revisao"' + (pode ? '' : ' disabled') + '>Enviar para revisão</button></div><p class="cs-nota" id="sc-rodape-msg">' + msg + '</p></div>';
     }
@@ -3136,7 +3148,7 @@ const NAV = [
       '<div class="sc-prog" id="sc-andamento">' + htmlAndamentoMembroSC(todas) + '</div>' +
       '<label class="cs-check"><input id="s-solivres" type="checkbox" data-sc="solivres"' + (SC.soLivres ? ' checked' : '') + '>Mostrar só as vagas livres</label>' +
       '<div class="ml-rolagem sc-cq"><div role="table" aria-label="Vagas de ' + esc(SC.membro) + '" class="sc-tabela">' + cab + corpo + '</div></div>' +
-      '<p class="cs-nota">Para enviar um set para revisão, subir para o site ou colar várias linhas da planilha, volte para "Anotar por Set".</p></section>';
+      '<p class="cs-nota">Para ' + (botaoRevisaoSC() ? 'enviar um set para revisão, subir para o site' : 'subir um set para o site') + ' ou colar várias linhas da planilha, volte para "Anotar por Set".</p></section>';
   }
   function refrescarMembroSC() {
     if (SC.aba !== 'anotar' || SC.modo !== 'membro') return;
@@ -3822,7 +3834,7 @@ const NAV = [
     const s = $('#f-set'); if (s) s.innerHTML = opcoesSetLB();
   }
   /* "Pronto para liberar": set que ainda não foi liberado nem cancelado (anotando claims, em aberto ou em revisão), com pelo menos um claim e nenhum aviso para resolver.
-     O banco já libera set em qualquer um desses três estados (gom_liberar_sets e gom_liberar_sets_ja_pagos); "Enviar para revisão" é uma etapa a mais, não é obrigatória.
+     O banco já libera set em qualquer um desses três estados (gom_liberar_sets e gom_liberar_sets_ja_pagos); "Enviar para revisão" é uma etapa a mais, não é obrigatória (desde 02/12 o botão fica escondido: ver botaoRevisaoSC em l1_sets.js).
      02/12: set que a dona SUBIU para o site conta como fechado e certo ("se subiu, está certo; se precisar mudar, eu mudo depois"): os avisos de conferência não atrapalham.
      Na hora de liberar, a tela marca esses avisos como conferidos (gom_confirmar_claim, um registro por vaga, só muda a conferência) e depois libera. Set que ainda não subiu continua exigindo "sem aviso". */
   const ESTADOS_LIBERAVEIS_LB = ['rascunho', 'aberto', 'revisao'];
@@ -3866,7 +3878,7 @@ const NAV = [
   function htmlTabelaLB() {
     const ss = setsFiltradosLB(); const mostrar = ss.slice(0, LB.limite);
     const cab = '<div role="row" class="lb-linha lb-cab"><div role="columnheader">Marcar</div><div role="columnheader">Set</div><div role="columnheader">Claims</div><div role="columnheader">Valor total</div><div role="columnheader">Prazo e multa</div><div role="columnheader">Estado</div></div>';
-    if (!ss.length) return '<section class="sc-card" aria-label="Sets"><p class="g-muted" style="margin:0">' + (LB.estado === 'revisao' && semFiltroLB() ? 'Nenhum set esperando liberação agora. Quando um set for enviado para revisão em Sets e Claims, ele aparece aqui.' : (LB.estado === 'fora' && semFiltroLB() ? 'Nenhum set fora do site agora. Tudo o que dá para subir já está no site.' : (LB.estado === 'prontos' && semFiltroLB() ? 'Nenhum set pronto para liberar agora. O set fica pronto quando tem pelo menos um claim e nenhum aviso para resolver, ou quando já está no site.' : 'Nenhum set com esse filtro.'))) + '</p></section>';
+    if (!ss.length) return '<section class="sc-card" aria-label="Sets"><p class="g-muted" style="margin:0">' + (LB.estado === 'revisao' && semFiltroLB() ? (botaoRevisaoSC() ? 'Nenhum set esperando liberação agora. Quando um set for enviado para revisão em Sets e Claims, ele aparece aqui.' : 'Nenhum set em revisão agora. Os sets que dá para liberar estão em "Prontos para liberar".') : (LB.estado === 'fora' && semFiltroLB() ? 'Nenhum set fora do site agora. Tudo o que dá para subir já está no site.' : (LB.estado === 'prontos' && semFiltroLB() ? 'Nenhum set pronto para liberar agora. O set fica pronto quando tem pelo menos um claim e nenhum aviso para resolver, ou quando já está no site.' : 'Nenhum set com esse filtro.'))) + '</p></section>';
     const prontos = ss.filter(prontoParaLiberarLB).length; const marcaveis = ss.filter(marcavelLB).length;
     const ferr = (marcaveis ? '<button type="button" class="ml-lnk" data-acao="lb-marcar-todos">' + (DB.siteOk ? 'Marcar todos (' + marcaveis + ')' : 'Marcar todos os prontos (' + marcaveis + ')') + '</button>' : '') +
       (DB.siteOk && prontos && prontos < marcaveis ? '<button type="button" class="ml-lnk" data-acao="lb-marcar-prontos">Marcar só os prontos (' + prontos + ')</button>' : '') +
