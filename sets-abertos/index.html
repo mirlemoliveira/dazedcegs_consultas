@@ -95,18 +95,28 @@ button,input,select,textarea{font-family:inherit}
 .s-m.meu{background:var(--surface);border:2px solid var(--purple);padding:9px 11px}
 .s-voce{align-self:flex-start;margin-top:2px;padding:1px 9px;border-radius:999px;background:var(--purple);color:#fff;font-size:11.5px;font-weight:600}
 .s-nota{margin:0}
+/* foto do set (a da POB, nunca a de um membro), valor e prazo */
+.s-topo{display:flex;align-items:flex-start;gap:16px;min-width:0}
+.s-info{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;gap:10px}
+.s-info h3{overflow-wrap:anywhere}
+.s-foto{flex:0 0 auto;display:block;width:120px;height:120px;border-radius:12px;background:var(--tint);border:1px solid var(--line);overflow:hidden}
+.s-foto img{display:block;width:100%;height:100%;object-fit:contain}
+.s-dados{display:flex;flex-wrap:wrap;gap:6px 8px;margin:0}
+.s-dados .j-chip{font-size:13px;line-height:1.35;padding:5px 12px;border-radius:16px;white-space:normal;max-width:100%}   /* em tela bem estreita a etiqueta pode quebrar em 2 linhas (o "R$" fica junto do número) */
+.j-chip.valor{background:var(--ok-bg);color:var(--ok-ink)}
+.j-chip.prazo{background:var(--warn-bg);color:var(--warn-ink)}
 .s-atualiza{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px}
 .s-atualiza p{margin:0;flex:1 1 320px}
-.s-atualiza .j-btn{min-height:36px;padding:0 16px}
+.s-atualiza .j-btn{min-height:36px;padding:0 16px;margin-left:auto}
 .s-falha{color:var(--warn-ink);font-weight:600}
 .j-vazio .j-btn{min-width:160px}
 @media(max-width:640px){
 .j-main{padding:20px 14px 64px}
 .s-select{width:100%}
 .s-achar{flex:1 1 100%;margin-left:0;max-width:none}
-.s-achar .j-arroba{display:none}
 .s-membros{grid-template-columns:repeat(2,minmax(0,1fr))}
 .j-bloco{padding:16px}.s-set.s-meu{padding:14px}
+.s-topo{gap:12px}.s-foto{width:88px;height:88px}
 }
 </style>
 </head>
@@ -154,7 +164,7 @@ button,input,select,textarea{font-family:inherit}
 <header class="j-cab"><h1>Sets abertos</h1><p>Veja os sets que ainda estão em aberto.</p></header>
 <section class="s-filtros" id="s-filtros" aria-label="Filtro e busca" hidden>
 <select id="s-ceg" class="s-select" aria-label="Filtrar por CEG"></select>
-<div class="s-achar" role="search" aria-label="Achar o meu @ (opcional)"><span class="j-arroba" aria-hidden="true">@</span><input id="s-q" type="text" placeholder="Achar o meu @ (opcional)" autocomplete="off" aria-label="Achar o seu @ nos sets abertos (opcional)"><button type="button" data-s="buscar">Achar</button></div>
+<div class="s-achar" role="search" aria-label="Achar o meu @ (opcional)"><span class="j-arroba" aria-hidden="true">@</span><input id="s-q" type="text" autocomplete="off" aria-label="Achar o seu @ nos sets abertos (opcional)"><button type="button" data-s="buscar">Achar</button></div>
 </section>
 <div id="s-busca-res" role="status"></div>
 <div class="s-atualiza" id="s-atualiza" hidden><p class="j-mut" id="s-atualizado"></p><button type="button" class="j-btn" id="s-atualizar" data-s="atualizar">Atualizar</button></div>
@@ -174,16 +184,28 @@ const normaliza = (t) => { const s = String(t || '').trim().toLowerCase().replac
 /* ---------------- dados ----------------
    Vêm do servidor do site (rota /sets-abertos). Só chegam os sets que a GOM colocou em "Set em aberto" e que ainda não subiram para a Área do Joiner:
    quando o set sobe para a Área do Joiner, vai para revisão, é liberado, cancelado ou tirado de aberto, ele sai da lista e o @ de quem pegou cada membro deixa de aparecer aqui.
-   Nome, telefone, valor e prazo não chegam ao navegador. */
+   Nome e telefone não chegam ao navegador. Chegam, para cada set: o valor do item e o prazo (os mesmos para todos), a foto do SET (nunca a de um membro) e, para achar a foto antiga da D:U, a pasta e o nome da POB em minúsculas.
+   Tudo isso é conferido aqui de novo antes de usar; o que vier fora do formato, ou ainda não vier (antes da parte 22 do banco), simplesmente não aparece. */
+/* o endereço da foto do SET: só o endereço público do Supabase neste formato (https://<projeto>.supabase.co/storage/v1/object/public/pobs-fotos/<pasta>/<pob>/principal-<número>.jpg); qualquer outra coisa é ignorada */
+const FOTO_SET_OK = /^https:\/\/[a-z0-9-]+\.supabase\.co\/storage\/v1\/object\/public\/pobs-fotos\/[a-z0-9-]+\/[a-z0-9-]+\/principal-[0-9]{10,16}\.jpg$/;
+const SLUG_OK = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+const DATA_OK = /^[0-9]{4}-[0-9]{2}-[0-9]{2}$/;
+const dataReal = (d) => { const x = new Date(d + 'T00:00:00Z'); return !isNaN(x.getTime()) && x.toISOString().slice(0, 10) === d; };   /* 30/02 não existe */
+const LEGADA = 'pobs-du';   /* a única pasta com as fotos antigas do site: ../imagens/pobs-du/<pob>.png (ou .jpg, .jpeg) */
 let SETS = []; let CEGS = [];
 const E = { handle: '', ceg: '' };
-const R = { pronto: false, carregando: false, erro: false, acordando: false, falhou: false, quando: '', ultima: 0, sig: '' };
+const R = { pronto: false, carregando: false, erro: false, acordando: false, falhou: false, ultima: 0, sig: '' };
 
 const idDe = (s) => { let h = 5381; const t = s.ceg + '|' + s.pob + '|' + s.num; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) >>> 0; return 's' + s.num + '-' + h.toString(36); };
 function dosDados(api) {
   return (Array.isArray(api) ? api : []).map((s) => {
     const membros = (Array.isArray(s && s.membros) ? s.membros : []).map((m, i) => ({ pos: (m && m.pos) || i + 1, nome: String((m && m.membro) || ''), handle: (m && m.handle) || '' }));
-    return { id: idDe(s), num: s.num, ceg: String(s.ceg || ''), pob: String(s.pob || ''), membros };
+    const valor = typeof s.valor === 'number' && isFinite(s.valor) && s.valor > 0 && s.valor < 1000000 ? s.valor : 0;
+    const prazo = typeof s.prazo === 'string' && DATA_OK.test(s.prazo) && dataReal(s.prazo) ? s.prazo : '';
+    const foto = typeof s.fotoUrl === 'string' && FOTO_SET_OK.test(s.fotoUrl) ? s.fotoUrl : '';
+    const pasta = typeof s.pasta === 'string' && SLUG_OK.test(s.pasta) ? s.pasta : '';
+    const pobSlug = typeof s.pobSlug === 'string' && SLUG_OK.test(s.pobSlug) ? s.pobSlug : '';
+    return { id: idDe(s), num: s.num, ceg: String(s.ceg || ''), pob: String(s.pob || ''), valor, prazo, foto, pasta, pobSlug, membros };
   }).filter((s) => s.membros.length);
 }
 
@@ -193,15 +215,28 @@ const livres = (s) => s.membros.filter((m) => !m.handle);
 const meusMembros = (s, h) => s.membros.filter((m) => m.handle === h);
 const faltantes = (s) => listaE(livres(s).map((m) => m.nome));
 const por = (id) => SETS.find((s) => s.id === id);
-
-function dataHora(iso) {
-  const d = new Date(iso); if (!iso || isNaN(d)) return '';
-  const dia = (x) => x.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit', timeZone: 'America/Sao_Paulo' });
-  const hora = d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', timeZone: 'America/Sao_Paulo' });
-  return (dia(d) === dia(new Date()) ? 'hoje' : 'em ' + dia(d)) + ' às ' + hora;
-}
+const reais = (v) => { const p = v.toFixed(2).split('.'); return 'R$\u00a0' + p[0].replace(/\B(?=(\d{3})+(?!\d))/g, '.') + ',' + p[1]; };
+const dataBR = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7) + '/' + iso.slice(0, 4);
+/* a data de hoje no horário de Brasília (AAAA-MM-DD), para não mostrar prazo que já passou */
+const hoje = () => {
+  try { const p = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Sao_Paulo', year: 'numeric', month: '2-digit', day: '2-digit' }).format(new Date()); if (DATA_OK.test(p)) return p; } catch (e) { /* usa a data do aparelho */ }
+  const d = new Date(); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+};
 
 /* ---------------- desenho ---------------- */
+/* foto do SET: a nova (enviada no painel); se não tem ou não carrega, a antiga da D:U (png, jpg, jpeg); se nada carrega, o cartão fica sem foto */
+function fotoHtml(s) {
+  const legada = s.pasta === LEGADA && !!s.pobSlug;
+  if (!s.foto && !legada) return '';
+  const src = s.foto || '../imagens/' + LEGADA + '/' + s.pobSlug + '.png';
+  return '<a class="s-foto" href="' + esc(src) + '" target="_blank" rel="noopener noreferrer" aria-label="Ver a foto da POB ' + esc(s.pob) + ' em tamanho maior (abre em outra aba)"><img src="' + esc(src) + '" alt="" width="120" height="120" loading="lazy" decoding="async" data-etapa="' + (s.foto ? 'nova' : 'png') + '" data-pasta="' + esc(s.pasta) + '" data-slug="' + esc(s.pobSlug) + '"></a>';
+}
+function dadosHtml(s) {
+  const chips = [];
+  if (s.valor > 0) chips.push('<span class="j-chip valor">Valor do item: ' + reais(s.valor) + '</span>');
+  if (s.prazo && s.prazo >= hoje()) chips.push('<span class="j-chip prazo">Prazo: ' + dataBR(s.prazo) + '</span>');
+  return chips.length ? '<p class="s-dados">' + chips.join('') + '</p>' : '';
+}
 function cartao(s) {
   const total = s.membros.length; const f = livres(s); const occ = total - f.length; const pct = Math.round(occ * 100 / total); const meus = E.handle ? meusMembros(s, E.handle) : [];
   const celulas = s.membros.map((m) => {
@@ -210,8 +245,8 @@ function cartao(s) {
     return '<li class="s-m livre">' + rot + '<span class="s-h">livre</span></li>';
   }).join('');
   const rodape = f.length ? '<p class="j-aviso">' + (f.length === 1 ? 'Falta' : 'Faltam') + ': ' + esc(faltantes(s)) + '.</p>' : '<p class="j-ok">Todas as vagas já foram pegas. Em breve este set fecha e sai da lista.</p>';
-  return '<section class="j-bloco s-set' + (meus.length ? ' s-meu' : '') + '" id="set-' + s.id + '" aria-labelledby="t-' + s.id + '"><header><h3 id="t-' + s.id + '">Set ' + s.num + ' · ' + esc(s.pob) + '</h3><span class="j-chip violeta">' + occ + ' de ' + total + ' preenchidas</span></header>' +
-    '<div class="j-barra" role="progressbar" aria-label="Vagas preenchidas do Set ' + s.num + '" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + occ + '"><i style="width:' + pct + '%"></i></div>' +
+  return '<section class="j-bloco s-set' + (meus.length ? ' s-meu' : '') + '" id="set-' + s.id + '" aria-labelledby="t-' + s.id + '"><div class="s-topo">' + fotoHtml(s) + '<div class="s-info"><header><h3 id="t-' + s.id + '">Set ' + s.num + ' · ' + esc(s.pob) + '</h3><span class="j-chip violeta">' + occ + ' de ' + total + ' preenchidas</span></header>' + dadosHtml(s) +
+    '<div class="j-barra" role="progressbar" aria-label="Vagas preenchidas do Set ' + s.num + '" aria-valuemin="0" aria-valuemax="' + total + '" aria-valuenow="' + occ + '"><i style="width:' + pct + '%"></i></div></div></div>' +
     '<ul class="s-membros" aria-label="Membros do Set ' + s.num + '">' + celulas + '</ul>' + rodape + '</section>';
 }
 function resumoBusca() {
@@ -247,15 +282,13 @@ function controles() {
     if (E.ceg && CEGS.indexOf(E.ceg) < 0) E.ceg = '';
     const sel = $('#s-ceg'); const chave = CEGS.join('|');
     if (sel.getAttribute('data-chave') !== chave) { sel.innerHTML = '<option value="">Todas as CEGs</option>' + CEGS.map((c) => '<option value="' + esc(c) + '">' + esc(c) + '</option>').join(''); sel.setAttribute('data-chave', chave); }
-    [...sel.options].forEach((o) => { const n = o.value ? SETS.filter((s) => s.ceg === o.value).length : SETS.length; o.textContent = (o.value || 'Todas as CEGs') + ' (' + n + ')'; });
+    [...sel.options].forEach((o) => { const n = o.value ? SETS.filter((s) => s.ceg === o.value).length : CEGS.length; o.textContent = (o.value || 'Todas as CEGs') + ' (' + n + ')'; });
     sel.value = E.ceg;
   }
   if (!R.pronto) return;
-  const qtd = SETS.filter((s) => !E.ceg || s.ceg === E.ceg).length; const quando = dataHora(R.quando);
-  $('#s-atualizado').innerHTML = (SETS.length
-    ? esc(pl(qtd, 'set aberto', 'sets abertos')) + ' agora. ' + (quando ? 'Atualizado ' + esc(quando) + ', com as anotações das ADMs. ' : '') + 'Um claim feito agora pode demorar um pouco para aparecer: até lá, o membro aparece como livre.'
-    : (quando ? 'Atualizado ' + esc(quando) + '.' : ''))
-    + (R.falhou ? ' <span class="s-falha">Não consegui atualizar agora: esta é a última lista que carreguei.</span>' : '');
+  const aviso = $('#s-atualizado');
+  aviso.innerHTML = R.falhou ? '<span class="s-falha">Não consegui atualizar agora: esta é a última lista que carreguei.</span>' : '';
+  aviso.hidden = !R.falhou;
   const b = $('#s-atualizar'); b.disabled = R.carregando; b.textContent = R.carregando ? 'Atualizando…' : 'Atualizar';
 }
 function desenhar(tudo) { controles(); if (tudo !== false) { resumoBusca(); lista(); } }
@@ -275,7 +308,7 @@ async function carregar() {
     const novos = dosDados(j.sets); const sig = JSON.stringify(novos);
     mudou = mudou || sig !== R.sig || R.falhou;
     SETS = novos; R.sig = sig; CEGS = []; novos.forEach((s) => { if (CEGS.indexOf(s.ceg) < 0) CEGS.push(s.ceg); });
-    R.quando = String(j.atualizado_em || ''); R.pronto = true; R.falhou = false; R.ultima = Date.now();
+    R.pronto = true; R.falhou = false; R.ultima = Date.now();
   } catch (e) {
     if (R.pronto) { R.falhou = true; mudou = true; } else { R.erro = true; }
   } finally {
@@ -300,6 +333,16 @@ document.addEventListener('click', (e) => {
   if (a === 'buscar') buscar();
   else if (a === 'atualizar') carregar();
 });
+/* foto que não carregou: nova -> antiga .png -> .jpg -> .jpeg (só para a D:U); se não há mais o que tentar, tira a foto do cartão (sem ícone quebrado) */
+document.addEventListener('error', (e) => {
+  const img = e.target; if (!img || img.tagName !== 'IMG') return;
+  const link = img.closest('.s-foto'); if (!link) return;
+  const ordem = ['nova', 'png', 'jpg', 'jpeg']; const prox = ordem.indexOf(img.getAttribute('data-etapa')) + 1;
+  const slug = img.getAttribute('data-slug') || '';
+  if (prox < 1 || prox >= ordem.length || img.getAttribute('data-pasta') !== LEGADA || !SLUG_OK.test(slug)) { link.remove(); return; }
+  const src = '../imagens/' + LEGADA + '/' + slug + '.' + ordem[prox];
+  img.setAttribute('data-etapa', ordem[prox]); link.setAttribute('href', src); img.src = src;
+}, true);
 $('#s-ceg').addEventListener('change', (e) => { E.ceg = e.target.value; desenhar(); });
 document.addEventListener('keydown', (e) => { if (e.key === 'Enter' && e.target && e.target.id === 's-q') { e.preventDefault(); buscar(); } });
 /* com a página aberta e visível, a lista se atualiza sozinha a cada ~2 minutos */
