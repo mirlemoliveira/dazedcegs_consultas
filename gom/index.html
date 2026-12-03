@@ -3124,7 +3124,7 @@ const NAV = [
       cN = v.joiner_nome ? esc(v.joiner_nome) : '<span class="ml-meta">—</span>'; cF = v.telefone_final ? esc(v.telefone_final) : '<span class="ml-meta">—</span>';
       const ou = !travado && !v.pagamento ? outrosSetsDaPobSC(v) : [];
       cS = chipSituacaoSC(v) + (ou.length ? '<span class="g-chip warn" title="' + esc(textoOutrosSetsSC(v)) + '">Também ' + (ou.length === 1 ? 'no Set ' : 'nos Sets ') + juntarE(ou.map((x) => x.numero)) + '</span>' : '') +
-        (!v.pagamento && !travado && temPerm(S.sessao, 'anotar_claims') ? '<button type="button" class="sc-mini" data-acao="sc-editar" data-id="' + v.id + '" aria-label="Editar ' + esc(rotLinha) + '">Editar</button>' : '');
+        (!travado && temPerm(S.sessao, 'anotar_claims') ? '<button type="button" class="sc-mini" data-acao="sc-editar" data-id="' + v.id + '" aria-label="Editar ' + esc(rotLinha) + '">Editar</button>' : '');
     }
     let aviso = '';
     if (temAvisoSC(v) && !v.pagamento && !travado) {
@@ -3454,25 +3454,35 @@ const NAV = [
     const linhas = vs.map((v) => {
       const livre = !v.joiner_handle && !v.joiner_nome; const sel = v.id === SC.vaga;
       const pessoa = livre ? '<span class="ml-meta">Vaga livre</span>' : '<div><div style="font-weight:600">' + esc(v.joiner_nome || '—') + '</div><div class="ml-meta">' + (v.joiner_handle ? '@' + esc(v.joiner_handle) : 'sem @') + (v.telefone_final ? ' · final ' + esc(v.telefone_final) : '') + '</div></div>';
-      return '<div role="row" class="sc-linha2' + (sel ? ' sc-sel-linha' : '') + '"><div role="cell"><strong>' + esc(nomeDoMembro(v)) + '</strong></div><div role="cell">' + pessoa + '</div><div role="cell">' + chipSituacaoSC(v) + '</div><div role="cell"><button type="button" class="g-btn" data-acao="sc-editar" data-id="' + v.id + '">' + (set.estado === 'cancelado' ? 'Ver' : (livre ? 'Anotar' : (v.pagamento ? 'Ver' : 'Editar'))) + '</button></div></div>';
+      return '<div role="row" class="sc-linha2' + (sel ? ' sc-sel-linha' : '') + '"><div role="cell"><strong>' + esc(nomeDoMembro(v)) + '</strong></div><div role="cell">' + pessoa + '</div><div role="cell">' + chipSituacaoSC(v) + '</div><div role="cell"><button type="button" class="g-btn" data-acao="sc-editar" data-id="' + v.id + '">' + (set.estado === 'cancelado' ? 'Ver' : (livre ? 'Anotar' : 'Editar')) + '</button></div></div>';
     }).join('');
     return '<div class="ml-rolagem sc-cq"><div role="table" aria-label="Claims do Set ' + set.numero + '" class="sc-tabela2">' + cab + linhas + '</div></div>';
   }
   /* prazo próprio = o prazo da vaga é diferente do prazo do set (SQL 11, gom_editar_prazo_vagas) */
   const prazoVagaISO = (vg) => (vg && vg.prazo ? String(vg.prazo).slice(0, 10) : '');
   const prazoProprioSC = (vg, st) => { const a = prazoVagaISO(vg); const b = st && st.prazo ? String(st.prazo).slice(0, 10) : ''; return !!(a && b && a !== b); };
+  /* vaga paga (SQL 32, 03/12): dá para corrigir @, nome e final; o pagamento não muda. Quem decide é o banco; a tela só evita o erro óbvio (sem permissão, ou set já liberado sem ser a administradora). */
+  function htmlPagaClaimSC(v, set, motivo) {
+    let t = '<strong>Esta vaga já está paga.</strong> ' + (motivo ? '' : 'Dá para corrigir o @, o nome e o final do telefone (por exemplo, um erro de digitação). ') + 'O pagamento não muda: a vaga continua paga, com o mesmo valor, prazo e comprovante.' + (motivo ? '' : ' A mudança fica em Últimas mudanças e dá para desfazer.');
+    if (motivo === 'perm') t += ' Para editar o claim, é preciso a permissão de anotar claims.';
+    else if (motivo === 'dona') t += ' Este set já foi liberado: só a administradora troca ou corrige quem está na vaga.';
+    const rp = String(htmlRepassarVagaRP(v)).replace(/^Esta vaga já está paga\.\s*/, '');
+    return t + (rp ? ' ' + rp : '');
+  }
   function htmlPainelEditarSC(v, set) {
     const E = SC.edit && SC.edit.vaga === v.id ? SC.edit : (SC.edit = { vaga: v.id, handle: v.joiner_handle ? '@' + v.joiner_handle : '', nome: v.joiner_nome || '', final: v.telefone_final || '', prazo: prazoVagaISO(v) ? dataBR(prazoVagaISO(v)) : '' });
     const livre = !v.joiner_handle && !v.joiner_nome; const paga = v.pagamento === true; const cancelado = set.estado === 'cancelado'; const n = nomeDoMembro(v);
+    const pagaMotivo = paga && !cancelado ? (!temPerm(S.sessao, 'anotar_claims') ? 'perm' : (set.estado === 'liberado' && S.sessao !== 'admin' ? 'dona' : '')) : '';
+    const pagaTrava = !!pagaMotivo;   /* vaga paga que ESTA pessoa não pode editar: só consulta */
     const nota = (txt, cls) => '<div class="sc-nota' + (cls ? ' ' + cls : '') + '">' + txt + '</div>';
     let avisos = '';
     if (cancelado) avisos += nota('Este set foi cancelado: só consulta. Para mudar alguma coisa, reabra o set na aba Anotar claims.', 'warn');
-    else if (paga) avisos += nota(htmlRepassarVagaRP(v), 'warn');
+    else if (paga) avisos += nota(htmlPagaClaimSC(v, set, pagaMotivo), 'warn');
     else if (set.estado === 'liberado' && !livre) avisos += nota('Este set já foi liberado. Trocar quem está na vaga vale para quem vai pagar: fica registrado e só a administradora faz isso.', 'warn');
     if (!paga && temAvisoSC(v)) { const a = textoAvisoSC(v); avisos += nota('<strong>' + esc(a.texto) + '</strong>' + esc(a.dica) + '<div class="sc-nota-btn"><button type="button" class="g-btn" data-acao="sc-confirmar" data-id="' + v.id + '">' + a.ok + '</button></div>'); }
     { const ou = textoOutrosSetsSC(v); if (ou && !paga && !cancelado) avisos += nota(esc(ou) + ' É só um aviso: nada fica bloqueado.'); }
-    const campo = (id, rot, val, extra) => '<div class="cs-campo"><label for="' + id + '">' + rot + '</label><input id="' + id + '" type="text" value="' + esc(val) + '" data-sc="' + id + '" autocomplete="off"' + (paga || cancelado ? ' disabled' : '') + (extra || '') + '></div>';
-    const acoes = (paga || cancelado) ? '' : '<div class="cs-acoes"><button type="button" class="g-btn primario" data-acao="sc-salvar-claim">' + (livre ? 'Salvar claim' : 'Salvar alteração') + '</button><button type="button" class="g-btn" data-acao="sc-cancelar-edicao">Cancelar</button></div>';
+    const campo = (id, rot, val, extra) => '<div class="cs-campo"><label for="' + id + '">' + rot + '</label><input id="' + id + '" type="text" value="' + esc(val) + '" data-sc="' + id + '" autocomplete="off"' + (cancelado || pagaTrava ? ' disabled' : '') + (extra || '') + '></div>';
+    const acoes = (cancelado || pagaTrava) ? '' : '<div class="cs-acoes"><button type="button" class="g-btn primario" data-acao="sc-salvar-claim">' + (livre ? 'Salvar claim' : 'Salvar alteração') + '</button><button type="button" class="g-btn" data-acao="sc-cancelar-edicao">Cancelar</button></div>';
     const vs = vagasDoSetSC(set.id);
     const lote = set.lote ? DB.sets.filter((s) => s.lote === set.lote && s.pob_id === set.pob_id) : [set]; const todosPob = setsDaPobSC(set.pob_id);
     const pos = v.posicao;
@@ -3494,7 +3504,7 @@ const NAV = [
       '<details class="cs-acao"><summary>Limpar vaga' + (livre || paga ? ' <span class="g-chip">indisponível agora</span>' : '') + '</summary><div class="cs-acao-corpo">' +
       (livre ? '<p class="cs-nota">A vaga já está livre.</p>' : (paga ? '<p class="cs-nota">Indisponível: a vaga já está paga.</p>' : '<p class="cs-nota">Tira a pessoa da vaga e deixa a vaga livre. Dá para desfazer em Últimas mudanças.</p><div class="cs-acoes"><button type="button" class="g-btn" data-acao="sc-limpar-vaga">Limpar vaga</button></div>')) + '</div></details>' + htmlExcluirMembroSC(v, set) +
       '</div>';
-    return '<aside class="sc-painel" aria-label="Editar claim"><div class="sc-painel-cab"><h2>' + (cancelado ? 'Ver o ' : (livre ? 'Anotar o ' : (paga ? 'Ver o ' : 'Editar o '))) + esc(n) + '</h2>' + chipSituacaoSC(v) + '</div>' + avisos +
+    return '<aside class="sc-painel" aria-label="Editar claim"><div class="sc-painel-cab"><h2>' + (cancelado ? 'Ver o ' : (livre ? 'Anotar o ' : (pagaTrava ? 'Ver o ' : 'Editar o '))) + esc(n) + '</h2>' + chipSituacaoSC(v) + '</div>' + avisos +
       campo('e-handle', '@ da pessoa', E.handle, ' placeholder="@ da pessoa"') + campo('e-nome', 'Nome', E.nome, ' placeholder="Nome"') + campo('e-final', 'Final do telefone', E.final, ' placeholder="0000" inputmode="numeric" maxlength="4"') +
       blocoPrazo + '<div class="sc-previa" id="sc-previa"></div>' + acoes + ((paga || cancelado) ? '' : outras) + '</aside>';
   }
@@ -3509,7 +3519,11 @@ const NAV = [
     if (!mudou && mudouPz) { p.innerHTML = txtPz.trim(); return; }
     if (!mudou || !h) { p.innerHTML = ''; return; }
     const troca = v.joiner_handle && v.joiner_handle !== h;
-    p.innerHTML = '<strong>Antes:</strong> ' + esc(antes) + '. <strong>Depois:</strong> ' + esc(depois) + '.' + (troca ? ' @' + esc(v.joiner_handle) + ' deixa de ter esta vaga.' : '') + txtPz;
+    const paga = v.pagamento === true;
+    const txtTroca = !troca ? (paga ? ' A vaga continua paga.' : '') : (paga
+      ? ' O pagamento fica como está: a vaga continua paga e passa a valer para @' + esc(h) + '. @' + esc(v.joiner_handle) + ' deixa de ter esta vaga paga. Se a pessoa quer passar o item para outra pessoa, o certo é um repasse.'
+      : ' @' + esc(v.joiner_handle) + ' deixa de ter esta vaga.');
+    p.innerHTML = '<strong>Antes:</strong> ' + esc(antes) + '. <strong>Depois:</strong> ' + esc(depois) + '.' + txtTroca + txtPz;
   }
   function htmlMudancasSC() {
     const feitas = new Set(DB.acoes.filter((a) => a.desfaz_id).map((a) => a.desfaz_id));
@@ -3544,6 +3558,7 @@ const NAV = [
     }
     const livre = !v.joiner_handle && !v.joiner_nome;
     const claimMudou = (v.joiner_handle || '') !== h || (v.joiner_nome || '') !== nome || (v.telefone_final || '') !== fin;
+    if (v.pagamento === true && !claimMudou) return toast('Nada mudou: o claim já está assim.');
     const fazClaim = claimMudou || livre || !mudouPz;   /* só o prazo mudou: não regrava o claim */
     const b = $('[data-acao="sc-salvar-claim"]'); if (b) b.disabled = true;
     enfileirar(async () => {
@@ -3551,7 +3566,7 @@ const NAV = [
       if (fazClaim) {
         const r = await rpc('gom_anotar_claim', { p_vaga: v.id, p_handle: h, p_nome: nome || null, p_final: fin || null, p_confirma: false });
         if (!r.ok) { toast(r.msg); if (b) b.disabled = false; return; }
-        const d = r.dados || {}; msgClaim = d.aviso ? 'Salvo, com aviso: ' + d.aviso : 'Salvo: @' + d.handle + ' no ' + nomeDoMembro(v) + '.';
+        const d = r.dados || {}; msgClaim = (d.aviso ? 'Salvo, com aviso: ' + d.aviso : 'Salvo: @' + d.handle + ' no ' + nomeDoMembro(v) + '.') + (v.pagamento === true ? ' A vaga continua paga.' : '');
       }
       let msgPz = '';
       if (mudouPz) msgPz = await gravarPrazoVagaSC(v, prazoNovo);
