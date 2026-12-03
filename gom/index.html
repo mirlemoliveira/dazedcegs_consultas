@@ -522,6 +522,36 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
   .lb-linha>[role=cell][data-rot]::before{content:attr(data-rot);display:block;margin-bottom:3px;font-size:12px;font-weight:600;color:var(--muted)}
   .lb-linha .mlp-check{width:26px;height:26px}
 }
+/* ───── leva 5: Importar planilha (Cadastros Joiners) ───── */
+.ip-topo-bt{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.ip-passo{font-size:12.5px;font-weight:600;color:var(--muted)}
+.ip-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:14px 16px}
+.ip-amostra{margin:0;font-size:12.5px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.ip-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:12px}
+.ip-tile{padding:14px 16px;border:1px solid var(--line);border-radius:14px;min-width:0}
+.ip-tile strong{display:block;font-size:22px;letter-spacing:-0.01em}
+.ip-tile span{display:block;margin-top:2px;font-size:12.5px;color:var(--muted)}
+.ip-tile.atencao{background:var(--warn-bg);border-color:transparent}
+.ip-tile.atencao strong,.ip-tile.atencao span{color:var(--warn-ink)}
+.ip-grupo{border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.ip-grupo>summary{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:12px 14px;cursor:pointer;font-weight:600;background:var(--band)}
+.ip-item{padding:10px 14px;border-top:1px solid var(--line);font-size:14px;overflow-wrap:anywhere}
+.ip-item-topo{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
+.ip-motivo{margin:4px 0 0;font-size:13px;line-height:1.45}
+.ip-mais{padding:10px 14px;border-top:1px solid var(--line)}
+.ip-colar{min-height:130px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px}
+.ip-ant{display:flex;flex-direction:column}
+.ip-ant-linha{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+.ip-ant-linha>div{flex:1 1 260px;min-width:0;overflow-wrap:anywhere}
+@media(max-width:680px){
+  .ip-tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ip-tile{padding:12px 12px}
+  .ip-tile:last-child:nth-child(odd){grid-column:1/-1}
+  .ip-topo-bt .g-btn{flex:1 1 100%}
+  .ip-ant-linha .sc-mini{min-height:44px}
+  .ip-mais .sc-mini{min-height:44px}
+  .ip-grupo>summary{min-height:48px}
+}
 .g-sem-perm{max-width:620px;margin:60px auto;text-align:center}
 @media (max-width:900px){
   .g-shell{flex-direction:column;align-items:stretch;gap:16px}
@@ -1897,7 +1927,7 @@ const NAV = [
     marcarEndereco();
     const subir = () => { try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) { /* ignora */ } };
     subir(); requestAnimationFrame(subir); setTimeout(subir, 80);
-    if (p[0] === 'painel') { renovarAcessoAC(); if (p[1] === 'permissoes') ligarPermissoesReal(); if (p[1] === 'sets') ligarSetsReal(p[2]); if (p[1] === 'usuarios') ligarUsuariosReal(); if (p[1] === 'envios') ligarEnvios(); if (p[1] === 'masterlist') ligarMasterlist(p[2]); if (p[1] === 'importar') ligarImportar(); if (p[1] === 'fotos') ligarFotosReal(); if (p[1] === 'frete') ligarFretesReal(); if (p[1] === 'comprovantes') ligarComprovantesReal(); if (p[1] === 'liberar') ligarLiberarReal(); if (p[1] === 'pessoas') ligarPessoasReal(); if (p[1] === 'atrasos') ligarAtrasosReal(); if (p[1] === 'envios') ligarEnviosReal(); else limparEnderecoVistoEV(); }
+    if (p[0] === 'painel') { renovarAcessoAC(); if (p[1] === 'permissoes') ligarPermissoesReal(); if (p[1] === 'sets') ligarSetsReal(p[2]); if (p[1] === 'usuarios') ligarUsuariosReal(); if (p[1] === 'envios') ligarEnvios(); if (p[1] === 'masterlist') ligarMasterlist(p[2]); if (p[1] === 'importar') ligarImportar(); if (p[1] === 'fotos') ligarFotosReal(); if (p[1] === 'frete') ligarFretesReal(); if (p[1] === 'comprovantes') ligarComprovantesReal(); if (p[1] !== 'pessoas') limparImportarPE(); if (p[1] === 'liberar') ligarLiberarReal(); if (p[1] === 'pessoas') ligarPessoasReal(); if (p[1] === 'atrasos') ligarAtrasosReal(); if (p[1] === 'envios') ligarEnviosReal(); else limparEnderecoVistoEV(); }
   }
 
   document.addEventListener('click', (e) => {
@@ -2024,7 +2054,9 @@ const NAV = [
     pob_com_sets: 'Esta POB tem set. Exclua os sets antes (só dá para excluir os que não têm nenhum claim).',
     pob_com_vagas: 'Esta POB ainda tem vagas (soltas ou vindas da planilha antiga): não dá para excluir.',
     pob_com_fotos: 'Esta POB tem foto guardada. Na tela Fotos Pobs, tire a foto do set e as fotos dos membros dela e tente de novo.',
-    pob_em_uso: 'Alguma outra parte do sistema ainda usa esta POB, por isso ela não foi excluída. Avise quem cuida do sistema.'
+    pob_em_uso: 'Alguma outra parte do sistema ainda usa esta POB, por isso ela não foi excluída. Avise quem cuida do sistema.',
+    sem_linhas: 'Não há nenhuma resposta para importar.', linhas_invalidas: 'As respostas não vieram no formato certo. Leia o arquivo de novo.',
+    linhas_demais: 'São respostas demais de uma vez (o limite é 5.000). Divida o arquivo em dois.', cadastro_repetido: 'Dois @ diferentes caíram no mesmo cadastro. Nada foi gravado: confira a planilha.'
   };
   function msgRpc(err) {
     const m = String((err && err.message) || '');
@@ -4287,7 +4319,7 @@ const NAV = [
   const primeiroNome = (s) => String(s || '').trim().split(/\s+/)[0] || '';
   const diasEntre = (a, b) => Math.round((new Date(b.getFullYear(), b.getMonth(), b.getDate()) - new Date(a.getFullYear(), a.getMonth(), a.getDate())) / 86400000);
   function fmtNumero(d) { const x = soDigitos(d); const m = /^55(\d{2})(\d{4,5})(\d{4})$/.exec(x); return m ? '+55 (' + m[1] + ') ' + m[2] + '-' + m[3] : '+' + x; }
-  const PE = { busca: '', filtro: 'todos', limite: 40, sel: '', form: null, historico: [], historicoDe: 0, vendo: null, tVer: 0, corrigir: null };
+  const PE = { busca: '', filtro: 'todos', limite: 40, sel: '', form: null, historico: [], historicoDe: 0, vendo: null, tVer: 0, corrigir: null, lemb: null };
   const FILTROS_PE = [['todos', 'Todas as pessoas'], ['em_atraso', 'Com item em atraso'], ['sem_numero', 'Sem número completo'], ['com_numero', 'Com número completo'], ['sem_cadastro', 'Sem cadastro (só nas vagas)']];
 
   /* as mensagens do banco para esta tela (algumas trocam o texto geral) */
@@ -4301,7 +4333,7 @@ const NAV = [
     try { await atualizar({ pessoas: true, vagas: ids && ids.length ? ids : undefined }); return true; }
     catch (e) { toast('Gravei, mas não consegui atualizar a tela. Use "Atualizar agora".'); return false; }
   }
-  function limparSensivelPE() { PE.vendo = null; clearTimeout(PE.tVer); PE.form = null; PE.corrigir = null; PE.historico = []; PE.historicoDe = 0; PE.sel = ''; }
+  function limparSensivelPE() { PE.vendo = null; clearTimeout(PE.tVer); PE.form = null; PE.corrigir = null; PE.historico = []; PE.historicoDe = 0; PE.sel = ''; PE.lemb = null; limparImportarPE(); }
 
   /* ---- o que já se sabe de cada @ pelas vagas (itens, CEGs, itens em atraso, nome e final mais recentes) ---- */
   let MEMO_H = null;
@@ -4357,10 +4389,12 @@ const NAV = [
   /* ---- a tela ---- */
   function htmlPessoasReal() {
     if (!DB.pessoasOk) return '<main class="sc-main"><header class="sc-cab"><div><h1>Cadastros Joiners</h1></div></header><section class="sc-card"><p style="margin:0">Não consegui ler os cadastros do banco agora. Use "Atualizar agora" na faixa de cima. Se continuar assim, avise quem cuida do sistema.</p></section></main>';
+    if (IP.aberto && S.sessao === 'admin') return htmlImportarPE();   /* a administradora está importando a planilha: a tela de importação ocupa o lugar da lista */
     if (PE.sel && !entradaSelPE()) { PE.sel = ''; PE.form = null; }
     const l = listaPE(); const comNum = l.filter((x) => x.temNumero).length; const semCad = l.filter((x) => x.virtual).length;
     return '<main class="sc-main" id="pe-main"><header class="sc-cab"><div><h1>Cadastros Joiners</h1><p class="sc-sub">Buscar, corrigir @, nome e telefone, e ver o histórico de cada cadastro.</p></div>' +
-      '<div class="sc-chips"><span class="g-chip violeta">' + plm(l.length, 'pessoa', 'pessoas') + '</span><span class="g-chip ok">' + plm(comNum, 'com número completo', 'com número completo') + '</span>' + (semCad ? '<span class="g-chip warn">' + plm(semCad, 'sem cadastro', 'sem cadastro') + '</span>' : '') + '</div></header>' +
+      '<div class="sc-chips"><span class="g-chip violeta">' + plm(l.length, 'pessoa', 'pessoas') + '</span><span class="g-chip ok">' + plm(comNum, 'com número completo', 'com número completo') + '</span>' + (semCad ? '<span class="g-chip warn">' + plm(semCad, 'sem cadastro', 'sem cadastro') + '</span>' : '') + '</div>' +
+      (S.sessao === 'admin' ? '<div class="ip-topo-bt"><button type="button" class="g-btn" data-acao="pe-imp-abrir">Importar planilha</button></div>' : '') + '</header>' +
       '<div class="pe-duas"><section class="sc-card pe-esq" aria-label="Buscar pessoas">' +
       '<div class="cs-campo"><label for="pe-busca">Buscar por @, nome ou final do número</label><input id="pe-busca" type="search" data-pe="busca" placeholder="Ex.: @fulana ou 4821" value="' + esc(PE.busca) + '" autocomplete="off"></div>' +
       '<div class="cs-campo"><label for="pe-filtro">Mostrar</label><select id="pe-filtro" data-pe="filtro">' + FILTROS_PE.map((o) => opcaoSC(o[0], o[1], o[0] === PE.filtro)).join('') + '</select></div>' +
@@ -4413,6 +4447,7 @@ const NAV = [
       campoPE('pe-handle', '@', '<input id="pe-handle" type="text" maxlength="41" data-pe="handle" value="' + esc(F.handle) + '" autocomplete="off"' + (pode ? '' : ' disabled') + '><p class="cs-nota">O @ é único. Se a pessoa trocou de @ no Twitter, altere aqui e vale para todos os itens dela. Buscar pelo @ antigo continua achando este cadastro.</p>' + antigos) +
       campoPE('pe-nome', 'Nome', '<input id="pe-nome" type="text" maxlength="80" data-pe="nome" value="' + esc(F.nome) + '" autocomplete="off"' + (pode ? '' : ' disabled') + '>') +
       campoNumero +
+      '<div id="pe-lemb">' + htmlLembretesPE(x) + '</div>' +
       '<div id="pe-corrigir">' + htmlCorrigirPE() + '</div>' +
       '<div class="cs-acoes">' + (pode ? '<button type="button" class="g-btn primario" data-acao="pe-salvar">Salvar</button>' : '') +
       '<button type="button" class="g-btn" data-acao="pe-chamar"' + (podeChamar ? '' : ' disabled') + '><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12a8 8 0 01-11.6 7.1L4 20l1-4.4A8 8 0 1121 12z"></path></svg>Chamar no WhatsApp</button></div>' +
@@ -4449,9 +4484,25 @@ const NAV = [
   function desenharPE() { desenharListaPE(); desenharDetalhePE(); }
   function ligarPessoasReal() {
     PE.vendo = null; clearTimeout(PE.tVer);
+    if (IP.aberto) { ligarImportarPE(); return; }
     const x = entradaSelPE(); if (x && x.ficha && PE.historicoDe !== x.id) carregarHistoricoPE(x.id);
   }
+  /* se a resposta de lembretes automáticos (SQL 30) foi guardada, aparece na ficha; ela é lida à parte para o resto da tela não depender da coluna existir */
+  function htmlLembretesPE(x) {
+    const L = PE.lemb; if (!L || L.erro || !x.ficha || L.id !== x.id || L.ok === null) return '';
+    return '<p class="cs-nota">Lembretes automáticos de pagamento: <strong>' + (L.ok ? 'autorizou' : 'não autorizou') + '</strong>' + (L.em && !isNaN(new Date(L.em)) ? ' (resposta de ' + esc(fData(new Date(L.em))) + '/' + new Date(L.em).getFullYear() + ')' : '') + '.</p>';
+  }
+  async function carregarLembretesPE(id) {
+    try {
+      const r = await SB.from('gom_pessoas').select('lembretes_ok,lembretes_em').eq('id', id).limit(1);
+      if (r.error) throw r.error;
+      const l = (r.data || [])[0] || {};
+      PE.lemb = { id, ok: l.lembretes_ok === true ? true : (l.lembretes_ok === false ? false : null), em: l.lembretes_em || null };
+    } catch (e) { PE.lemb = { id, ok: null, em: null, erro: true }; }
+    const x = entradaSelPE(); const el = $('#pe-lemb'); if (el && x && x.ficha && x.id === id) el.innerHTML = htmlLembretesPE(x);
+  }
   async function carregarHistoricoPE(id) {
+    carregarLembretesPE(id);
     PE.historicoDe = 0; PE.historico = [];
     try {
       const r = await SB.from('gom_acoes').select(COL.gom_acoes).eq('alvo_tabela', 'gom_pessoas').contains('alvo_ids', [id]).order('id', { ascending: false }).limit(40);
@@ -4597,6 +4648,7 @@ const NAV = [
   }
 
   function acaoPessoas(acao, a) {
+    if (acao.indexOf('pe-imp-') === 0) return acaoImportarPE(acao, a);
     const id = parseInt(a.getAttribute('data-id'), 10) || 0;
     switch (acao) {
       case 'pe-abrir': abrirFichaPE(a.getAttribute('data-chave')); return true;
@@ -4630,6 +4682,480 @@ const NAV = [
     if (t.id === 'pn-handle' || t.id === 'pn-nome' || t.id === 'pn-numero') { e.preventDefault(); confirmarNovoPE(); return; }
     const k = t.getAttribute('data-pe'); if (k === 'handle' || k === 'nome' || k === 'numero' || k === 'antigo') { e.preventDefault(); salvarPessoaPE(false); } else if (k === 'busca') e.preventDefault();
   });
+
+  /* ================================================ Importar planilha (Cadastros Joiners, só a administradora)
+     Lê, aqui no navegador, a planilha de respostas do formulário "CADASTRO DAZED+ CEGS" (CSV baixado do Google Forms ou texto colado), mostra uma PRÉVIA (o banco diz o que faria, sem gravar nada)
+     e só grava depois do OK. Tudo passa pelas funções do banco gom_importar_cadastros e gom_desfazer_importacao (as duas são só da administradora).
+     O que foi lido (nomes, @ e telefones) fica só na memória desta página: nunca vai para o endereço, o console ou o armazenamento do navegador, e some ao sair da tela.
+     O número completo nunca volta do banco: a tela só vê os 4 últimos dígitos. */
+  const IP_MAX_LINHAS = 5000;                    /* o banco aceita até 5.000 respostas por vez */
+  const IP_MAX_ARQUIVO = 4 * 1024 * 1024;        /* arquivo acima de 4 MB nem abre */
+  const IP_VER = 40;                             /* quantos itens de cada grupo aparecem de início ("Mostrar mais" traz mais 40) */
+  const IP_CAMPOS = [
+    { k: 'handle', rot: '@ atual', obrig: true }, { k: 'nome', rot: 'Nome', obrig: true }, { k: 'tel', rot: 'Telefone atual', obrig: true },
+    { k: 'ts', rot: 'Data e hora da resposta', obrig: false }, { k: 'antigo', rot: '@ antigo', obrig: false }, { k: 'tel_antigo', rot: 'Telefone antigo', obrig: false },
+    { k: 'lembretes', rot: 'Autoriza lembretes de pagamento', obrig: false }];
+  const IP_MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
+  const MSG_SEM_SQL_IP = 'O importador ainda não está instalado no banco (falta rodar o SQL 30). Depois que ele for instalado, tente de novo.';
+  const IP_GRUPOS = [
+    ['conferir', 'Para conferir', 'Nada foi gravado nesses. Resolva pelo cadastro da pessoa, se for o caso.'],
+    ['erro', 'Linhas com erro', 'Foram ignoradas. Corrija na planilha se quiser importar de novo.'],
+    ['novo', 'Cadastros novos', 'Quem ainda não tem cadastro: o cadastro é criado com o nome e o número completo da resposta.'],
+    ['completar', 'Números a completar', 'Tem cadastro, mas sem número completo: o número entra.'],
+    ['igual', 'Já estão iguais', 'O número é o mesmo do cadastro. Só entra a resposta dos lembretes, se ainda não havia.']];
+  const MOTIVO_ERRO_IP = {
+    arroba_vazio: 'Sem @.', arroba_invalido: '@ fora do formato (só letras, números, ponto, traço e sublinhado, sem espaços).', nome_vazio: 'Sem nome.',
+    nome_invalido: 'Nome curto demais (menos de 2 letras) ou longo demais (mais de 80).', telefone_vazio: 'Sem telefone.',
+    telefone_invalido: 'Telefone inválido: precisa do DDD e dos números certos. Se aparece como 5,5E+12, a planilha passou pelo Excel e o número se perdeu: baixe de novo do Google Forms.' };
+  const listaFinaisIP = (s) => String(s || '').split(',').filter(Boolean).join(', ');
+  const MOTIVO_CONFERIR_IP = {
+    respostas_diferentes: (i) => 'Mandou mais de uma resposta com telefones diferentes (finais ' + (listaFinaisIP(i.ff) || '?') + '). Confirme com a pessoa qual é o número certo.',
+    arroba_antigo_conhecido: (i) => '@ novo, mas o @ antigo que ela informou (@' + (i.ha || '?') + ') já aparece nos cadastros ou nas vagas. Pode ser alguém que já tem cadastro com o @ antigo.',
+    telefone_antigo_conhecido: (i) => 'O telefone antigo informado' + (i.fa ? ' (final ' + i.fa + ')' : '') + ' já é o número de outro cadastro. Pode ser a mesma pessoa com outro @.',
+    final_nao_confere: (i) => 'O telefone termina em ' + (i.f || '?') + ', mas nas vagas dela o final anotado é ' + (listaFinaisIP(i.fv) || '?') + '. Confira com a pessoa.',
+    final_confere_antigo: (i) => 'O telefone novo termina em ' + (i.f || '?') + ' e não bate com o final das vagas (' + (listaFinaisIP(i.fv) || '?') + '), mas o telefone antigo informado (final ' + (i.fa || '?') + ') bate. Ela deve ter trocado de número: confira.',
+    arroba_antigo_de_cadastro: () => 'Este @ já foi o @ antigo de um cadastro. Use o @ atual dela.',
+    trocou_numero: (i) => 'Já tem número cadastrado (final ' + (i.fc || '?') + ') e informou um número novo (final ' + (i.f || '?') + ') no lugar do antigo. Troque pelo cadastro dela, confirmando com a pessoa.',
+    numero_diferente: (i) => 'Já tem outro número cadastrado (final ' + (i.fc || '?') + '), diferente do que mandou no formulário (final ' + (i.f || '?') + '). Nada foi mudado.' };
+  const motivoIP = (i) => (i.s === 'erro' ? (MOTIVO_ERRO_IP[i.m] || 'Linha com problema.') : (MOTIVO_CONFERIR_IP[i.m] ? MOTIVO_CONFERIR_IP[i.m](i) : 'Precisa de conferência.'));
+
+  function novoIP() {
+    return { aberto: false, passo: 'arquivo', texto: '', arquivo: '', tabela: null, map: {}, ordem: 'dma', ordemAmbigua: false, ocupado: false, erro: '', previa: null, enviadas: null, resultado: null, limite: {}, abertos: {}, anteriores: null, antErro: '' };
+  }
+  const IP = novoIP();
+  function limparImportarPE() { const n = novoIP(); Object.keys(n).forEach((k) => { IP[k] = n[k]; }); }
+
+  /* ---- ler o texto da planilha: CSV (vírgula, ponto e vírgula ou Tab), aspas, aspas dobradas e quebra de linha dentro das aspas ---- */
+  function lerCsvIP(texto) {
+    const t = String(texto == null ? '' : texto).replace(/^﻿/, '');
+    const c = { ',': 0, ';': 0, '\t': 0 }; let sep = ',';
+    { let asp0 = false;
+      for (let i = 0; i < t.length; i++) { const ch = t.charAt(i); if (ch === '"') asp0 = !asp0; else if (!asp0) { if (ch === '\n' || ch === '\r') break; if (c[ch] !== undefined) c[ch]++; } }
+      sep = c['\t'] > 0 && c['\t'] >= c[';'] && c['\t'] >= c[','] ? '\t' : (c[';'] > c[','] ? ';' : ','); }
+    const regs = []; let reg = []; let cel = ''; let asp = false; let cortou = false;
+    const fimCel = () => { reg.push(cel); cel = ''; };
+    const fimReg = () => { fimCel(); regs.push(reg); reg = []; };
+    for (let i = 0; i < t.length; i++) {
+      const ch = t.charAt(i);
+      if (asp) { if (ch === '"') { if (t.charAt(i + 1) === '"') { cel += '"'; i++; } else asp = false; } else cel += ch; }
+      else if (ch === '"' && cel === '') asp = true;
+      else if (ch === sep) fimCel();
+      else if (ch === '\r') { if (t.charAt(i + 1) === '\n') i++; fimReg(); }
+      else if (ch === '\n') fimReg();
+      else cel += ch;
+      if (regs.length > IP_MAX_LINHAS + 1000) { cortou = true; break; }
+    }
+    if (!cortou && (cel !== '' || reg.length)) fimReg();
+    return { sep, regs, cortou };
+  }
+  /* a primeira linha com algo escrito é o cabeçalho; "n" é o número da linha na planilha (o mesmo que o Google Sheets mostra) */
+  function tabelaIP(texto) {
+    const r = lerCsvIP(texto); const regs = r.regs;
+    const ih = regs.findIndex((x) => x.some((c) => String(c).trim() !== ''));
+    if (ih < 0) return null;
+    const cab = regs[ih].map((c) => String(c).trim()); const linhas = [];
+    for (let i = ih + 1; i < regs.length; i++) linhas.push({ n: i + 1, cels: regs[i] });
+    return { cab, linhas, cortou: r.cortou };
+  }
+  const letraColIP = (i) => { let s = ''; let n = i + 1; while (n > 0) { const r = (n - 1) % 26; s = String.fromCharCode(65 + r) + s; n = Math.floor((n - 1) / 26); } return s; };
+  const celulaIP = (r, k) => (k === undefined || k === null || k === '' ? '' : String(r.cels[k] == null ? '' : r.cels[k]).trim());
+
+  /* ---- achar sozinho qual coluna é qual (pelo título da coluna); quem confere é a administradora, no passo 2 ---- */
+  const normCabIP = (s) => semAcento(String(s == null ? '' : s)).replace(/[^a-z0-9@]+/g, ' ').trim();
+  function pontosCabIP(campo, c) {
+    const tem = (...ps) => ps.some((p) => c.indexOf(p) >= 0);
+    const antigo = tem('antigo', 'anterior', 'antes', 'velho'); const atual = tem('atual', 'agora', 'novo');
+    const ehTel = tem('telefone', 'whatsapp', 'celular', 'zap', 'numero', 'contato'); const ehArroba = c.indexOf('@') >= 0 || tem('arroba', 'twitter', 'handle', 'usuario', 'perfil');
+    switch (campo) {
+      case 'ts': return tem('carimbo', 'timestamp', 'data e hora', 'data hora') ? 10 : (tem('data') && !tem('nascimento') ? 3 : 0);
+      case 'lembretes': return tem('lembrete') ? 10 : (tem('autoriza') && tem('pagamento') ? 8 : (tem('autoriza', 'aviso') ? 3 : 0));
+      case 'tel_antigo': return ehTel && antigo ? 10 : 0;
+      case 'antigo': return ehArroba && antigo && !ehTel ? 10 : 0;
+      case 'tel': return ehTel && !antigo ? (atual ? 10 : 6) : 0;
+      case 'handle': return ehArroba && !antigo && !ehTel ? (atual ? 10 : 6) : 0;
+      case 'nome': return tem('nome') && !tem('planilha', 'igual', 'como') && !ehTel && !ehArroba ? (tem('completo') ? 10 : 7) : 0;
+      default: return 0;
+    }
+  }
+  function detectarColunasIP(cab) {
+    const cs = cab.map(normCabIP); const map = {}; const usadas = new Set();
+    ['ts', 'lembretes', 'tel_antigo', 'antigo', 'tel', 'handle', 'nome'].forEach((campo) => {
+      let melhor = -1; let pts = 0;
+      cs.forEach((c, i) => { if (usadas.has(i)) return; const p = pontosCabIP(campo, c); if (p > pts) { pts = p; melhor = i; } });
+      if (melhor >= 0) { map[campo] = melhor; usadas.add(melhor); }
+    });
+    return map;
+  }
+
+  /* ---- datas: o banco só entende AAAA-MM-DDTHH:MM:SS+fuso; aqui ela vira isso. Sem fuso escrito, vale o horário de Brasília (-03:00) ---- */
+  const pad2IP = (n) => (n < 10 ? '0' : '') + n;
+  function fusoIP(t) {
+    const s = String(t || '').trim();
+    if (/^z$/i.test(s) || /^(?:GMT|UTC)$/i.test(s)) return '+00:00';
+    const m = /^(?:GMT|UTC)?\s*([+-])(\d{1,2})(?::?(\d{2}))?$/i.exec(s);
+    if (!m) return '-03:00';
+    const h = +m[2]; const mi = m[3] ? +m[3] : 0; if (h > 14 || mi > 59) return '-03:00';
+    return m[1] + pad2IP(h) + ':' + pad2IP(mi);
+  }
+  function lerDataIP(txt, ordem) {
+    const s = String(txt == null ? '' : txt).trim(); if (!s) return null;
+    const hora = '(?:[ T,]+(\\d{1,2}):(\\d{2})(?::(\\d{2}))?(?:\\.\\d+)?\\s*([AaPp][Mm])?)?';
+    let m = new RegExp('^(\\d{4})[-/.](\\d{1,2})[-/.](\\d{1,2})' + hora + '\\s*(.*)$').exec(s); let y; let mo; let d;
+    if (m) { y = +m[1]; mo = +m[2]; d = +m[3]; }
+    else {
+      m = new RegExp('^(\\d{1,2})[-/.](\\d{1,2})[-/.](\\d{4})' + hora + '\\s*(.*)$').exec(s);
+      if (!m) return null;
+      y = +m[3]; if (ordem === 'mda') { mo = +m[1]; d = +m[2]; } else { d = +m[1]; mo = +m[2]; }
+    }
+    let hh = m[4] === undefined ? 0 : +m[4]; const mi = m[5] === undefined ? 0 : +m[5]; const ss = m[6] === undefined ? 0 : +m[6]; const ap = m[7];
+    if (ap) { if (hh < 1 || hh > 12) return null; hh = (hh % 12) + (/^p/i.test(ap) ? 12 : 0); }
+    if (mo < 1 || mo > 12 || d < 1 || hh > 23 || mi > 59 || ss > 59) return null;
+    const dt = new Date(Date.UTC(y, mo - 1, d)); if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== mo - 1 || dt.getUTCDate() !== d) return null;
+    return { iso: ('000' + y).slice(-4) + '-' + pad2IP(mo) + '-' + pad2IP(d) + 'T' + pad2IP(hh) + ':' + pad2IP(mi) + ':' + pad2IP(ss) + fusoIP(m[8]), y, mo, d, hh, mi };
+  }
+  const dataPorExtensoIP = (x) => x.d + ' de ' + IP_MESES[x.mo - 1] + ' de ' + x.y + ', ' + pad2IP(x.hh) + ':' + pad2IP(x.mi);
+  /* 21/11/2026 é dia/mês/ano; 11/21/2026 é mês/dia/ano. Se nenhum dia passa de 12, não dá para ter certeza: vale dia/mês/ano e a tela avisa */
+  function ordemDatasIP(T, k) {
+    if (!T || k === undefined) return { ordem: 'dma', ambigua: false };
+    let a12 = false; let b12 = false; let vistas = 0;
+    T.linhas.forEach((r) => {
+      const m = /^\s*(\d{1,2})[-/.](\d{1,2})[-/.]\d{4}/.exec(celulaIP(r, k)); if (!m) return;
+      vistas++; if (+m[1] > 12) a12 = true; if (+m[2] > 12) b12 = true;
+    });
+    if (!vistas) return { ordem: 'dma', ambigua: false };
+    if (a12 && !b12) return { ordem: 'dma', ambigua: false };
+    if (b12 && !a12) return { ordem: 'mda', ambigua: false };
+    return { ordem: 'dma', ambigua: true };
+  }
+
+  /* ---- "autoriza lembretes automáticos de pagamento?": sim, não ou sem resposta (o que não deu para entender fica sem resposta) ---- */
+  function lerLembretesIP(txt) {
+    const s = semAcento(String(txt == null ? '' : txt)).replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!s) return null;
+    if (s === 'n' || /\b(nao|nunca|recuso|dispenso)\b/.test(s)) return false;
+    if (s === 's' || /\b(sim|autorizo|quero|aceito|concordo|permito|claro)\b/.test(s)) return true;
+    return null;
+  }
+
+  /* ---- as respostas no formato que o banco pede ---- */
+  function montarLinhasIP() {
+    const T = IP.tabela; const m = IP.map; const linhas = []; let brancas = 0; let semData = 0; let lembSem = 0;
+    T.linhas.forEach((r) => {
+      const handle = celulaIP(r, m.handle); const nome = celulaIP(r, m.nome); const tel = celulaIP(r, m.tel); const antigo = celulaIP(r, m.antigo); const telAnt = celulaIP(r, m.tel_antigo);
+      if (!handle && !nome && !tel && !antigo && !telAnt) { brancas++; return; }
+      let ts = '';
+      if (m.ts !== undefined) { const d = lerDataIP(celulaIP(r, m.ts), IP.ordem); if (d) ts = d.iso; else semData++; }
+      let lemb = null;
+      if (m.lembretes !== undefined) { const t = celulaIP(r, m.lembretes); lemb = lerLembretesIP(t); if (t && lemb === null) lembSem++; }
+      linhas.push({ n: r.n, ts, handle: handle.slice(0, 200), antigo: antigo.slice(0, 200), nome: nome.slice(0, 200), tel: tel.slice(0, 60), tel_antigo: telAnt.slice(0, 60), lembretes: lemb });
+    });
+    return { linhas, brancas, semData, lembSem };
+  }
+  function problemasColunasIP() {
+    const m = IP.map; const p = [];
+    const falta = IP_CAMPOS.filter((c) => c.obrig && m[c.k] === undefined).map((c) => c.rot);
+    if (falta.length) p.push('Falta escolher a coluna de: ' + falta.join(', ') + '.');
+    const vistos = new Map();
+    IP_CAMPOS.forEach((c) => { const i = m[c.k]; if (i === undefined) return; if (vistos.has(i)) p.push('A coluna ' + letraColIP(i) + ' está escolhida para "' + vistos.get(i) + '" e para "' + c.rot + '". Cada campo precisa de uma coluna só dele.'); else vistos.set(i, c.rot); });
+    if (IP.tabela && IP.tabela.linhas.length > IP_MAX_LINHAS) p.push('O arquivo tem ' + milhar(IP.tabela.linhas.length) + ' linhas e o limite é ' + milhar(IP_MAX_LINHAS) + ' por vez. Divida em dois arquivos.');
+    if (IP.tabela && IP.tabela.cortou) p.push('O arquivo tem linhas demais (o limite é ' + milhar(IP_MAX_LINHAS) + ' por vez). Divida em dois arquivos.');
+    return p;
+  }
+
+  /* ---- as mensagens do banco para esta tela ---- */
+  const semSqlIP = (r) => !!(r && r.erro && (r.erro.code === 'PGRST202' || r.erro.status === 404 || /could not find the function|schema cache/i.test(String(r.erro.message || ''))));
+  function msgIP(r) {
+    const c = r && r.erro ? String(r.erro.message || '') : '';
+    if (c === 'mudou_depois') return 'Não dá para desfazer: tudo o que essa importação gravou já foi mexido depois (nome, número, itens…).';
+    if (c === 'linhas_demais') return 'São respostas demais de uma vez (o limite é ' + milhar(IP_MAX_LINHAS) + '). Divida o arquivo em dois.';
+    return (r && r.msg) || 'Não foi possível concluir agora.';
+  }
+
+  /* ---- a tela ---- */
+  const rotPassoIP = () => (IP.passo === 'arquivo' ? 'Passo 1 de 3 · Escolher a planilha' : (IP.passo === 'colunas' ? 'Passo 2 de 3 · Conferir as colunas' : (IP.passo === 'previa' ? 'Passo 3 de 3 · Prévia, nada gravado ainda' : 'Importação concluída')));
+  function htmlImportarPE() {
+    return '<main class="sc-main" id="pe-main"><header class="sc-cab"><div><h1>Importar planilha de cadastros</h1><p class="sc-sub">Traz para os cadastros as respostas do formulário "CADASTRO DAZED+ CEGS": nome, @, telefone e se autoriza os lembretes de pagamento. Primeiro você vê uma prévia, e só grava depois do seu OK.</p></div>' +
+      '<div class="ip-topo-bt"><button type="button" class="g-btn" data-acao="pe-imp-fechar">← Voltar aos cadastros</button></div></header>' +
+      '<div id="ip-corpo" class="sc-main">' + htmlCorpoIP() + '</div></main>';
+  }
+  function htmlCorpoIP() {
+    const aviso = IP.erro ? '<div class="sc-nota warn" role="alert" id="ip-erro">' + esc(IP.erro) + '</div>' : '';
+    const ocupado = IP.ocupado ? '<div class="sc-nota" role="status" id="ip-ocupado">Conferindo com o banco… Só um instante.</div>' : '';
+    const corpo = IP.passo === 'colunas' ? htmlPassoColunasIP() : (IP.passo === 'previa' ? htmlPassoPreviaIP() : (IP.passo === 'pronto' ? htmlPassoProntoIP() : htmlPassoArquivoIP()));
+    return '<div class="ip-passo" aria-live="polite">' + esc(rotPassoIP()) + '</div>' + aviso + ocupado + corpo;
+  }
+  function desenharImportarPE(foco) {
+    const c = $('#ip-corpo'); if (!c) return;
+    c.querySelectorAll('details.ip-grupo').forEach((d) => { IP.abertos[d.getAttribute('data-grupo')] = d.open; });   /* quem abriu ou fechou uma lista continua assim depois de "Mostrar mais" */
+    c.innerHTML = htmlCorpoIP();
+    if (foco) { const h = $('#ip-corpo h2'); if (h) { h.setAttribute('tabindex', '-1'); h.focus(); } }
+  }
+
+  /* passo 1: o arquivo */
+  function htmlPassoArquivoIP() {
+    return '<section class="sc-card" aria-label="Escolher a planilha"><div><h2>1. Escolha a planilha do formulário</h2>' +
+      '<p class="g-muted" style="margin:6px 0 0">No Google Forms, abra a aba <strong>Respostas</strong>, toque nos três pontinhos (⋮) e escolha <strong>Baixar respostas (.csv)</strong>. Depois escolha o arquivo aqui. Também dá para copiar as linhas da planilha de respostas e colar na caixa abaixo.</p></div>' +
+      '<input id="ip-arquivo" type="file" accept=".csv,.tsv,.txt,text/csv,text/plain,text/tab-separated-values" data-ip="arquivo" hidden>' +
+      '<div class="cs-acoes"><button type="button" class="g-btn primario" data-acao="pe-imp-escolher"' + (IP.ocupado ? ' disabled' : '') + '>Escolher o arquivo .csv</button></div>' +
+      '<div class="cs-campo"><label for="ip-colar">ou cole aqui as linhas da planilha (com a linha dos títulos no começo)</label><textarea id="ip-colar" class="ip-colar" data-ip="colar" rows="5" spellcheck="false" placeholder="Carimbo de data/hora [Tab] Nome [Tab] ...">' + esc(IP.texto) + '</textarea></div>' +
+      '<div class="cs-acoes"><button type="button" class="g-btn" data-acao="pe-imp-ler-colado"' + (IP.ocupado ? ' disabled' : '') + '>Ler o texto colado</button></div>' +
+      '<p class="cs-nota">Nada é gravado agora. O arquivo é lido só aqui no navegador, e as respostas só vão para o banco quando você pedir a prévia.</p></section>' +
+      '<section class="sc-card" aria-label="Importações anteriores" id="ip-anteriores">' + htmlAnterioresIP() + '</section>';
+  }
+  function htmlAnterioresIP() {
+    const cab = '<div><h2>Importações anteriores</h2><p class="g-muted" style="margin:6px 0 0">Cada importação pode ser desfeita, mas só no que ninguém mexeu depois (cadastros criados somem; os que receberam número ou resposta de lembretes voltam ao que eram).</p></div>';
+    if (IP.anteriores === null) return cab + '<p class="g-muted" style="margin:0">Carregando…</p>';
+    if (IP.antErro) return cab + '<p class="g-muted" style="margin:0">' + esc(IP.antErro) + '</p>';
+    if (!IP.anteriores.length) return cab + '<p class="g-muted" style="margin:0">Nenhuma importação ainda.</p>';
+    return cab + '<div class="ip-ant">' + IP.anteriores.map((a) =>
+      '<div class="ip-ant-linha"><div><div class="ml-meta">' + esc(quandoRel(a.momento)) + ', ' + esc(a.usuario_nome || 'Sistema') + '</div><div>' + esc(a.descricao) + '</div></div>' +
+      (a.desfeita ? '<span class="g-chip">Desfeita</span>' : '<button type="button" class="sc-mini" data-acao="pe-imp-desfazer" data-id="' + a.id + '">Desfazer</button>') + '</div>').join('') + '</div>';
+  }
+
+  /* passo 2: as colunas */
+  function amostraIP(k) {
+    const T = IP.tabela; const i = IP.map[k]; if (i === undefined || !T) return '';
+    const r = T.linhas.find((x) => celulaIP(x, i) !== ''); if (!r) return 'Nenhuma resposta preenchida nessa coluna.';
+    const v = celulaIP(r, i);
+    if (k === 'tel' || k === 'tel_antigo') { const d = soDigitos(v); return 'Primeira resposta: telefone que termina em ' + (d.length >= 4 ? d.slice(-4) : '(poucos números)') + '.'; }
+    if (k === 'ts') { const d = lerDataIP(v, IP.ordem); return d ? 'Primeira resposta lida como ' + dataPorExtensoIP(d) + '.' : 'Primeira resposta: "' + v.slice(0, 40) + '". Não entendi como data.'; }
+    if (k === 'lembretes') { const l = lerLembretesIP(v); return 'Primeira resposta: "' + v.slice(0, 40) + '" → ' + (l === true ? 'autoriza' : (l === false ? 'não autoriza' : 'sem resposta (não entendi)')) + '.'; }
+    return 'Primeira resposta: "' + v.slice(0, 40) + '"';
+  }
+  function resumoLembretesIP() {
+    const T = IP.tabela; const i = IP.map.lembretes; if (i === undefined || !T) return '';
+    const cont = new Map(); T.linhas.forEach((r) => { const v = celulaIP(r, i); cont.set(v, (cont.get(v) || 0) + 1); });
+    const lista = Array.from(cont.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8);
+    return '<div class="cs-campo"><label>Como li a coluna de lembretes</label><ul class="sc-lista-res">' + lista.map(([v, n]) => {
+      const l = lerLembretesIP(v);
+      return '<li class="' + (l === null ? 'warn' : 'ok') + '">' + (v ? '"' + esc(v.slice(0, 40)) + '"' : '(vazio)') + ' → ' + (l === true ? 'autoriza' : (l === false ? 'não autoriza' : 'sem resposta')) + ' (' + milhar(n) + ')</li>';
+    }).join('') + '</ul></div>';
+  }
+  function htmlPassoColunasIP() {
+    const T = IP.tabela; const m = IP.map; const prob = problemasColunasIP(); const L = montarLinhasIP();
+    const campos = IP_CAMPOS.map((c) => {
+      const ops = (c.obrig ? '<option value=""' + (m[c.k] === undefined ? ' selected' : '') + '>Escolha a coluna…</option>' : '<option value=""' + (m[c.k] === undefined ? ' selected' : '') + '>(não usar)</option>') +
+        T.cab.map((t, i) => '<option value="' + i + '"' + (m[c.k] === i ? ' selected' : '') + '>' + esc(letraColIP(i) + ' · ' + (t || '(sem título)').slice(0, 70)) + '</option>').join('');
+      return '<div class="cs-campo"><label for="ip-col-' + c.k + '">' + esc(c.rot) + (c.obrig ? ' (obrigatório)' : '') + '</label><select id="ip-col-' + c.k + '" data-ip="col" data-campo="' + c.k + '">' + ops + '</select><p class="ip-amostra">' + esc(amostraIP(c.k)) + '</p></div>';
+    }).join('');
+    const ordem = m.ts !== undefined && T.linhas.some((r) => /^\s*\d{1,2}[-/.]\d{1,2}[-/.]\d{4}/.test(celulaIP(r, m.ts)))
+      ? '<div class="cs-campo"><label for="ip-ordem">As datas estão escritas como</label><select id="ip-ordem" data-ip="ordem"><option value="dma"' + (IP.ordem === 'dma' ? ' selected' : '') + '>dia/mês/ano (21/11/2026 é 21 de novembro)</option><option value="mda"' + (IP.ordem === 'mda' ? ' selected' : '') + '>mês/dia/ano (11/21/2026 é 21 de novembro)</option></select>' +
+        (IP.ordemAmbigua ? '<p class="sc-nota warn" style="margin:0">Nenhum dia passa de 12, então não dá para ter certeza. Li como dia/mês/ano: confira o exemplo acima.</p>' : '') + '</div>'
+      : '';
+    const notas = (L.brancas ? '<li>' + esc(plm(L.brancas, 'linha em branco ignorada', 'linhas em branco ignoradas')) + '.</li>' : '') +
+      (m.ts !== undefined && L.semData ? '<li class="warn">' + esc(plm(L.semData, 'resposta sem data que deu para entender', 'respostas sem data que deu para entender')) + ': se o mesmo @ aparecer duas vezes, vale a que vem depois no arquivo.</li>' : '') +
+      (m.lembretes !== undefined && L.lembSem ? '<li class="warn">' + esc(plm(L.lembSem, 'resposta de lembretes que não entendi', 'respostas de lembretes que não entendi')) + ': ficam sem resposta.</li>' : '');
+    return '<section class="sc-card" aria-label="Conferir as colunas"><div><h2>2. Confira as colunas</h2><p class="g-muted" style="margin:6px 0 0">Li <strong>' + esc(plm(L.linhas.length, 'resposta', 'respostas')) + '</strong> do arquivo "' + esc(IP.arquivo) + '". Escolhi sozinho a coluna de cada campo pelo título; confira se está certo e troque o que precisar.</p></div>' +
+      (prob.length ? '<div class="sc-nota warn" role="alert">' + prob.map(esc).join('<br>') + '</div>' : '') +
+      '<div class="ip-form">' + campos + '</div>' + ordem + resumoLembretesIP() + (notas ? '<ul class="sc-lista-res">' + notas + '</ul>' : '') +
+      '<div class="cs-acoes"><button type="button" class="g-btn" data-acao="pe-imp-voltar" data-passo="arquivo">← Escolher outro arquivo</button>' +
+      '<button type="button" class="g-btn primario" data-acao="pe-imp-previa"' + (prob.length || IP.ocupado || !L.linhas.length ? ' disabled' : '') + '>Ver a prévia</button></div></section>';
+  }
+
+  /* passo 3: a prévia (e o resultado depois de gravar) */
+  const chipsContagemIP = (c) => '<div class="ip-tiles">' +
+    [['novo', 'Cadastros novos', false], ['completar', 'Números a completar', false], ['igual', 'Já estão iguais', false], ['conferir', 'Para conferir', true], ['erros', 'Linhas com erro', true]]
+      .map((t) => '<div class="ip-tile' + (t[2] && c[t[0]] > 0 ? ' atencao' : '') + '"><strong>' + milhar(c[t[0]] || 0) + '</strong><span>' + esc(t[1]) + '</span></div>').join('') + '</div>';
+  const notaContagemIP = (c) => '<p class="cs-nota">' + esc(plm(c.linhas, 'linha lida', 'linhas lidas')) + ' → ' + esc(plm(c.unicos, '@ diferente', '@ diferentes')) +
+    (c.repetidas > 0 ? ', e ' + esc(plm(c.repetidas, 'resposta repetida do mesmo @ (vale a mais recente)', 'respostas repetidas do mesmo @ (vale a mais recente)')) : '') +
+    '. Respostas de lembretes a guardar: ' + milhar(c.lembretes || 0) + '.</p>';
+  function itemHtmlIP(i) {
+    const quem = i.s === 'erro' ? (i.h ? esc(i.h) : '(sem @)') : '@' + esc(i.h);
+    const meta = i.s === 'erro' ? [i.nome ? esc(i.nome) : 'sem nome'] : [esc(i.nome || ''), i.f ? 'final ' + esc(i.f) : ''];
+    const chips = (i.lm ? '<span class="g-chip violeta">lembretes</span>' : '') + (i.l > 1 ? '<span class="g-chip">' + esc(String(i.l)) + ' respostas</span>' : '');
+    const motivo = i.s === 'conferir' || i.s === 'erro' ? '<p class="ip-motivo">' + esc(motivoIP(i)) + '</p>' : '';
+    return '<div class="ip-item"><div class="ip-item-topo"><strong>' + quem + '</strong><span class="ml-meta">linha ' + esc(String(i.n)) + '</span>' + chips + '</div><div class="ml-meta">' + meta.filter(Boolean).join(' · ') + '</div>' + motivo + '</div>';
+  }
+  function htmlGruposIP(P) {
+    return IP_GRUPOS.map((g) => {
+      const todos = P.itens.filter((i) => i.s === g[0]); if (!todos.length) return '';
+      const lim = IP.limite[g[0]] || IP_VER; const mostrar = todos.slice(0, lim);
+      return '<details class="ip-grupo" data-grupo="' + g[0] + '"' + ((IP.abertos[g[0]] !== undefined ? IP.abertos[g[0]] : (g[0] === 'conferir' || g[0] === 'erro')) ? ' open' : '') + '><summary><span>' + esc(g[1]) + '</span><span class="g-chip' + (g[0] === 'conferir' || g[0] === 'erro' ? ' warn' : '') + '">' + milhar(todos.length) + '</span></summary>' +
+        '<p class="cs-nota" style="padding:10px 14px;margin:0">' + esc(g[2]) + '</p>' + mostrar.map(itemHtmlIP).join('') +
+        (todos.length > mostrar.length ? '<div class="ip-mais"><button type="button" class="sc-mini" data-acao="pe-imp-mais" data-grupo="' + g[0] + '">Mostrar mais (' + milhar(todos.length - mostrar.length) + ' restantes)</button></div>' : '') + '</details>';
+    }).join('');
+  }
+  const temAtencaoIP = (c) => (c.conferir || 0) + (c.erros || 0) > 0;
+  function htmlPassoPreviaIP() {
+    const P = IP.previa; if (!P) return '';
+    const c = P.contagem; const grava = (c.novo || 0) + (c.completar || 0) + (c.lembretes || 0) > 0;
+    return '<section class="sc-card" aria-label="Prévia da importação"><div><h2>3. Prévia: o que vai acontecer</h2><p class="g-muted" style="margin:6px 0 0"><strong>Nada foi gravado ainda.</strong> Confira os números e as listas abaixo. Quem está em "Para conferir" ou "Linhas com erro" não entra.</p></div>' +
+      chipsContagemIP(c) + notaContagemIP(c) + htmlGruposIP(P) +
+      '<div class="cs-acoes"><button type="button" class="g-btn" data-acao="pe-imp-voltar" data-passo="colunas">← Voltar às colunas</button>' +
+      (temAtencaoIP(c) ? '<button type="button" class="g-btn" data-acao="pe-imp-baixar">Baixar a lista para conferir (.csv)</button>' : '') +
+      '<button type="button" class="g-btn primario" data-acao="pe-imp-confirmar"' + (grava && !IP.ocupado ? '' : ' disabled') + '>Importar agora</button></div>' +
+      (grava ? '' : '<p class="cs-nota">Não há nada para gravar: nenhum cadastro novo, número a completar nem resposta de lembretes nova.</p>') + '</section>';
+  }
+  function htmlPassoProntoIP() {
+    const d = IP.resultado; if (!d) return '';
+    const c = d.contagem || {}; const des = d.desfeita;
+    const grav = d.gravou === true;
+    const titulo = !grav ? 'Nada foi gravado' : (des ? 'Importação desfeita' : 'Pronto, importei');
+    const texto = !grav ? 'Não havia nenhum cadastro novo, número a completar nem resposta de lembretes nova.'
+      : (des ? 'Apaguei ' + plm(des.apagadas || 0, 'cadastro', 'cadastros') + ', devolvi ' + plm(des.restauradas || 0, 'cadastro ao que era', 'cadastros ao que eram') + (des.mantidas ? ' e mantive ' + plm(des.mantidas, 'que já tinha sido mexido', 'que já tinham sido mexidos') : '') + '.'
+        : 'Criei <strong>' + esc(plm(c.novo || 0, 'cadastro', 'cadastros')) + '</strong>, completei <strong>' + esc(plm(c.completar || 0, 'número', 'números')) + '</strong> e guardei <strong>' + esc(plm(c.lembretes || 0, 'resposta de lembretes', 'respostas de lembretes')) + '</strong>.');
+    const botoes = '<button type="button" class="g-btn primario" data-acao="pe-imp-fechar">Ver os cadastros</button>' + (grav && !des ? '<button type="button" class="g-btn" data-acao="pe-imp-desfazer" data-id="' + esc(String(d.acao)) + '">Desfazer esta importação</button>' : '') +
+      (temAtencaoIP(c) ? '<button type="button" class="g-btn" data-acao="pe-imp-baixar">Baixar a lista para conferir (.csv)</button>' : '') + '<button type="button" class="g-btn" data-acao="pe-imp-recomecar">Importar outro arquivo</button>';
+    return '<section class="sc-card" aria-label="Resultado"><div><h2>' + esc(titulo) + '</h2><p style="margin:6px 0 0">' + texto + '</p></div>' + chipsContagemIP(c) + notaContagemIP(c) +
+      (temAtencaoIP(c) ? '<div class="sc-nota warn">' + esc(plm(c.conferir || 0, 'resposta ficou', 'respostas ficaram')) + ' para conferir e ' + esc(plm(c.erros || 0, 'linha tinha', 'linhas tinham')) + ' erro: nada disso foi gravado. Baixe a lista, resolva pelo cadastro de cada pessoa e, se quiser, importe de novo (o que já entrou aparece como "já está igual").</div>' : '') +
+      '<div class="cs-acoes">' + botoes + '</div></section>';
+  }
+
+  /* ---- baixar a lista do que precisa de conferência (sem número completo: só os 4 últimos dígitos) ---- */
+  function celCsvIP(v) {
+    let t = String(v == null ? '' : v).replace(/[\r\n]+/g, ' ');
+    if (/^[=+\-@\t]/.test(t)) t = "'" + t;      /* o Excel não executa texto que começa assim como fórmula */
+    return '"' + t.replace(/"/g, '""') + '"';
+  }
+  function baixarConferirIP() {
+    const P = IP.resultado && IP.resultado.itens ? IP.resultado : IP.previa; if (!P) return;
+    const itens = P.itens.filter((i) => i.s === 'conferir' || i.s === 'erro');
+    const cab = ['linha', 'situação', '@', 'nome', 'o que conferir', 'final do telefone da resposta', 'finais nas vagas', 'final do número cadastrado', 'final do telefone antigo', '@ antigo'];
+    const lin = itens.map((i) => [i.n, i.s === 'erro' ? 'erro' : 'para conferir', i.h || '', i.nome || '', motivoIP(i), i.f || '', listaFinaisIP(i.fv), i.fc || '', i.fa || '', i.ha || '']);
+    const aspas = (v) => '"' + String(v).replace(/"/g, '""') + '"';      /* os títulos são texto fixo daqui: não precisam da proteção contra fórmula */
+    const csv = '﻿' + [cab.map(aspas).join(';')].concat(lin.map((l) => l.map(celCsvIP).join(';'))).join('\r\n') + '\r\n';
+    const u = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); const a = document.createElement('a');
+    a.href = u; a.download = 'cadastros-para-conferir.csv'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1500);
+  }
+
+  /* ---- abrir, fechar, ler o arquivo ---- */
+  function trocarTelaPE() {
+    const m = $('#pe-main'); if (!m) return;
+    const t = document.createElement('div'); t.innerHTML = htmlPessoasReal(); const novo = t.firstElementChild; if (!novo) return;
+    m.replaceWith(novo); window.scrollTo(0, 0);
+    if (IP.aberto) ligarImportarPE();
+    else { const x = entradaSelPE(); if (x && x.ficha) carregarHistoricoPE(x.id); }
+  }
+  function abrirImportarPE() { if (S.sessao !== 'admin') return; limparImportarPE(); IP.aberto = true; trocarTelaPE(); }
+  function fecharImportarPE() { limparImportarPE(); trocarTelaPE(); }
+  function ligarImportarPE() { if (IP.anteriores === null && IP.passo === 'arquivo') carregarAnterioresIP(); }
+  async function carregarAnterioresIP() {
+    try {
+      const a = await SB.from('gom_acoes').select(COL.gom_acoes).eq('tipo', 'importar_cadastros').order('id', { ascending: false }).limit(10);
+      if (a.error) throw a.error;
+      const lista = a.data || []; const feitas = new Set();
+      if (lista.length) {
+        const d = await SB.from('gom_acoes').select(COL.gom_acoes).eq('tipo', 'desfazer').in('desfaz_id', lista.map((x) => x.id));
+        if (d.error) throw d.error;
+        (d.data || []).forEach((x) => feitas.add(x.desfaz_id));
+      }
+      IP.anteriores = lista.map((x) => Object.assign({}, x, { desfeita: feitas.has(x.id) })); IP.antErro = '';
+    } catch (e) { IP.anteriores = []; IP.antErro = 'Não consegui ler as importações anteriores agora.'; }
+    const el = $('#ip-anteriores'); if (el && IP.aberto && IP.passo === 'arquivo') el.innerHTML = htmlAnterioresIP();
+  }
+  function carregarTextoIP(txt, nome) {
+    const T = tabelaIP(txt);
+    if (!T || !T.linhas.length) { IP.erro = 'Não achei nenhuma resposta nesse texto. A primeira linha tem que ser a dos títulos das colunas e as respostas vêm nas linhas de baixo.'; desenharImportarPE(false); return; }
+    IP.tabela = T; IP.arquivo = nome || 'texto colado'; IP.erro = ''; IP.map = detectarColunasIP(T.cab);
+    const o = ordemDatasIP(T, IP.map.ts); IP.ordem = o.ordem; IP.ordemAmbigua = o.ambigua;
+    IP.previa = null; IP.enviadas = null; IP.resultado = null; IP.limite = {}; IP.texto = ''; IP.passo = 'colunas';
+    desenharImportarPE(true);
+  }
+  async function lerArquivoIP(inp) {
+    const f = inp.files && inp.files[0]; inp.value = ''; if (!f) return;
+    if (f.size > IP_MAX_ARQUIVO) return toast('Esse arquivo é grande demais (mais de 4 MB). Baixe só as respostas, em .csv.');
+    let txt;
+    try {
+      const buf = await f.arrayBuffer(); const b = new Uint8Array(buf);
+      if (b[0] === 0x50 && b[1] === 0x4B) return toast('Esse arquivo é do Excel (.xlsx). No Google Forms, baixe as respostas em .csv, ou copie as linhas e cole aqui.');
+      try { txt = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (e) { txt = new TextDecoder('windows-1252').decode(buf); }   /* CSV do Excel em português costuma vir em Windows-1252 */
+    } catch (e) { return toast('Não consegui abrir esse arquivo.'); }
+    if (!IP.aberto) return;
+    carregarTextoIP(txt, f.name);
+  }
+
+  /* ---- prévia e gravação: as duas passam pela MESMA função do banco, com as mesmas respostas ---- */
+  function pedirPreviaIP() {
+    if (IP.ocupado || !IP.tabela) return;
+    const prob = problemasColunasIP(); if (prob.length) { toast(prob[0]); return; }
+    const L = montarLinhasIP();
+    if (!L.linhas.length) { toast('Não achei nenhuma resposta para importar com essas colunas.'); return; }
+    IP.ocupado = true; IP.erro = ''; desenharImportarPE(false);
+    enfileirar(async () => {
+      let r; try { r = await rpc('gom_importar_cadastros', { p_linhas: L.linhas, p_gravar: false }); } catch (e) { r = { ok: false, msg: 'Não foi possível concluir agora. Tente de novo em instantes.' }; }
+      IP.ocupado = false; if (!IP.aberto) return;
+      if (!r.ok) { IP.erro = semSqlIP(r) ? MSG_SEM_SQL_IP : msgIP(r); desenharImportarPE(false); return; }
+      if (!r.dados || !Array.isArray(r.dados.itens) || !r.dados.contagem) { IP.erro = 'O banco respondeu algo que não entendi. Tente de novo.'; desenharImportarPE(false); return; }
+      IP.previa = r.dados; IP.enviadas = L.linhas; IP.limite = {}; IP.abertos = {}; IP.passo = 'previa'; desenharImportarPE(true);
+    });
+  }
+  function pedirGravarIP() {
+    const P = IP.previa; if (!P || IP.ocupado) return; const c = P.contagem;
+    if ((c.novo || 0) + (c.completar || 0) + (c.lembretes || 0) === 0) return;
+    abrirModal('<h2>Importar agora?</h2><p>Vou criar <strong>' + esc(plm(c.novo || 0, 'cadastro novo', 'cadastros novos')) + '</strong>, completar <strong>' + esc(plm(c.completar || 0, 'número', 'números')) + '</strong> e guardar <strong>' + esc(plm(c.lembretes || 0, 'resposta de lembretes', 'respostas de lembretes')) + '</strong>.</p>' +
+      '<p class="g-muted" style="margin:0">' + esc(plm(c.conferir || 0, 'resposta para conferir', 'respostas para conferir')) + ' e ' + esc(plm(c.erros || 0, 'linha com erro', 'linhas com erro')) + ' não entram. Dá para desfazer logo depois.</p>' +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="pe-imp-gravar">Importar</button></div>');
+  }
+  function gravarIP() {
+    fecharModal(); const L = IP.enviadas; if (!L || IP.ocupado) return;
+    IP.ocupado = true; IP.erro = ''; desenharImportarPE(false);
+    enfileirar(async () => {
+      let r; try { r = await rpc('gom_importar_cadastros', { p_linhas: L, p_gravar: true }); } catch (e) { r = { ok: false, msg: 'Não foi possível concluir agora. Tente de novo em instantes.' }; }
+      IP.ocupado = false;
+      if (!r.ok) { if (IP.aberto) { IP.erro = semSqlIP(r) ? MSG_SEM_SQL_IP : msgIP(r); desenharImportarPE(false); } else toast(msgIP(r)); return; }
+      const d = r.dados || {};
+      if (d.gravou === true) await recarregarPE();
+      if (!IP.aberto) { toast(d.gravou === true ? 'Importação concluída.' : 'Nada foi gravado.'); return; }
+      IP.resultado = d; IP.passo = 'pronto'; IP.anteriores = null; desenharImportarPE(true);
+      if (d.gravou === true) toast('Importação concluída.');
+    });
+  }
+
+  /* ---- desfazer uma importação ---- */
+  function pedirDesfazerIP(id) {
+    if (!id) return;
+    abrirModal('<h2>Desfazer esta importação?</h2><p>Vou apagar os cadastros que ela criou e tirar o número e a resposta de lembretes que ela colocou nos cadastros que já existiam, <strong>só onde ninguém mexeu depois</strong>. O que já foi mexido continua como está.</p>' +
+      '<p class="g-muted" style="margin:0">O desfazer também fica registrado.</p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="pe-imp-desfazer-ok" data-id="' + id + '">Desfazer</button></div>');
+  }
+  function desfazerIP(id) {
+    fecharModal(); if (!id) return;
+    enfileirar(async () => {
+      let r; try { r = await rpc('gom_desfazer_importacao', { p_acao: id }); } catch (e) { r = { ok: false, msg: 'Não foi possível concluir agora. Tente de novo em instantes.' }; }
+      if (!r.ok) { toast(semSqlIP(r) ? MSG_SEM_SQL_IP : msgIP(r)); return; }
+      const d = r.dados || {};
+      await recarregarPE();
+      toast('Importação desfeita: ' + plm(d.apagadas || 0, 'cadastro apagado', 'cadastros apagados') + ', ' + plm(d.restauradas || 0, 'devolvido ao que era', 'devolvidos ao que eram') + (d.mantidas ? ', ' + plm(d.mantidas, 'mantido (já mexido)', 'mantidos (já mexidos)') : '') + '.');
+      if (!IP.aberto) return;
+      if (IP.passo === 'pronto' && IP.resultado && String(IP.resultado.acao) === String(id)) { IP.resultado = Object.assign({}, IP.resultado, { desfeita: d }); desenharImportarPE(false); }
+      IP.anteriores = null; carregarAnterioresIP();
+    });
+  }
+
+  function acaoImportarPE(acao, a) {
+    const id = parseInt(a.getAttribute('data-id'), 10) || 0;
+    switch (acao) {
+      case 'pe-imp-abrir': abrirImportarPE(); return true;
+      case 'pe-imp-fechar': fecharImportarPE(); return true;
+      case 'pe-imp-escolher': { const i = $('#ip-arquivo'); if (i) i.click(); return true; }
+      case 'pe-imp-ler-colado': { const t = $('#ip-colar'); const v = t ? t.value : IP.texto; if (!String(v || '').trim()) { toast('Cole as linhas da planilha na caixa primeiro.'); return true; } if (String(v).length > IP_MAX_ARQUIVO) { toast('Texto grande demais. Cole só as respostas.'); return true; } carregarTextoIP(v, 'texto colado'); return true; }
+      case 'pe-imp-voltar': { const p = a.getAttribute('data-passo'); IP.passo = p === 'colunas' ? 'colunas' : 'arquivo'; IP.erro = ''; if (IP.passo === 'arquivo') { IP.tabela = null; IP.previa = null; IP.enviadas = null; IP.anteriores = null; } desenharImportarPE(true); if (IP.passo === 'arquivo') carregarAnterioresIP(); return true; }
+      case 'pe-imp-previa': pedirPreviaIP(); return true;
+      case 'pe-imp-confirmar': pedirGravarIP(); return true;
+      case 'pe-imp-gravar': gravarIP(); return true;
+      case 'pe-imp-mais': { const g = a.getAttribute('data-grupo'); IP.limite[g] = (IP.limite[g] || IP_VER) + IP_VER; desenharImportarPE(false); const f = document.querySelector('button[data-acao="pe-imp-mais"][data-grupo="' + g + '"]') || document.querySelector('details.ip-grupo[data-grupo="' + g + '"] summary'); if (f) f.focus(); return true; }
+      case 'pe-imp-baixar': baixarConferirIP(); return true;
+      case 'pe-imp-desfazer': pedirDesfazerIP(id); return true;
+      case 'pe-imp-desfazer-ok': desfazerIP(id); return true;
+      case 'pe-imp-recomecar': limparImportarPE(); IP.aberto = true; desenharImportarPE(true); carregarAnterioresIP(); return true;
+      default: return false;
+    }
+  }
+  document.addEventListener('change', (e) => {
+    const t = e.target; if (!t || !t.getAttribute || !IP.aberto) return; const k = t.getAttribute('data-ip'); if (!k) return;
+    if (k === 'arquivo') { lerArquivoIP(t); return; }
+    if (k === 'col') {
+      const campo = t.getAttribute('data-campo'); IP.map[campo] = t.value === '' ? undefined : parseInt(t.value, 10);
+      if (campo === 'ts') { const o = ordemDatasIP(IP.tabela, IP.map.ts); IP.ordem = o.ordem; IP.ordemAmbigua = o.ambigua; }
+      desenharImportarPE(false); const s = $('#ip-col-' + campo); if (s) s.focus();
+    } else if (k === 'ordem') { IP.ordem = t.value === 'mda' ? 'mda' : 'dma'; desenharImportarPE(false); const s = $('#ip-ordem'); if (s) s.focus(); }
+  });
+  document.addEventListener('input', (e) => { const t = e.target; if (t && t.getAttribute && IP.aberto && t.getAttribute('data-ip') === 'colar') IP.texto = t.value; });
+
+  /* ganchos de leitura para os testes: só as funções que não guardam nada e um RESUMO do estado (o conteúdo lido da planilha, com os telefones, nunca fica exposto aqui) */
+  Object.assign(window.__real, { lerCsvIP, tabelaIP, detectarColunasIP, lerDataIP, ordemDatasIP, lerLembretesIP, motivoIP, celCsvIP, fusoIP });
+  Object.defineProperty(window.__real, 'IP', { get() {
+    return { aberto: IP.aberto, passo: IP.passo, ocupado: IP.ocupado, tabela: !!IP.tabela, previa: !!IP.previa, enviadas: !!IP.enviadas, resultado: !!IP.resultado, texto: IP.texto === '', arquivo: IP.arquivo === '', erro: IP.erro === '', anteriores: IP.anteriores === null ? null : IP.anteriores.length };
+  } });
 
   /* ================================================ Pagamentos em aberto (real, leva 2): uma linha por pessoa, com TODOS os itens liberados para pagamento que ainda não foram pagos.
      Quem já passou do prazo (+ horário limite do set, a mesma regra do site) mostra "Em atraso" em vermelho, com os dias e a multa. Quem ainda está no prazo mostra "No prazo".
