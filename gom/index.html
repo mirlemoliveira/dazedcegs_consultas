@@ -440,7 +440,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 .cp-tile-rot{font-size:13px;font-weight:600;opacity:.9}
 .cp-tile strong{font-size:20px;letter-spacing:-0.01em;overflow-wrap:anywhere}
 .cp-tile-sub{font-size:12.5px;opacity:.9}
-.cp-busca{grid-column:1/-1}
+.cp-grade{grid-template-columns:repeat(4,minmax(0,1fr))}
+@media (max-width:1180px){.cp-grade{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:520px){.cp-grade{grid-template-columns:minmax(0,1fr)}}
 .cp-erro{color:var(--bad-ink)}
 .cp-lista-area{display:flex;flex-direction:column;gap:12px;min-width:0}
 .cp-lista-area.cp-carregando .cp-lista{opacity:.55}
@@ -6862,7 +6864,9 @@ const NAV = [
   /* ================================================ Comprovantes (real, leva 3): o histórico dos pagamentos confirmados no site, separado em itens, fretes e taxas.
      É só leitura. A lista vem da função gom_comprovantes (SQL 21), que confere a permissão ("Liberar pagamento" ou "Marcar como pago e estornar") e o código do autenticador.
      Cada pagamento mostra quem pagou, quando (horário de São Paulo), quanto, o tipo (itens, frete, taxa, ajuste ou frete e taxa juntos), a CEG e o link do comprovante.
-     Esta tela nunca grava nada, nunca marca ninguém como pago e nunca mexe na Área do Joiner. A busca e o período são feitos no banco; a tela só mostra 30 pagamentos por vez. */
+     Esta tela nunca grava nada, nunca marca ninguém como pago e nunca mexe na Área do Joiner. A busca, a CEG e o período são feitos no banco; a tela só mostra 30 pagamentos por vez.
+     SQL 28: filtro por CEG (caixa de escolha com as CEGs que aparecem nos pagamentos) e o dinheiro dos números de cima só para a dona (as ADMs veem só a quantidade de pagamentos).
+     O período usa o calendário do navegador (campo de data), que entrega a data pronta (aaaa-mm-dd). */
   const CP_POR_PAGINA = 30;
   const CP_TIPOS = [['todos', 'Todos'], ['itens', 'Itens'], ['frete', 'Fretes'], ['taxa', 'Taxas'], ['ajuste', 'Ajustes'], ['juntos', 'Frete e taxa juntos']];
   const CP_UM = { itens: 'Itens', frete: 'Frete', taxa: 'Taxa', ajuste: 'Ajuste', juntos: 'Frete e taxa juntos' };
@@ -6870,13 +6874,13 @@ const NAV = [
     juntos: 'São pagamentos antigos em que o frete e a taxa foram cobrados juntos, num valor só. Não dá para separar um do outro.',
     ajuste: 'Ajustes são cobranças avulsas lançadas em Fretes e taxas (por exemplo, uma diferença de valor).'
   };
-  const CP = { tipo: 'todos', busca: '', deTxt: '', ateTxt: '', de: '', ate: '', offset: 0, dados: null, erro: '', semBanco: false, carregando: false, token: 0, abertos: new Set(), tBusca: 0, tData: 0 };
+  const CP = { tipo: 'todos', busca: '', ceg: '', de: '', ate: '', offset: 0, dados: null, erro: '', semBanco: false, carregando: false, token: 0, abertos: new Set(), tBusca: 0, tData: 0 };
   const podeCP = () => temPerm(S.sessao, ['liberar_pagamento', 'marcar_pago_estornar']);
   Object.assign(MSG_RPC, { periodo_invalido: 'A data inicial está depois da data final.' });
   /* o banco ainda não tem esta parte (o SQL 21 não rodou): o servidor responde que a função não existe */
   const semBancoCP = (r) => !!(r && r.erro && (r.erro.code === 'PGRST202' || r.erro.status === 404 || /could not find the function|schema cache/i.test(String(r.erro.message || ''))));
   function limparSensivelCP() {
-    clearTimeout(CP.tBusca); clearTimeout(CP.tData); CP.tipo = 'todos'; CP.busca = ''; CP.deTxt = ''; CP.ateTxt = ''; CP.de = ''; CP.ate = ''; CP.offset = 0;
+    clearTimeout(CP.tBusca); clearTimeout(CP.tData); CP.tipo = 'todos'; CP.busca = ''; CP.ceg = ''; CP.de = ''; CP.ate = ''; CP.offset = 0;
     CP.dados = null; CP.erro = ''; CP.semBanco = false; CP.carregando = false; CP.token++; CP.abertos.clear();
   }
 
@@ -6892,11 +6896,25 @@ const NAV = [
   }
   /* só um endereço seguro de comprovante vira link (a função do banco já confere; aqui confere de novo): https, com nome de site, sem espaço, aspas, < > ou barra invertida */
   const reciboOkCP = (u) => typeof u === 'string' && /^https:\/\/[A-Za-z0-9.-]+(\/|$)/.test(u) && !/[\s<>"'\\]/.test(u);
-  const filtrosAtivosCP = () => CP.tipo !== 'todos' || !!CP.busca.trim() || !!CP.de || !!CP.ate;
+  /* ---- a caixa de escolha da CEG: as CEGs que o banco manda (SQL 28), na ordem do alfabeto (com acento e número do jeito de gente) + a escolhida, se por acaso não estiver na lista ---- */
+  const COL_CP = (() => { try { return new Intl.Collator('pt-BR', { sensitivity: 'base', numeric: true }); } catch (e) { return null; } })();
+  const ordemCegCP = (a, b) => (COL_CP ? COL_CP.compare(a, b) : 0) || (a < b ? -1 : (a > b ? 1 : 0));
+  function listaCegsCP() {
+    const d = CP.dados; const l = (d && Array.isArray(d.cegs_lista) ? d.cegs_lista : []).filter((x) => typeof x === 'string' && x.trim());
+    if (CP.ceg && !l.includes(CP.ceg)) l.push(CP.ceg);
+    return l.sort(ordemCegCP);
+  }
+  const opcoesCegCP = () => '<option value="">Todas as CEGs</option>' + listaCegsCP().map((c) => '<option value="' + esc(c) + '"' + (c === CP.ceg ? ' selected' : '') + '>' + esc(c) + '</option>').join('');
+  /* antes da primeira resposta a caixa aparece; se o banco ainda não manda a lista (o SQL 28 não rodou), ela some */
+  const temListaCegCP = () => !CP.dados || Array.isArray(CP.dados.cegs_lista);
+  /* o dinheiro dos números de cima é só da dona. As ADMs veem a quantidade de pagamentos. (O banco também só manda o dinheiro para a dona, depois do SQL 28; aqui a tela esconde de qualquer jeito.) */
+  const verDinheiroCP = () => S.sessao === 'admin' && !!CP.dados && CP.dados.valores !== false;
+  const filtrosAtivosCP = () => CP.tipo !== 'todos' || !!CP.busca.trim() || !!CP.ceg || !!CP.de || !!CP.ate;
   function argsCP() {
     const a = { p_limite: CP_POR_PAGINA, p_offset: CP.offset };
     if (CP.tipo !== 'todos') a.p_tipo = CP.tipo;
     const q = CP.busca.trim(); if (q) a.p_busca = q.slice(0, 80);
+    if (CP.ceg) a.p_ceg = CP.ceg;
     if (CP.de) a.p_de = CP.de;
     if (CP.ate) a.p_ate = CP.ate;
     return a;
@@ -6926,7 +6944,7 @@ const NAV = [
 
   /* ---- a tela ---- */
   function htmlComprovantesReal() {
-    return '<main class="sc-main" id="cp-main"><header class="sc-cab"><div class="ft-cab-txt"><h1>Comprovantes</h1><p class="sc-sub">Os pagamentos confirmados no site, separados em itens, fretes e taxas, cada um com o link do comprovante. Escolha um tipo, um período ou procure uma pessoa.</p></div>' +
+    return '<main class="sc-main" id="cp-main"><header class="sc-cab"><div class="ft-cab-txt"><h1>Comprovantes</h1><p class="sc-sub">Os pagamentos confirmados no site, separados em itens, fretes e taxas, cada um com o link do comprovante. Escolha um tipo, uma CEG, um período ou procure por nome, @, POB ou número do pedido.</p></div>' +
       (podeCP() ? '<button type="button" class="g-btn" data-acao="cp-atualizar">Atualizar</button>' : '') + '</header>' +
       '<div id="cp-corpo" class="sc-main">' + htmlCorpoCP() + '</div></main>';
   }
@@ -6934,10 +6952,11 @@ const NAV = [
     if (!podeCP()) return '<section class="sc-card"><p style="margin:0">Você não tem permissão para ver os Comprovantes.</p></section>';
     if (CP.semBanco) return '<section class="sc-card" id="cp-semsql"><h2>Os comprovantes ainda não estão instalados no banco</h2><p style="margin:0">A parte do banco que monta esta lista (o SQL 21) ainda não foi instalada. Depois que ela for instalada, use “Atualizar” aqui em cima.</p></section>';
     return '<div id="cp-tiles" class="sc-main">' + htmlTilesCP() + '</div>' +
-      '<section class="sc-card" id="cp-filtros" aria-label="Filtros"><div class="sc-sel">' +
-      '<div class="cs-campo cp-busca"><label for="cp-busca">Buscar</label><input id="cp-busca" type="search" data-cp="busca" maxlength="80" placeholder="Nome, @, CEG, POB ou pedido" value="' + esc(CP.busca) + '" autocomplete="off"></div>' +
-      '<div class="cs-campo"><label for="cp-de">Pago a partir de</label><input id="cp-de" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" data-cp="de" value="' + esc(CP.deTxt) + '" autocomplete="off"></div>' +
-      '<div class="cs-campo"><label for="cp-ate">Pago até</label><input id="cp-ate" type="text" inputmode="numeric" placeholder="dd/mm/aaaa" maxlength="10" data-cp="ate" value="' + esc(CP.ateTxt) + '" autocomplete="off"></div></div>' +
+      '<section class="sc-card" id="cp-filtros" aria-label="Filtros"><div class="sc-sel cp-grade">' +
+      '<div class="cs-campo cp-busca"><label for="cp-busca">Buscar</label><input id="cp-busca" type="search" data-cp="busca" maxlength="80" placeholder="Nome ou @" value="' + esc(CP.busca) + '" autocomplete="off"></div>' +
+      '<div class="cs-campo" id="cp-campo-ceg"' + (temListaCegCP() ? '' : ' hidden') + '><label for="cp-ceg">CEG</label><select id="cp-ceg" data-cp="ceg">' + opcoesCegCP() + '</select></div>' +
+      '<div class="cs-campo"><label for="cp-de">Pago a partir de</label><input id="cp-de" type="date" data-cp="de" value="' + esc(CP.de) + '"></div>' +
+      '<div class="cs-campo"><label for="cp-ate">Pago até</label><input id="cp-ate" type="date" data-cp="ate" value="' + esc(CP.ate) + '"></div></div>' +
       '<p class="cs-nota cp-erro" id="cp-erro-datas" role="alert" hidden></p>' +
       '<div><button type="button" class="g-btn" data-acao="cp-limpar">Limpar filtros</button></div></section>' +
       '<p class="cs-nota" id="cp-status" role="status"></p>' +
@@ -6948,6 +6967,13 @@ const NAV = [
     const t = $('#cp-tiles'); if (t) t.innerHTML = htmlTilesCP();
     const l = $('#cp-lista'); if (l) { l.innerHTML = htmlListaCP(); l.classList.toggle('cp-carregando', !!(CP.carregando && CP.dados)); }
     const s = $('#cp-status'); if (s) s.textContent = CP.carregando && CP.dados ? 'Atualizando…' : '';
+    const sel = $('#cp-ceg');
+    if (sel) {   /* as CEGs só são redesenhadas quando a lista muda (o campo não perde o que a pessoa escolheu) */
+      const quer = [''].concat(listaCegsCP()); const tem = Array.prototype.map.call(sel.options, (o) => o.value);
+      if (quer.length !== tem.length || quer.some((v, i) => v !== tem[i])) sel.innerHTML = opcoesCegCP();
+      sel.value = CP.ceg;
+      const campo = $('#cp-campo-ceg'); if (campo) campo.hidden = !temListaCegCP();
+    }
   }
   function redesenharCP() { const c = $('#cp-corpo'); if (c) c.innerHTML = htmlCorpoCP(); }
 
@@ -6955,16 +6981,19 @@ const NAV = [
   function htmlTilesCP() {
     const d = CP.dados; if (!d) return '';
     const r = d.resumo || {};
+    const dinheiro = verDinheiroCP();   /* dona: o valor em reais e embaixo a quantidade; ADMs: só a quantidade de pagamentos */
     const tile = (k, rot) => {
-      const x = r[k] || { pedidos: 0, centavos: 0 };
-      return '<button type="button" class="cp-tile" data-acao="cp-tipo" data-t="' + k + '" aria-pressed="' + (CP.tipo === k ? 'true' : 'false') + '"><span class="cp-tile-rot">' + esc(rot) + '</span><strong>' + esc(brlCP(x.centavos)) + '</strong>' +
-        '<span class="cp-tile-sub">' + esc(plm(Number(x.pedidos) || 0, 'pagamento', 'pagamentos')) + '</span></button>';
+      const x = r[k] || { pedidos: 0, centavos: 0 }; const n = Number(x.pedidos) || 0; const comValor = dinheiro && x.centavos !== null && x.centavos !== undefined;
+      return '<button type="button" class="cp-tile" data-acao="cp-tipo" data-t="' + k + '" aria-pressed="' + (CP.tipo === k ? 'true' : 'false') + '"><span class="cp-tile-rot">' + esc(rot) + '</span><strong>' + esc(comValor ? brlCP(x.centavos) : milhar(n)) + '</strong>' +
+        '<span class="cp-tile-sub">' + esc(comValor ? plm(n, 'pagamento', 'pagamentos') : (n === 1 ? 'pagamento' : 'pagamentos')) + '</span></button>';
     };
     /* Ajustes e "Frete e taxa juntos" só aparecem quando existe algum (ou quando é o filtro escolhido) */
     const mostra = (k) => k === 'todos' || k === 'itens' || k === 'frete' || k === 'taxa' || CP.tipo === k || Number((r[k] || {}).pedidos) > 0;
     return '<div class="cp-tiles" role="group" aria-label="Filtrar por tipo de pagamento">' + CP_TIPOS.filter((x) => mostra(x[0])).map((x) => tile(x[0], x[1])).join('') + '</div>' +
       (CP_NOTA_TIPO[CP.tipo] ? '<p class="sc-nota">' + esc(CP_NOTA_TIPO[CP.tipo]) + '</p>' : '') +
-      '<p class="cs-nota">Um pagamento que tem itens e frete aparece nos dois tipos, e o valor de cada tipo é só a parte dele. Os valores acompanham a busca e o período.</p>';
+      '<p class="cs-nota" id="cp-nota-tiles">' + esc(dinheiro
+        ? 'Um pagamento que tem itens e frete aparece nos dois tipos, e o valor de cada tipo é só a parte dele. Os valores acompanham a busca e o período.' + (CP.ceg ? ' Com a CEG escolhida, os valores de cima somam só os itens dessa CEG; o valor de cada pagamento, na lista, é o do pagamento inteiro.' : '')
+        : 'Um pagamento que tem itens e frete aparece nos dois tipos. Os números acompanham a busca e o período.' + (CP.ceg ? ' Com a CEG escolhida, só entram os pagamentos que têm item dessa CEG, e o valor de cada pagamento é o do pagamento inteiro.' : '')) + '</p>';
   }
 
   /* -- a lista -- */
@@ -7017,23 +7046,30 @@ const NAV = [
       '<div class="cp-itens"' + (aberto ? '' : ' hidden') + '>' + (aberto ? htmlItensCP(l) : '') + '</div></article>';
   }
 
-  /* ---- período: só vale com a data completa e certa; se estiver pela metade, o filtro de antes continua (e um aviso explica quando a pessoa sai do campo) ---- */
+  /* ---- período: o campo de data do navegador (calendário) entrega a data pronta (aaaa-mm-dd) ou vazio.
+     Enquanto a pessoa digita o ano, o campo passa por anos pela metade (0002, 0020, 0202...): esses não valem e o filtro de antes continua; o aviso só aparece quando ela sai do campo ou aperta Enter ---- */
+  const dataOkCP = (v) => /^\d{4}-\d{2}-\d{2}$/.test(v) && Number(v.slice(0, 4)) >= 2000 && Number(v.slice(0, 4)) <= 2100;
   function aplicarDatasCP(final) {
-    const de = lerDataCB(CP.deTxt); const ate = lerDataCB(CP.ateTxt);
-    const vazioDe = !CP.deTxt.trim(); const vazioAte = !CP.ateTxt.trim();
+    const eDe = $('#cp-de'); const eAte = $('#cp-ate'); if (!eDe || !eAte) return;
+    const le = (e, atual) => {
+      const v = e.value || ''; const pelaMetade = !!(e.validity && e.validity.badInput);
+      if (!v && !pelaMetade) return { v: '', ruim: false };      /* campo vazio: sem filtro */
+      if (v && dataOkCP(v)) return { v, ruim: false };
+      return { v: atual, ruim: true };      /* pela metade ou com ano estranho: continua valendo a data de antes */
+    };
+    const a = le(eDe, CP.de); const b = le(eAte, CP.ate);
     let erro = '';
-    if (!vazioDe && !de && (final || CP.deTxt.length >= 10)) erro = 'A data inicial não está certa. Digite dia, mês e ano, por exemplo 15/12/2026.';
-    else if (!vazioAte && !ate && (final || CP.ateTxt.length >= 10)) erro = 'A data final não está certa. Digite dia, mês e ano, por exemplo 15/12/2026.';
-    const novoDe = vazioDe ? '' : (de || CP.de); const novoAte = vazioAte ? '' : (ate || CP.ate);
-    if (!erro && novoDe && novoAte && novoDe > novoAte) erro = 'A data inicial está depois da data final.';
+    if (final && a.ruim) erro = 'A data inicial não está completa. Escolha no calendário ou digite dia, mês e ano (o ano com 4 números).';
+    else if (final && b.ruim) erro = 'A data final não está completa. Escolha no calendário ou digite dia, mês e ano (o ano com 4 números).';
+    if (!erro && a.v && b.v && a.v > b.v) erro = 'A data inicial está depois da data final.';
     const x = $('#cp-erro-datas'); if (x) { x.textContent = erro; x.hidden = !erro; }
     if (erro) return;
-    if (novoDe !== CP.de || novoAte !== CP.ate) { CP.de = novoDe; CP.ate = novoAte; CP.offset = 0; lerCP(); }
+    if (a.v !== CP.de || b.v !== CP.ate) { CP.de = a.v; CP.ate = b.v; CP.offset = 0; lerCP(); }
   }
   function limparFiltrosCP() {
     clearTimeout(CP.tBusca); clearTimeout(CP.tData);
-    CP.tipo = 'todos'; CP.busca = ''; CP.deTxt = ''; CP.ateTxt = ''; CP.de = ''; CP.ate = ''; CP.offset = 0;
-    ['#cp-busca', '#cp-de', '#cp-ate'].forEach((s) => { const e = $(s); if (e) e.value = ''; });
+    CP.tipo = 'todos'; CP.busca = ''; CP.ceg = ''; CP.de = ''; CP.ate = ''; CP.offset = 0;
+    ['#cp-busca', '#cp-ceg', '#cp-de', '#cp-ate'].forEach((s) => { const e = $(s); if (e) e.value = ''; });
     const x = $('#cp-erro-datas'); if (x) { x.textContent = ''; x.hidden = true; }
     lerCP();
   }
@@ -7066,22 +7102,27 @@ const NAV = [
   document.addEventListener('input', (e) => {
     const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-cp'); if (!k) return;
     if (k === 'busca') { CP.busca = t.value; clearTimeout(CP.tBusca); CP.tBusca = setTimeout(() => { CP.offset = 0; lerCP(); }, 350); return; }
-    if (k === 'de' || k === 'ate') { if (k === 'de') CP.deTxt = t.value; else CP.ateTxt = t.value; clearTimeout(CP.tData); CP.tData = setTimeout(() => aplicarDatasCP(false), 250); }
+    if (k === 'de' || k === 'ate') { clearTimeout(CP.tData); CP.tData = setTimeout(() => aplicarDatasCP(false), 250); }
   });
   document.addEventListener('change', (e) => {
     const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-cp');
-    if (k === 'de' || k === 'ate') { if (k === 'de') CP.deTxt = t.value; else CP.ateTxt = t.value; clearTimeout(CP.tData); aplicarDatasCP(true); }
+    if (k === 'ceg') { if (t.value !== CP.ceg) { CP.ceg = t.value; CP.offset = 0; lerCP(); } return; }
+    if (k === 'de' || k === 'ate') { clearTimeout(CP.tData); CP.tData = setTimeout(() => aplicarDatasCP(false), 250); }   /* igual ao "input": digitando o mês (1 e depois 11) o campo passa por 01; a espera junta os dois passos num só */
+  });
+  document.addEventListener('focusout', (e) => {      /* saiu do campo de data: se ficou pela metade, avisa */
+    const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-cp');
+    if (k === 'de' || k === 'ate') { clearTimeout(CP.tData); aplicarDatasCP(true); }
   });
   document.addEventListener('keydown', (e) => {
     if (e.key !== 'Enter') return; const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-cp'); if (!k) return;
     e.preventDefault();
     if (k === 'busca') { clearTimeout(CP.tBusca); CP.busca = t.value; CP.offset = 0; lerCP(); }
-    else if (k === 'de' || k === 'ate') { if (k === 'de') CP.deTxt = t.value; else CP.ateTxt = t.value; clearTimeout(CP.tData); aplicarDatasCP(true); }
+    else if (k === 'de' || k === 'ate') { clearTimeout(CP.tData); aplicarDatasCP(true); }
   });
-  Object.assign(window.__real, { CP, htmlLinhaCP, htmlComprovantesReal, momentoSP, reciboOkCP, argsCP });   /* ganchos de leitura para os testes */
+  Object.assign(window.__real, { CP, htmlLinhaCP, htmlComprovantesReal, momentoSP, reciboOkCP, argsCP, verDinheiroCP, listaCegsCP });   /* ganchos de leitura para os testes */
 
   /* ================================================ Datas digitadas no painel: a barrinha (/) entra sozinha.
-     Vale para todo campo de texto cujo exemplo é "dd/mm/aaaa" (prazo do set, prazo da vaga, prazo da Masterlist, vencimento de Fretes e taxas, período de Comprovantes).
+     Vale para todo campo de texto cujo exemplo é "dd/mm/aaaa" (prazo do set, prazo da vaga, prazo da Masterlist, vencimento de Fretes e taxas; o período de Comprovantes usa o calendário do navegador e não passa por aqui).
      Digitando no fim do campo (o jeito de sempre): 15122026 vira 15/12/2026, e 1512 vira 15/12 (que o painel já entendia sem o ano). A barra entra quando começa o grupo seguinte (15 e depois 1 vira 15/1)
      e some junto ao apagar. Quem digita as barras também funciona: 5/12/2026 vira 05/12/2026 (dia e mês de 1 algarismo que uma barra já fechou ganham o zero da frente), a barra repetida não dobra,
      e ponto, traço ou espaço no lugar da barra valem como barra. Letras e símbolos não entram.
