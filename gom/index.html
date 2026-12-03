@@ -393,7 +393,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 .cb-linha:first-child{border-top:0}
 .cb-linha>[role=cell],.cb-linha>[role=columnheader]{min-width:0;overflow-wrap:anywhere}
 .cb-rasc{grid-template-columns:minmax(150px,1fr) 56px 100px minmax(120px,160px) minmax(130px,auto)}
-.cb-pub{grid-template-columns:36px minmax(150px,1fr) 56px 100px 140px minmax(130px,190px)}
+.cb-pub{grid-template-columns:36px minmax(150px,1fr) 56px 100px 140px minmax(130px,190px) minmax(130px,auto)}
 .cb-cab{background:var(--band);font-weight:600;color:var(--muted);font-size:13px}
 .cb-pub.sel{background:var(--tint)}
 .cb-linha .g-chip{white-space:normal;line-height:1.3;text-align:left;max-width:100%}
@@ -401,6 +401,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 .cb-linha .mlp-check{width:26px;height:26px}
 .cb-check{min-height:44px}
 .cb-acoes{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.cb-acoes:empty{display:none}
+.sc-mini.cb-perigo,.g-btn.cb-perigo{color:var(--bad-ink);border-color:var(--bad-ink)}
+.sc-mini.cb-perigo:hover,.g-btn.cb-perigo:hover{background:var(--bad-bg)}
+#cb-aviso{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 14px}
+#cb-aviso>div:first-child{flex:1 1 320px;min-width:0;overflow-wrap:anywhere}
 .cb-so-leitor{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 .cb-barra{border-top:0;padding:4px 0 0}
 .cb-ve{display:flex;flex-direction:column;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--band)}
@@ -424,6 +429,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
   .cb-pub>[role=cell]:nth-child(4){grid-column:3}
   .cb-pub>[role=cell]:nth-child(5){grid-column:2}
   .cb-pub>[role=cell]:nth-child(6){grid-column:3}
+  .cb-pub>[role=cell]:nth-child(7){grid-column:2/-1}
   .cb-linha>[role=cell][data-rot]::before{content:attr(data-rot);display:block;margin-bottom:2px;font-size:12px;font-weight:600;color:var(--muted)}
   .cb-acoes{justify-content:flex-start}
   .cb-acoes .sc-mini{min-height:44px}
@@ -6210,22 +6216,31 @@ const NAV = [
   const CB_LOTES_POR_PAGINA = 30;
   const cbFormVazio = () => ({ modo: 'planilha', titulo: '', tipo: 'frete_internacional', ceg: '', venc: '', hora: '23:59', multa: '1,00', porItem: true, texto: '', handle: '', nome: '', valor: '', itens: '1', pob: '', descricao: '' });
   const CB = { lotes: null, erroLista: '', semBanco: false, tokenLista: 0, vista: 'lista', filtro: 'todos', busca: '', mostrar: CB_LOTES_POR_PAGINA,
-    loteId: 0, det: null, erroDet: '', tokenDet: 0, fCobr: 'todas', buscaCobr: '', sel: new Set(), limite: CB_POR_PAGINA, form: cbFormVazio(), ocupado: false };
+    loteId: 0, det: null, erroDet: '', tokenDet: 0, fCobr: 'todas', buscaCobr: '', sel: new Set(), limite: CB_POR_PAGINA, form: cbFormVazio(), ocupado: false,
+    abertos: new Map(), abertosOk: false, sem29: false, aviso: '' };
+  const t29 = (novo, velho) => (CB.sem29 ? velho : novo);   /* textos que dependem de o banco ter (ou não) a parte 29 */
+  const MSG_LOTE_PUBLICADO = { novo: 'Esse lote já foi publicado: o @ não muda mais. Para corrigir valor, itens, nome, POB ou descrição, use “Editar” na linha da cobrança.', velho: 'Esse lote já foi publicado: @, valor e itens não mudam mais. Para corrigir, cancele a cobrança e faça outra.' };   /* abertos: cobrança -> quando alguém abriu o pagamento (últimas 24 h, ainda não concluído); sem29: o banco ainda não tem a parte 29 (os botões novos ficam escondidos); aviso: fica na tela até fechar */
   const podeCB = () => temPerm(S.sessao, 'frete_taxa');
   const podePagoCB = () => temPerm(S.sessao, 'marcar_pago_estornar');
+  const ehDonaCB = () => S.sessao === 'admin';   /* excluir é só da dona */
   Object.assign(MSG_RPC, {
     titulo_invalido: 'O título precisa ter de 3 a 120 letras.', tipo_invalido: 'Escolha o tipo da cobrança.', ceg_invalida: 'O nome da CEG é longo demais (máximo 120 letras).',
     origem_invalida: 'Não entendi de onde vêm as linhas. Atualize a página.', vencimento_invalido: 'Digite o vencimento, por exemplo 30/10/2026.',
     linhas_invalidas: 'Preciso de 1 a 500 linhas para criar o lote.', itens_invalidos: 'O número de itens precisa estar entre 1 e 999.',
-    lote_inexistente: 'Esse lote não existe mais. Volte para a lista.', lote_publicado: 'Esse lote já foi publicado: @, valor e itens não mudam mais. Para corrigir, cancele a cobrança e faça outra.',
+    lote_inexistente: 'Esse lote não existe mais. Volte para a lista.', lote_publicado: 'Esse lote já foi publicado: o @ não muda mais. Para corrigir valor, itens, nome, POB ou descrição, use “Editar” na linha da cobrança.',
     lote_cheio: 'Esse lote já tem 500 cobranças. Faça outro lote.', cobranca_inexistente: 'Essa cobrança não existe mais. Atualize a tela.', ja_publicado: 'Esse lote já foi publicado.',
-    lote_vazio: 'O lote não tem nenhuma cobrança. Adicione pelo menos uma.', cobrancas_com_erro: 'Ainda há cobranças com erro (valor zerado, @ inválido ou @ repetido). Corrija antes de publicar.'
+    lote_vazio: 'O lote não tem nenhuma cobrança. Adicione pelo menos uma.', cobrancas_com_erro: 'Ainda há cobranças com erro (valor zerado, @ inválido ou @ repetido). Corrija antes de publicar.',
+    valor_invalido: 'Valor inválido: use de R$ 0,01 até R$ 99.999,00.', lote_nao_publicado: 'Esse lote não está publicado. Atualize a tela.',
+    cobranca_cancelada: 'Essa cobrança foi cancelada: não dá para corrigir. Atualize a tela.', cobranca_paga: 'Essa cobrança já foi paga: não dá para corrigir. Atualize a tela.',
+    pagamento_em_confirmacao: 'Tem um pagamento já feito que o InfinitePay ainda está confirmando. Espere uns minutos, use “Atualizar” e tente de novo.',
+    tem_pagas: 'Tem cobrança já paga entre as escolhidas. A tela foi atualizada: se quiser mesmo excluir, confirme de novo.', lista_invalida: 'Não consegui entender quais cobranças excluir. Atualize a tela.',
+    lote_rascunho: 'Esse lote ainda é rascunho: use “Apagar rascunho”.'
   });
   /* "mudou_depois" nas outras telas fala de vagas; aqui são cobranças */
   const MSG_DESFAZER_CB = 'Não dá para desfazer: essas cobranças já mudaram depois dessa ação (por exemplo, a pessoa pagou). Confira o lote.';
   /* o banco ainda não tem esta parte (o SQL 17 não rodou): o servidor responde que a função não existe */
   const semBancoCB = (r) => !!(r && r.erro && (r.erro.code === 'PGRST202' || r.erro.status === 404 || /could not find the function|schema cache/i.test(String(r.erro.message || ''))));
-  function limparSensivelCB() { CB.lotes = null; CB.erroLista = ''; CB.semBanco = false; CB.tokenLista++; CB.vista = 'lista'; CB.filtro = 'todos'; CB.busca = ''; CB.mostrar = CB_LOTES_POR_PAGINA; CB.loteId = 0; CB.det = null; CB.erroDet = ''; CB.tokenDet++; CB.fCobr = 'todas'; CB.buscaCobr = ''; CB.sel.clear(); CB.limite = CB_POR_PAGINA; CB.form = cbFormVazio(); CB.ocupado = false; }
+  function limparSensivelCB() { CB.lotes = null; CB.erroLista = ''; CB.semBanco = false; CB.tokenLista++; CB.vista = 'lista'; CB.filtro = 'todos'; CB.busca = ''; CB.mostrar = CB_LOTES_POR_PAGINA; CB.loteId = 0; CB.det = null; CB.erroDet = ''; CB.tokenDet++; CB.fCobr = 'todas'; CB.buscaCobr = ''; CB.sel.clear(); CB.limite = CB_POR_PAGINA; CB.form = cbFormVazio(); CB.ocupado = false; CB.abertos = new Map(); CB.abertosOk = false; CB.sem29 = false; CB.aviso = ''; }
 
   /* ---- textos e contas (as mesmas regras do banco e do servidor do site) ---- */
   const limpaCB = (v, max) => String(v == null ? '' : v).replace(/[<>`]/g, '').replace(/"/g, "'").replace(/\s+/g, ' ').trim().slice(0, max);
@@ -6362,8 +6377,12 @@ const NAV = [
     if ($('#cb-main') && (CB.vista === 'lista' || CB.semBanco || (CB.erroLista && !CB.lotes))) desenharCB();
   }
   async function lerLoteCB(id) {
-    const t = ++CB.tokenDet; const r = await rpc('gom_cobranca_lote_detalhe', { p_lote: id });
+    const t = ++CB.tokenDet; const [r, ab] = await Promise.all([rpc('gom_cobranca_lote_detalhe', { p_lote: id }), rpc('gom_cobranca_links_abertos', { p_lote: id })]);
     if (t !== CB.tokenDet || CB.loteId !== id) return;
+    /* pagamentos abertos (SQL 29). Se der erro, a tela segue sem o aviso (e os janelinhas avisam que não deu para conferir); se a função nem existe, o banco ainda não tem a parte 29 e os botões Editar e Excluir ficam escondidos */
+    if (ab.ok && Array.isArray(ab.dados)) { CB.abertos = new Map(ab.dados.filter((x) => x && x.id != null).map((x) => [Number(x.id), String(x.desde || '')])); CB.abertosOk = true; CB.sem29 = false; }
+    else { CB.abertos = new Map(); CB.abertosOk = false; CB.sem29 = semBancoCB(ab); }
+    MSG_RPC.lote_publicado = CB.sem29 ? MSG_LOTE_PUBLICADO.velho : MSG_LOTE_PUBLICADO.novo;
     if (r.ok && r.dados && r.dados.lote && Array.isArray(r.dados.cobrancas)) { CB.det = r.dados; CB.erroDet = ''; const abertos = new Set(r.dados.cobrancas.filter(selecionavelCB).map((c) => c.id)); [...CB.sel].forEach((x) => { if (!abertos.has(x)) CB.sel.delete(x); }); }
     else if (r.ok) CB.erroDet = 'O banco respondeu algo que não entendi.';
     else {
@@ -6413,11 +6432,13 @@ const NAV = [
     const q = semAcento(CB.busca).trim();
     return (CB.lotes || []).filter((l) => (CB.filtro === 'todos' || l.estado === CB.filtro) && (!q || semAcento([l.titulo, l.ceg, CB_ROTULO[l.tipo], '#' + l.id].join(' ')).indexOf(q) >= 0));
   }
+  /* aviso que fica na tela até a pessoa fechar (o aviso passageiro some rápido demais): havia pagamento aberto quando o valor mudou ou a cobrança foi excluída */
+  const htmlAvisoCB = () => (CB.aviso ? '<div class="sc-nota warn" role="status" id="cb-aviso"><div>' + esc(CB.aviso) + '</div><div><button type="button" class="g-btn" data-acao="cb-aviso-fechar">Entendi</button></div></div>' : '');
   function htmlListaCB() {
     if (!CB.lotes) return '<section class="sc-card" aria-live="polite"><p style="margin:0">' + (CB.erroLista ? esc(CB.erroLista) + ' Use “Atualizar” aqui em cima. Se continuar assim, avise quem cuida do sistema.' : 'Carregando os lotes…') + '</p></section>';
     const n = (e) => CB.lotes.filter((l) => e === 'todos' || l.estado === e).length;
     const abas = [['todos', 'Todos'], ['rascunho', 'Rascunhos'], ['publicado', 'Publicados']];
-    return (CB.erroLista ? '<div class="sc-nota warn">' + esc(CB.erroLista) + '</div>' : '') +
+    return htmlAvisoCB() + (CB.erroLista ? '<div class="sc-nota warn">' + esc(CB.erroLista) + '</div>' : '') +
       '<div class="sc-modo" role="group" aria-label="Mostrar lotes">' + abas.map((a) => '<button type="button" class="sc-modo-bt" data-acao="cb-filtro" data-f="' + a[0] + '" aria-pressed="' + (CB.filtro === a[0] ? 'true' : 'false') + '">' + a[1] + ' (' + n(a[0]) + ')</button>').join('') + '</div>' +
       '<div class="cs-campo"><label for="cb-busca">Buscar lote por título, CEG ou tipo</label><input id="cb-busca" type="search" data-cb="busca-lotes" placeholder="Ex.: Signeds ou taxa" value="' + esc(CB.busca) + '" autocomplete="off"></div>' +
       '<div id="cb-lotes" class="rp-lista">' + htmlLotesCB() + '</div>';
@@ -6559,9 +6580,10 @@ const NAV = [
     if (!d) return voltar + '<section class="sc-card" aria-live="polite"><p style="margin:0">' + (CB.erroDet ? esc(CB.erroDet) + (CB.erroDet === MSG_RPC.lote_inexistente ? '' : ' Use “Atualizar” aqui em cima.') : 'Carregando o lote…') + '</p></section>';
     const l = d.lote; const res = d.resumo || {}; const rasc = l.estado === 'rascunho'; const pode = podeCB();
     const botoes = '<div class="cb-linha-bt">' + (pode ? '<button type="button" class="g-btn" data-acao="cb-editar-lote">Editar lote</button>' : '') + '<button type="button" class="g-btn" data-acao="cb-ver">Ver como a pessoa vê</button>' +
+      (!rasc && ehDonaCB() && !CB.sem29 ? '<button type="button" class="g-btn cb-perigo" data-acao="cb-lote-excluir">Excluir lote</button>' : '') +
       (rasc && pode ? '<button type="button" class="g-btn" data-acao="cb-linha-nova">Adicionar cobrança</button><button type="button" class="g-btn" data-acao="cb-apagar">Apagar rascunho</button>' + '<button type="button" class="g-btn primario" data-acao="cb-publicar"' + (res.com_erro > 0 || !res.total ? ' disabled' : '') + '>Publicar lote</button>' : '') + '</div>';
     const quem = rasc ? 'Criado' + (l.criado_por_nome ? ' por ' + esc(l.criado_por_nome) : '') + ' em ' + esc(quandoCB(l.criado_em)) + '.' : 'Publicado' + (l.publicado_por_nome ? ' por ' + esc(l.publicado_por_nome) : '') + ' em ' + esc(quandoCB(l.publicado_em)) + '.';
-    return voltar + (CB.erroDet ? '<div class="sc-nota warn" role="status">' + esc(CB.erroDet) + ' O que aparece abaixo pode estar desatualizado. Use “Atualizar” aqui em cima.</div>' : '') + '<section class="sc-card" aria-label="Lote ' + esc(l.titulo) + '"><div class="cb-lote-topo"><div class="cb-lote-tit"><h2>' + esc(l.titulo) + '</h2><div class="cb-meta">' + [l.ceg ? 'CEG ' + esc(l.ceg) : '', esc(plm(Number(res.total) || 0, 'cobrança', 'cobranças')), quem].filter(Boolean).join(' · ') + '</div></div><div class="cb-chips">' + chipEstadoCB(l.estado) + '</div></div>' +
+    return voltar + htmlAvisoCB() + (CB.erroDet ? '<div class="sc-nota warn" role="status">' + esc(CB.erroDet) + ' O que aparece abaixo pode estar desatualizado. Use “Atualizar” aqui em cima.</div>' : '') + '<section class="sc-card" aria-label="Lote ' + esc(l.titulo) + '"><div class="cb-lote-topo"><div class="cb-lote-tit"><h2>' + esc(l.titulo) + '</h2><div class="cb-meta">' + [l.ceg ? 'CEG ' + esc(l.ceg) : '', esc(plm(Number(res.total) || 0, 'cobrança', 'cobranças')), quem].filter(Boolean).join(' · ') + '</div></div><div class="cb-chips">' + chipEstadoCB(l.estado) + '</div></div>' +
       '<div class="sc-dados"><div class="sc-dado"><span>Tipo de cobrança</span><strong>' + esc(CB_ROTULO[l.tipo] || l.tipo) + '</strong></div><div class="sc-dado"><span>Prazo de pagamento</span><strong>' + esc(prazoTxtCB(l)) + '</strong></div><div class="sc-dado"><span>Multa</span><strong>' + esc(multaTxtCB(l)) + '</strong></div></div>' +
       htmlAvisosCB(d) + (rasc ? '' : htmlResumoPubCB(res)) + botoes + '</section>' +
       '<section class="sc-card" aria-label="Cobranças do lote"><div><h2>' + (rasc ? 'Cobranças do rascunho' : 'Cobranças') + '</h2></div>' + htmlFiltrosCB(d) + '<div id="cb-barra">' + htmlBarraCB() + '</div><div id="cb-tabela">' + htmlTabelaCB() + '</div></section>' + htmlDesfazerCB(d);
@@ -6596,12 +6618,16 @@ const NAV = [
     const sub = [c.cadastro || c.nome, c.pob, c.descricao].filter(Boolean).map((x) => esc(x)).join(' · ');
     return '<strong>@' + esc(c.handle || '(sem @)') + '</strong>' + (c.cadastro && c.handle ? ' <span class="g-chip ok" title="Esta pessoa tem cadastro em Cadastros Joiners">Vinculado</span>' : '') + (sub ? '<div class="ml-meta">' + sub + '</div>' : '');
   };
+  /* alguém abriu o pagamento nas últimas 24 horas e o InfinitePay ainda não confirmou: quem já abriu paga o valor de antes, se o valor for mudado agora */
+  const chipAbertoCB = (id) => { if (!CB.abertos.has(id)) return ''; const q = quandoCB(CB.abertos.get(id)); return ' <span class="g-chip aberto" title="' + esc('Alguém abriu a tela de pagamento' + (q ? ' em ' + q : '') + ' e o InfinitePay ainda não confirmou. Se você mudar o valor agora, quem já abriu paga o valor de antes.') + '">Pagamento aberto</span>'; };
+  const pagouMenosCB = (c) => !!c.pago && c.pago_valor != null && Number(c.pago_valor) + 0.005 < Number(c.valor);
   function chipSituacaoCB(c) {
     if (c.cancelada) return '<span class="g-chip" title="' + esc(c.cancelada_por_nome ? 'Cancelada por ' + c.cancelada_por_nome : 'Cancelada') + '">Cancelada</span>';
-    if (c.pago) return '<span class="g-chip ok" title="' + esc(c.pago_por_nome ? 'Marcada por ' + c.pago_por_nome : (c.pago_via === 'site' ? 'Pelo site (InfinitePay)' : '')) + '">' + (c.pago_via === 'mao' ? 'Paga na mão' : 'Paga pelo site') + (c.pago_em ? ' em ' + esc(dataBrasiliaCB(c.pago_em).slice(0, 5)) : '') + '</span>';
+    if (c.pago) return '<span class="g-chip ok" title="' + esc(c.pago_por_nome ? 'Marcada por ' + c.pago_por_nome : (c.pago_via === 'site' ? 'Pelo site (InfinitePay)' : '')) + '">' + (c.pago_via === 'mao' ? 'Paga na mão' : 'Paga pelo site') + (c.pago_em ? ' em ' + esc(dataBrasiliaCB(c.pago_em).slice(0, 5)) : '') + '</span>' +
+      (pagouMenosCB(c) ? ' <span class="g-chip warn" title="' + esc('A pessoa pagou ' + brl(c.pago_valor) + ', menos que o valor atual de ' + brl(c.valor) + ': o valor mudou depois que ela abriu o pagamento. Confira se falta cobrar a diferença.') + '">Pagou menos que o valor atual</span>' : '');
     if (c.em_confirmacao) return '<span class="g-chip aberto">Pagamento em confirmação</span>';
-    if (Number(c.dias_atraso) > 0) return '<span class="g-chip bad">Em atraso · ' + esc(plm(Number(c.dias_atraso), 'dia', 'dias')) + '</span>';
-    return '<span class="g-chip violeta">Em aberto</span>';
+    if (Number(c.dias_atraso) > 0) return '<span class="g-chip bad">Em atraso · ' + esc(plm(Number(c.dias_atraso), 'dia', 'dias')) + '</span>' + chipAbertoCB(c.id);
+    return '<span class="g-chip violeta">Em aberto</span>' + chipAbertoCB(c.id);
   }
   function htmlLinhaCB(c, rasc, pode) {
     if (rasc) {
@@ -6611,18 +6637,20 @@ const NAV = [
     }
     const k = catCB(c); const sel = selecionavelCB(c) && (pode || podePagoCB());
     const chk = sel ? '<label class="cb-hit"><input type="checkbox" class="mlp-check" data-cb="sel" value="' + c.id + '"' + (CB.sel.has(c.id) ? ' checked' : '') + ' aria-label="Marcar a cobrança de ' + esc(c.handle) + '"></label>' : '';
+    const acoes = (pode && !CB.sem29 && !c.cancelada && !c.pago && !c.em_confirmacao ? '<button type="button" class="sc-mini" data-acao="cb-cob-editar" data-id="' + c.id + '" aria-label="Corrigir a cobrança de ' + esc(c.handle) + '">Editar</button>' : '') +
+      (ehDonaCB() && !CB.sem29 && !c.em_confirmacao ? '<button type="button" class="sc-mini cb-perigo" data-acao="cb-cob-excluir" data-id="' + c.id + '" aria-label="Excluir a cobrança de ' + esc(c.handle) + '">Excluir</button>' : '');
     let agora;
     if (k === 'paga') agora = esc(brl(c.pago_valor != null ? c.pago_valor : c.valor)) + '<div class="ml-meta">valor pago</div>';
     else if (k === 'cancelada') agora = '<s>' + esc(brl(c.valor)) + '</s>';
     else agora = esc(brl(c.valor_agora != null ? c.valor_agora : c.valor)) + (Number(c.multa) > 0 ? '<div class="ml-meta">com multa de ' + esc(brl(c.multa)) + '</div>' : '');
-    return '<div role="row" class="cb-linha cb-pub' + (CB.sel.has(c.id) ? ' sel' : '') + '"><div role="cell">' + chk + '</div><div role="cell">' + pessoaCB(c) + '</div><div role="cell" data-rot="Itens">' + (Number(c.itens) || 1) + '</div><div role="cell" data-rot="Valor">' + esc(brl(c.valor)) + '</div><div role="cell" data-rot="Agora">' + agora + '</div><div role="cell" data-rot="Situação">' + chipSituacaoCB(c) + '</div></div>';
+    return '<div role="row" class="cb-linha cb-pub' + (CB.sel.has(c.id) ? ' sel' : '') + '"><div role="cell">' + chk + '</div><div role="cell">' + pessoaCB(c) + '</div><div role="cell" data-rot="Itens">' + (Number(c.itens) || 1) + '</div><div role="cell" data-rot="Valor">' + esc(brl(c.valor)) + '</div><div role="cell" data-rot="Agora">' + agora + '</div><div role="cell" data-rot="Situação">' + chipSituacaoCB(c) + '</div><div role="cell" class="cb-acoes">' + acoes + '</div></div>';
   }
   function htmlTabelaCB() {
     const d = CB.det; if (!d) return ''; const rasc = d.lote.estado === 'rascunho'; const pode = podeCB();
     const todas = cobrancasFiltradasCB(); const lista = todas.slice(0, CB.limite);
     if (!todas.length) return '<p class="sc-vazio" style="margin:0">' + (d.cobrancas.length ? 'Nenhuma cobrança nesse filtro.' : 'Este lote ainda não tem cobranças.') + '</p>';
     const cab = rasc ? '<div role="row" class="cb-linha cb-rasc cb-cab"><div role="columnheader">@ da pessoa</div><div role="columnheader">Itens</div><div role="columnheader">Valor</div><div role="columnheader">Situação</div><div role="columnheader"><span class="cb-so-leitor">Ações</span></div></div>'
-      : '<div role="row" class="cb-linha cb-pub cb-cab"><div role="columnheader"><span class="cb-so-leitor">Marcar</span></div><div role="columnheader">@ da pessoa</div><div role="columnheader">Itens</div><div role="columnheader">Valor</div><div role="columnheader">Agora</div><div role="columnheader">Situação</div></div>';
+      : '<div role="row" class="cb-linha cb-pub cb-cab"><div role="columnheader"><span class="cb-so-leitor">Marcar</span></div><div role="columnheader">@ da pessoa</div><div role="columnheader">Itens</div><div role="columnheader">Valor</div><div role="columnheader">Agora</div><div role="columnheader">Situação</div><div role="columnheader"><span class="cb-so-leitor">Ações</span></div></div>';
     return '<div class="cb-rolagem"><div role="table" aria-label="Cobranças do lote" class="cb-tabela' + (rasc ? ' cb-t-rasc' : ' cb-t-pub') + '">' + cab + lista.map((c) => htmlLinhaCB(c, rasc, pode)).join('') + '</div></div>' +
       (todas.length > lista.length ? '<div><button type="button" class="g-btn" data-acao="cb-mais">Mostrar mais (' + (todas.length - lista.length) + ')</button></div>' : '');
   }
@@ -6656,10 +6684,12 @@ const NAV = [
   function soltarModalCB(txt) { const b = $('#cb-m-ok'); if (b) { b.disabled = false; b.textContent = txt; } }
   /* o banco recusou: o erro aparece dentro da janelinha, o botão volta ao normal e a tela de trás é atualizada (pode ter mudado por causa de outra pessoa) */
   function falhaModalCB(msg, rotulo, id) { soltarModalCB(rotulo); erroModalCB(msg); depoisDeGravarCB(id); }
+  /* alguém pagou com a janelinha de excluir aberta: atualiza a tela e abre a janelinha de novo, agora com o aviso de "já paga" e o campo EXCLUIR (senão ela ficaria sem o campo que o banco exige) */
+  async function reabrirExcluirCB(loteId, abrir, msg) { await depoisDeGravarCB(loteId); fecharModal(); abrir(); erroModalCB(msg); }
   function abrirEditarLoteCB() {
     const d = CB.det; if (!d || !podeCB()) return; const l = d.lote;
     const campo = (id, rot, v, extra) => '<div class="cs-campo"><label for="cb-m-' + id + '">' + rot + '</label><input id="cb-m-' + id + '" type="text" value="' + esc(v) + '" autocomplete="off"' + (extra || '') + '></div>';
-    abrirModal('<h2>Editar o lote</h2><p class="g-muted" style="margin:0">' + (l.estado === 'publicado' ? 'O novo prazo e a nova multa valem na hora para quem ainda não pagou. @, valor e itens não mudam depois de publicar.' : 'Esta mudança vale só para o rascunho. Nada aparece para as pessoas antes de publicar.') + '</p>' +
+    abrirModal('<h2>Editar o lote</h2><p class="g-muted" style="margin:0">' + (l.estado === 'publicado' ? t29('O novo prazo e a nova multa valem na hora para quem ainda não pagou. O @ não muda depois de publicar; valor e itens se corrigem em “Editar”, na linha da cobrança.', 'O novo prazo e a nova multa valem na hora para quem ainda não pagou. @, valor e itens não mudam depois de publicar.') : 'Esta mudança vale só para o rascunho. Nada aparece para as pessoas antes de publicar.') + '</p>' +
       '<div class="cb-form">' + campo('titulo', 'Título', l.titulo, ' maxlength="120"') + campo('venc', 'Vencimento', dataBR(l.vencimento), ' inputmode="numeric" placeholder="dd/mm/aaaa"') + campo('hora', 'Horário limite', l.horario || '23:59', ' inputmode="numeric"') + campo('multa', 'Multa por dia (R$)', nBR(Number(l.multa_por_dia) || 0), ' inputmode="decimal"') + '</div>' +
       '<label class="cb-check"><input type="checkbox" id="cb-m-peritem"' + (l.multa_por_item ? ' checked' : '') + '>Multiplicar a multa pelo número de itens</label>' + botoesModalCB('cb-editar-lote-ok', 'Salvar'));
   }
@@ -6681,7 +6711,7 @@ const NAV = [
     const c = id ? d.cobrancas.find((x) => x.id === id) : null; if (id && !c) return;
     const v = c || { handle: '', nome: '', valor: '', itens: 1, pob: '', descricao: '' };
     const campo = (k, rot, val, extra, nota) => '<div class="cs-campo"><label for="cb-m-' + k + '">' + rot + '</label><input id="cb-m-' + k + '" type="text" value="' + esc(val) + '" autocomplete="off"' + (extra || '') + '>' + (nota ? '<p class="cs-nota">' + nota + '</p>' : '') + '</div>';
-    abrirModal('<h2>' + (c ? 'Editar cobrança' : 'Adicionar cobrança') + '</h2><p class="g-muted" style="margin:0">Só no rascunho. Depois de publicar, @, valor e itens não mudam.</p>' +
+    abrirModal('<h2>' + (c ? 'Editar cobrança' : 'Adicionar cobrança') + '</h2><p class="g-muted" style="margin:0">' + t29('Só no rascunho. Depois de publicar, o @ não muda; valor e itens ainda dá para corrigir.', 'Só no rascunho. Depois de publicar, @, valor e itens não mudam.') + '</p>' +
       '<div class="cb-form">' + campo('handle', 'Pessoa (@)', v.handle ? '@' + v.handle : '', ' maxlength="61" placeholder="Ex.: @fulana"') + campo('valor', 'Valor (R$)', c ? nBR(Number(c.valor) || 0) : '', ' inputmode="decimal" placeholder="22,49"') + campo('itens', 'Número de itens', String(v.itens || 1), ' inputmode="numeric"', 'Conta para a multa, se ela multiplica pelos itens.') +
       campo('nome', 'Nome da pessoa (opcional)', v.nome || '', ' maxlength="80"') + campo('pob', 'POB relacionada (opcional)', v.pob || '', ' maxlength="120"', 'Aparece no comprovante.') + campo('descricao', 'Descrição (opcional)', v.descricao || '', ' maxlength="200"', 'A pessoa vê entre parênteses, depois do título.') + '</div>' +
       botoesModalCB('cb-linha-ok', c ? 'Salvar' : 'Adicionar', id || 0));
@@ -6728,7 +6758,7 @@ const NAV = [
     abrirModal('<h2>Publicar este lote?</h2><p style="margin:0">' + esc(plm(res.total, 'cobrança', 'cobranças')) + ' · ' + esc(brl(res.soma)) + ' no total.</p>' +
       '<ul class="at-regras"><li>Tipo: ' + esc(CB_ROTULO[l.tipo] || l.tipo) + '. Prazo: ' + esc(prazoTxtCB(l)) + '. Multa: ' + esc(multaTxtCB(l)) + '.</li>' +
       '<li>Depois de publicar, as pessoas veem a cobrança na Área do Joiner e podem pagar pelo InfinitePay.</li>' +
-      '<li>@, valor e itens não mudam mais. Para corrigir, cancele a cobrança e faça outra. Prazo e multa ainda dá para mudar.</li>' +
+      '<li>' + t29('O @ não muda mais. Valor, itens, prazo e multa ainda dá para corrigir depois. Cobrança errada: cancele, ou a dona exclui.', '@, valor e itens não mudam mais. Para corrigir, cancele a cobrança e faça outra. Prazo e multa ainda dá para mudar.') + '</li>' +
       (prazoPassouCBLote(l) ? '<li><strong>O prazo já passou:</strong> as pessoas já veem a cobrança vencida e a multa já conta.</li>' : '') + '</ul>' + botoesModalCB('cb-publicar-ok', 'Publicar lote'));
   }
   async function publicarCB() {
@@ -6802,6 +6832,98 @@ const NAV = [
     } finally { CB.ocupado = false; }
   }
 
+  /* ---- corrigir e excluir cobrança já publicada (SQL 29) ---- */
+  const semConfCB = () => (CB.abertosOk ? '' : '<div class="sc-nota warn" role="status">Não consegui conferir agora se alguma pessoa está com o pagamento aberto. Use “Atualizar” aqui em cima antes de continuar.</div>');
+  const campoMotivoCB = (ph) => '<div class="cs-campo"><label for="cb-m-motivo">Motivo (obrigatório)</label><input id="cb-m-motivo" type="text" maxlength="300" placeholder="' + ph + '" autocomplete="off"></div>';
+  const campoConfirmaCB = () => '<div class="cs-campo"><label for="cb-m-conf">Para confirmar, digite EXCLUIR</label><input id="cb-m-conf" type="text" maxlength="20" placeholder="EXCLUIR" autocomplete="off"></div>';
+  const confirmouCB = () => String(valorCampoCB('cb-m-conf')).trim().toUpperCase() === 'EXCLUIR';
+  const motivoCB = () => { const m = String(valorCampoCB('cb-m-motivo')).trim(); return m ? (m.length > 300 ? erroModalCB(MSG_RPC.motivo_longo) : m) : erroModalCB(MSG_RPC.motivo_vazio); };
+  function abrirEditarCobCB(id) {
+    const d = CB.det; if (!d || !podeCB() || CB.sem29 || d.lote.estado !== 'publicado') return;
+    const c = d.cobrancas.find((x) => x.id === id); if (!c || c.cancelada || c.pago || c.em_confirmacao) return;
+    const desde = CB.abertos.get(id); const q = desde ? quandoCB(desde) : '';
+    const campo = (k, rot, val, extra, nota) => '<div class="cs-campo"><label for="cb-m-' + k + '">' + rot + '</label><input id="cb-m-' + k + '" type="text" value="' + esc(val) + '" autocomplete="off"' + (extra || '') + '>' + (nota ? '<p class="cs-nota">' + nota + '</p>' : '') + '</div>';
+    abrirModal('<h2>Corrigir a cobrança de @' + esc(c.handle) + '</h2><p class="g-muted" style="margin:0">Vale na hora para quem abrir o pagamento daqui para frente. O @ não muda: se estiver errado, exclua a cobrança (só a dona) ou cancele e faça outra.</p>' +
+      (desde ? '<div class="sc-nota warn" role="status"><strong>Tem um pagamento aberto' + (q ? ' desde ' + esc(q) : '') + '.</strong> Se você mudar o valor ou os itens, quem já abriu o pagamento continua com o valor de antes (' + esc(brl(c.valor)) + ' mais a multa daquela hora): o painel registra o que a pessoa pagou de verdade e mostra a diferença na linha.</div>' : '') + semConfCB() +
+      '<div class="cb-form">' + campo('valor', 'Valor (R$)', nBR(Number(c.valor) || 0), ' inputmode="decimal"', 'Valor hoje: ' + esc(brl(c.valor)) + '.') + campo('itens', 'Número de itens', String(Number(c.itens) || 1), ' inputmode="numeric"', 'Conta para a multa, se ela multiplica pelos itens.') +
+      campo('nome', 'Nome da pessoa (opcional)', c.nome || '', ' maxlength="80"') + campo('pob', 'POB relacionada (opcional)', c.pob || '', ' maxlength="120"', 'Aparece no comprovante.') + campo('descricao', 'Descrição (opcional)', c.descricao || '', ' maxlength="200"', 'A pessoa vê entre parênteses, depois do título.') + '</div>' +
+      botoesModalCB('cb-cob-editar-ok', 'Salvar', id));
+  }
+  async function salvarEditarCobCB(id) {
+    const d = CB.det; if (!d || CB.ocupado || !podeCB() || CB.sem29) return; const c = d.cobrancas.find((x) => x.id === id); if (!c) return; const loteId = d.lote.id;
+    const valor = lerValorCB(valorCampoCB('cb-m-valor')); if (valor === null || !(valor > 0) || valor > 99999) return erroModalCB('Digite o valor, por exemplo 22,49 (de 0,01 até 99.999,00).');
+    const ti = String(valorCampoCB('cb-m-itens')).trim(); const itens = ti === '' ? 1 : (/^\d{1,3}$/.test(ti) ? +ti : 0); if (itens < 1 || itens > 999) return erroModalCB('O número de itens precisa estar entre 1 e 999.');
+    CB.ocupado = true; travarModalCB('Salvando…');
+    try {
+      const r = await rpc('gom_cobranca_editar', { p_id: id, p_valor: valor, p_itens: itens, p_nome: limpaCB(valorCampoCB('cb-m-nome'), 80), p_pob: limpaCB(valorCampoCB('cb-m-pob'), 120), p_descricao: limpaCB(valorCampoCB('cb-m-descricao'), 200) });
+      if (!r.ok) return falhaModalCB(r.msg, 'Salvar', loteId);
+      const x = r.dados || {}; fecharModal();
+      if (x.mudou === false) toast('Nada mudou.');
+      else {
+        toast('Corrigi a cobrança de @' + c.handle + '.');
+        if (x.link_aberto_desde) {
+          const mud = []; if (Math.abs(Number(c.valor) - valor) >= 0.005) mud.push('o valor mudou de ' + brl(c.valor) + ' para ' + brl(valor)); if ((Number(c.itens) || 1) !== itens) mud.push('os itens mudaram de ' + (Number(c.itens) || 1) + ' para ' + itens);
+          const q = quandoCB(x.link_aberto_desde);
+          CB.aviso = '@' + c.handle + ': ' + mud.join(' e ') + ', mas alguém abriu o pagamento ' + (q ? 'em ' + q + ' ' : '') + 'e o InfinitePay ainda não confirmou. Se essa pessoa pagar por aquele link, ela paga o valor de antes (' + brl(c.valor) + ' mais a multa daquela hora). O painel vai mostrar o valor que ela de fato pagou.';
+        }
+      }
+      await depoisDeGravarCB(loteId);
+    } finally { CB.ocupado = false; }
+  }
+  function pedirExcluirCobCB(id) {
+    const d = CB.det; if (!d || !ehDonaCB() || CB.sem29 || d.lote.estado !== 'publicado') return;
+    const c = d.cobrancas.find((x) => x.id === id); if (!c || c.em_confirmacao) return;
+    const desde = CB.abertos.get(id); const q = desde ? quandoCB(desde) : ''; const unica = d.cobrancas.length === 1;
+    abrirModal('<h2>Excluir a cobrança de @' + esc(c.handle) + '?</h2><p style="margin:0">' + esc(brl(c.valor)) + (c.pago ? ' · já paga' : (c.cancelada ? ' · cancelada' : ' · em aberto')) + '.</p>' +
+      '<ul class="at-regras"><li>Some de vez do painel e da lista da pessoa. Não é o mesmo que cancelar: a cancelada continua aparecendo aqui, a excluída não.</li>' +
+      '<li>Não dá para desfazer pelo painel. O registro de ações guarda uma cópia completa, com o seu nome, a hora e o motivo.</li>' +
+      (c.pago ? '<li><strong>Esta cobrança já foi paga (' + esc(brl(c.pago_valor != null ? c.pago_valor : c.valor)) + ').</strong> O dinheiro e o comprovante continuam no InfinitePay e na aba Comprovantes; some só a linha da cobrança. Se a pessoa precisa de estorno, faça isso à parte.</li>' : '') +
+      (desde ? '<li><strong>Tem um pagamento aberto' + (q ? ' desde ' + esc(q) : '') + '.</strong> Se a pessoa concluir esse pagamento, o site anota “Pagamento pelo site com problema” no registro de ações e você devolve o dinheiro.</li>' : '') +
+      (unica ? '<li>Esta é a única cobrança do lote. Para apagar o lote inteiro, use “Excluir lote”.</li>' : '') + '</ul>' + semConfCB() +
+      (c.pago ? campoConfirmaCB() : '') + campoMotivoCB('Ex.: cobrança de teste') + botoesModalCB('cb-cob-excluir-ok', 'Excluir cobrança', id));
+  }
+  async function excluirCobCB(id) {
+    const d = CB.det; if (!d || CB.ocupado || !ehDonaCB() || CB.sem29) return; const c = d.cobrancas.find((x) => x.id === id); if (!c) return; const loteId = d.lote.id;
+    const motivo = motivoCB(); if (motivo === false) return;
+    if (c.pago && !confirmouCB()) return erroModalCB('Para excluir uma cobrança já paga, digite EXCLUIR no campo.');
+    CB.ocupado = true; travarModalCB('Excluindo…');
+    try {
+      const r = await rpc('gom_cobranca_excluir', { p_ids: [id], p_motivo: motivo, p_com_pagas: !!c.pago });
+      if (!r.ok) { if (r.erro && r.erro.message === 'tem_pagas') return await reabrirExcluirCB(loteId, () => pedirExcluirCobCB(id), r.msg); return falhaModalCB(r.msg, 'Excluir cobrança', loteId); }
+      const x = r.dados || {}; fecharModal(); CB.sel.delete(id);
+      if (!Number(x.excluidas)) toast(Number(x.em_confirmacao) ? MSG_RPC.pagamento_em_confirmacao : 'Nada foi excluído: a cobrança não existe mais ou o lote não está publicado.');
+      else {
+        toast('Excluí a cobrança de @' + c.handle + '.');
+        if (Number(x.links_abertos) > 0) CB.aviso = 'A cobrança de @' + c.handle + ' foi excluída, mas alguém estava com o pagamento aberto. Se essa pessoa concluir o pagamento, o site anota “Pagamento pelo site com problema” no registro de ações: aí é só devolver o dinheiro.';
+      }
+      await depoisDeGravarCB(loteId);
+    } finally { CB.ocupado = false; }
+  }
+  function pedirExcluirLoteCB() {
+    const d = CB.det; if (!d || !ehDonaCB() || CB.sem29 || d.lote.estado !== 'publicado') return; const l = d.lote; const res = d.resumo || {};
+    const total = d.cobrancas.length; const pagas = d.cobrancas.filter((c) => c.pago).length; const conf = d.cobrancas.filter((c) => c.em_confirmacao).length; const abertos = CB.abertos.size;
+    if (conf) return toast(conf === 1 ? 'Tem 1 cobrança com pagamento já feito e ainda em confirmação. Espere confirmar (uns minutos), use “Atualizar” e tente de novo.' : 'Tem ' + conf + ' cobranças com pagamento já feito e ainda em confirmação. Espere confirmar (uns minutos), use “Atualizar” e tente de novo.');
+    abrirModal('<h2>Excluir o lote inteiro?</h2><p style="margin:0">«' + esc(l.titulo) + '» · ' + esc(plm(total, 'cobrança', 'cobranças')) + ' · ' + esc(brl(res.soma)) + '.</p>' +
+      '<ul class="at-regras"><li>Some de vez o lote e todas as cobranças dele, do painel e da lista das pessoas. Não é o mesmo que cancelar.</li>' +
+      '<li>Não dá para desfazer pelo painel. O registro de ações guarda uma cópia completa, com o seu nome, a hora e o motivo.</li>' +
+      (pagas ? '<li><strong>' + esc(plm(pagas, 'cobrança já paga', 'cobranças já pagas')) + ' (' + esc(brl(res.soma_paga)) + ').</strong> O dinheiro e os comprovantes continuam no InfinitePay e na aba Comprovantes; somem só as linhas das cobranças. Se alguém precisa de estorno, faça isso à parte.</li>' : '') +
+      (abertos ? '<li><strong>' + esc(plm(abertos, 'pessoa está', 'pessoas estão')) + ' com o pagamento aberto.</strong> Se concluírem, o site anota “Pagamento pelo site com problema” no registro de ações e você devolve o dinheiro.</li>' : '') + '</ul>' + semConfCB() +
+      (pagas ? campoConfirmaCB() : '') + campoMotivoCB('Ex.: lote de teste') + botoesModalCB('cb-lote-excluir-ok', 'Excluir lote'));
+  }
+  async function excluirLoteCB() {
+    const d = CB.det; if (!d || CB.ocupado || !ehDonaCB() || CB.sem29) return; const l = d.lote; const id = l.id; const pagas = d.cobrancas.filter((c) => c.pago).length;
+    const motivo = motivoCB(); if (motivo === false) return;
+    if (pagas && !confirmouCB()) return erroModalCB('Este lote tem cobranças já pagas. Para excluir, digite EXCLUIR no campo.');
+    CB.ocupado = true; travarModalCB('Excluindo…');
+    try {
+      const r = await rpc('gom_cobranca_lote_excluir', { p_lote: id, p_motivo: motivo, p_com_pagas: pagas > 0 });
+      if (!r.ok) { if (r.erro && r.erro.message === 'tem_pagas') return await reabrirExcluirCB(id, () => pedirExcluirLoteCB(), r.msg); return falhaModalCB(r.msg, 'Excluir lote', id); }
+      const x = r.dados || {}; fecharModal(); toast('Lote excluído (' + plm(Number(x.excluidas) || 0, 'cobrança', 'cobranças') + ').');
+      if (Number(x.links_abertos) > 0) CB.aviso = 'O lote «' + l.titulo + '» foi excluído, mas ' + plm(Number(x.links_abertos), 'pessoa estava', 'pessoas estavam') + ' com o pagamento aberto. Se concluírem, o site anota “Pagamento pelo site com problema” no registro de ações: aí é só devolver o dinheiro.';
+      voltarListaCB(); atualizarAcoesCB();
+    } finally { CB.ocupado = false; }
+  }
+
   function acaoFretesCB(acao, a) {
     const id = parseInt(a.getAttribute('data-id'), 10) || 0;
     switch (acao) {
@@ -6836,6 +6958,13 @@ const NAV = [
       case 'cb-cancelar-ok': cancelarCB(); return true;
       case 'cb-desfazer': pedirDesfazerCB(id); return true;
       case 'cb-desfazer-ok': desfazerCB(id); return true;
+      case 'cb-cob-editar': abrirEditarCobCB(id); return true;
+      case 'cb-cob-editar-ok': salvarEditarCobCB(id); return true;
+      case 'cb-cob-excluir': pedirExcluirCobCB(id); return true;
+      case 'cb-cob-excluir-ok': excluirCobCB(id); return true;
+      case 'cb-lote-excluir': pedirExcluirLoteCB(); return true;
+      case 'cb-lote-excluir-ok': excluirLoteCB(); return true;
+      case 'cb-aviso-fechar': CB.aviso = ''; desenharCB(); return true;
       default: return false;
     }
   }
