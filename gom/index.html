@@ -299,7 +299,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 
 /* ───── leva 2B: Repasses ───── */
 .rp-lista{display:flex;flex-direction:column;gap:18px}
-.rp-card{gap:16px}
+.rp-card{gap:16px;min-width:0;overflow-wrap:anywhere}
 .rp-topo{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 12px}
 .rp-topo h2{margin:0;font-size:18px}
 .rp-par{display:flex;flex-wrap:wrap;gap:12px}
@@ -310,9 +310,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 .rp-itens{display:flex;flex-direction:column}
 .rp-item{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;padding:8px 0;border-top:1px solid var(--line);font-size:14px}
 .rp-item>span:first-child{flex:1 1 220px;min-width:0;overflow-wrap:anywhere}
-.rp-chips{display:inline-flex;flex-wrap:wrap;gap:6px}
+.rp-chips{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .rp-chips .g-chip{white-space:normal}
 .rp-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.rp-foto-caixa{display:flex;justify-content:center;align-items:center;background:var(--tint);border-radius:12px;padding:8px;min-width:0}
+.rp-foto{display:block;max-width:100%;max-height:min(70vh,640px);height:auto;border-radius:8px}
 .rn-secao{display:flex;flex-direction:column;gap:12px}
 .rn-itens{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden auto;max-height:260px}
 .rn-item{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 14px;border-top:1px solid var(--line);cursor:pointer;font-size:14px}
@@ -2031,7 +2033,7 @@ const NAV = [
     prazo_invalido: 'Informe o prazo.', multa_invalida: 'Multa inválida.', pob_inexistente: 'Essa POB não existe mais. Atualize a página.', ceg_inexistente: 'Essa CEG não existe mais. Atualize a página.',
     ja_existe: 'Já existe uma com esse nome.', set_inexistente: 'Esse set não existe mais. Atualize a página.', estado_invalido: 'O set não está mais nesse estado. Atualize a página.',
     set_vazio: 'O set ainda não tem nenhum claim anotado.', pendencias: 'Ainda há avisos para resolver neste set.', set_liberado: 'Este set já foi liberado.',
-    claim_liberado: 'O set já foi liberado: só a administradora troca ou limpa quem está na vaga.', vaga_ja_livre: 'Essa vaga já está livre.', vaga_sem_set: 'Essa vaga não pertence a um set.',
+    claim_liberado: 'O set já foi liberado: esta mudança só a administradora faz.', vaga_ja_livre: 'Essa vaga já está livre.', vaga_sem_set: 'Essa vaga não pertence a um set.',
     escopo_invalido: 'Escolha onde o nome vale.', membro_repetido: 'Já existe um membro com esse nome neste set.', status_invalido: 'Status inválido.', lista_invalida: 'Lista inválida.',
     acao_inexistente: 'Essa ação não existe mais. Atualize a página.', nao_desfazivel: 'Essa ação não pode ser desfeita.', ja_desfeita: 'Essa ação já foi desfeita.',
     mudou_depois: 'Não dá para desfazer: essas vagas já mudaram depois dessa ação.', linha_invalida: 'Linha com dado que não entendi.',
@@ -2045,6 +2047,7 @@ const NAV = [
     sem_cadastro: 'Quem recebe ainda não tem cadastro. Crie o cadastro e aprove de novo.', vaga_sem_dono: 'Um dos itens está livre: não tem de quem passar.', donos_diferentes: 'Os itens são de pessoas diferentes. Faça um pedido para cada pessoa.',
     mesmo_dono: 'Esse item já é desse @.', handle_antigo: 'Esse @ é antigo e hoje pertence a outro cadastro. Use o @ atual da pessoa.', ja_tem_pedido: 'Já existe um pedido pendente para um desses itens. Decida esse primeiro.',
     motivo_longo: 'O motivo pode ter até 300 caracteres.', nao_recusado: 'Esse pedido não está recusado.',
+    pedido_do_site: 'Pedido do site não se aprova por aqui: use "Aceitar".', nao_e_do_site: 'Esse pedido não veio do site.',
     prazo_passado: 'Esse dia já passou. Escolha hoje ou uma data futura.',
     motivo_vazio: 'Escreva o motivo. Exemplo: PIX direto.',
     membro_ocupado: 'Esse membro já tem @ anotado (ou pagamento) em algum dos sets escolhidos. Escolha só os sets onde ele está livre.',
@@ -2064,8 +2067,12 @@ const NAV = [
     if (err && (err.status === 401 || err.code === 'PGRST301' || /jwt/i.test(m))) return 'Sua sessão venceu. Saia e entre de novo.';
     return traduzErro(err);
   }
+  /* "Ver como ADM" (l4_acessos.js): enquanto VC existe, a página só olha. Só passam estas funções do banco, que apenas leem e não gravam nada; todo o resto é recusado aqui, antes de sair para a rede. */
+  let VC = null;
+  const LEITURAS_VC = new Set(['gom_comprovantes', 'gom_cobranca_lotes_resumo', 'gom_cobranca_lote_detalhe', 'gom_cobranca_links_abertos', 'gom_fotos_pobs', 'gom_fotos_cegs_lista', 'gom_repasse_foto']);
   async function rpc(nome, args) {
     if (!SB) return { ok: false, msg: 'O banco não está conectado nesta página.' };
+    if (VC && !LEITURAS_VC.has(nome)) return { ok: false, erro: { message: 'ver_como' }, msg: MSG_RPC.ver_como };
     try {
       const r = await SB.rpc(nome, args || {});
       if (r.error) { if (String(r.error.code) === '42501' || r.error.message === 'sem_permissao') renovarMeuAcessoAC(true); return { ok: false, erro: r.error, msg: msgRpc(r.error) }; }
@@ -2074,11 +2081,14 @@ const NAV = [
   }
 
   /* ---- os dados do banco ficam na memória; depois de cada gravação só o que mudou é lido de novo ---- */
-  const DB = { cegs: [], pobs: [], sets: [], vagas: [], acoes: [], pessoas: [], pessoasOk: false, repasses: [], repassesOk: false, envios: [], enviosOk: false, siteOk: false, abertoOk: false };
+  const DB = { cegs: [], pobs: [], sets: [], vagas: [], acoes: [], pessoas: [], pessoasOk: false, repasses: [], repassesOk: false, repassesSiteOk: false, repassesManuaisOk: false, envios: [], enviosOk: false, siteOk: false, abertoOk: false };
   const IX = { ceg: new Map(), pob: new Map(), set: new Map(), vaga: new Map(), vagasDoSet: new Map(), setsDaPob: new Map(), pobsDaCeg: new Map(), vagasPorPob: new Map(), porHandle: new Map(), ultimaPorHandle: new Map(), pessoa: new Map(), pessoaPorHandle: new Map() };
   const COL_SETS_V1 = 'id,ceg_id,pob_id,numero,estado,valor,prazo,hora_limite,multa_dia,multa_por_item,lote,oculto,criado_em,liberado_em';
   const COL_SETS_V2 = COL_SETS_V1 + ',no_site,no_site_em,cancelado_em';
   const COL_SETS_V3 = COL_SETS_V2 + ',aberto_em';
+  const COL_REP_V1 = 'id,criado_em,criado_por_nome,estado,vagas,de_handle,de_nome,de_final,para_handle,para_nome,para_final,motivo,decidido_em,decidido_por_nome,motivo_recusa,acao_id';
+  const COL_REP_V2 = COL_REP_V1 + ',origem,itens_planilha';   /* SQL 31: pedidos que chegam pelo site */
+  const COL_REP_V3 = COL_REP_V2 + ',itens_manuais';   /* SQL 33: itens que a pessoa informou à mão (CEG, set e foto) */
   const COL = {
     gom_cegs: 'id,nome,ativo',
     gom_pobs: 'id,ceg_id,nome,membros',
@@ -2086,7 +2096,7 @@ const NAV = [
     gom_vagas: 'id,ceg_id,pob_id,set_id,posicao,membro,avulso,joiner_nome,joiner_handle,telefone_final,valor,prazo,pagamento,status,conferencia,linha_planilha',
     gom_acoes: 'id,momento,usuario_nome,tipo,descricao,alvo_tabela,alvo_ids,desfaz_id',
     gom_pessoas: 'id,handle,nome,telefone_final,tem_numero,handles_antigos,origem,contato_em,contato_por,criado_em',
-    gom_repasses: 'id,criado_em,criado_por_nome,estado,vagas,de_handle,de_nome,de_final,para_handle,para_nome,para_final,motivo,decidido_em,decidido_por_nome,motivo_recusa,acao_id',
+    gom_repasses: COL_REP_V1,
     gom_envios: 'id,criado_em,criado_por_nome,estado,pessoa_handle,pessoa_nome,pessoa_final,vagas,frete,cotado_em,cotado_por_nome,pago_em,pago_por_nome,rastreio,enviado_em,enviado_por_nome,cancelado_em,cancelado_por_nome,endereco_apagado_em'   /* sem endereço: ele fica numa caixa fechada que só a função gom_envio_endereco abre */
   };
   async function lerPaginas(tabela, filtro) {
@@ -2117,9 +2127,17 @@ const NAV = [
   async function lerPessoas() {
     try { DB.pessoas = await lerPaginas('gom_pessoas'); DB.pessoasOk = true; } catch (e) { DB.pessoas = []; DB.pessoasOk = false; }
   }
-  /* os pedidos de repasse (leva 2B): se a tabela ainda não existe no banco (SQL 08), as outras telas seguem funcionando e a tela Repasses avisa */
+  /* os pedidos de repasse (leva 2B): se a tabela ainda não existe no banco (SQL 08), as outras telas seguem funcionando e a tela Repasses avisa.
+     Se o SQL 31 (pedidos pelo site) ainda não foi rodado, as colunas "origem" e "itens_planilha" não existem: a página lê sem elas e a tela fica igual à de antes.
+     Se o SQL 33 (itens informados à mão) ainda não foi rodado, a coluna "itens_manuais" não existe: a página lê sem ela e a tela fica como a do SQL 31. */
   async function lerRepasses() {
-    try { DB.repasses = await lerPaginas('gom_repasses'); DB.repassesOk = true; } catch (e) { DB.repasses = []; DB.repassesOk = false; }
+    const faltaColuna = (e) => !!e && (String(e.code) === '42703' || String(e.code) === 'PGRST204' || /column/i.test(String(e.message || '')));
+    const niveis = [[COL_REP_V3, true, true], [COL_REP_V2, true, false], [COL_REP_V1, false, false]];
+    for (let i = 0; i < niveis.length; i += 1) {
+      COL.gom_repasses = niveis[i][0];
+      try { DB.repasses = await lerPaginas('gom_repasses'); DB.repassesOk = true; DB.repassesSiteOk = niveis[i][1]; DB.repassesManuaisOk = niveis[i][2]; return; }
+      catch (e) { if (i === niveis.length - 1 || !faltaColuna(e)) { DB.repasses = []; DB.repassesOk = false; DB.repassesSiteOk = false; DB.repassesManuaisOk = false; return; } }
+    }
   }
   /* os pedidos de envio nacional (leva 2B, parte 2): se a tabela ainda não existe no banco (SQL 09), as outras telas seguem funcionando e a tela Envios nacionais avisa */
   async function lerEnvios() {
@@ -2230,7 +2248,7 @@ const NAV = [
   const hhmm = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
   const avisoReal = () => (CARGA.total ? 'Dados reais, lidos do banco' + (CARGA.quando ? ' às ' + hhmm(CARGA.quando) : '') + '. O que você muda aqui é gravado e fica registrado com quem fez e quando.' : 'O banco não devolveu nenhuma vaga. Se isto não é esperado, avise quem cuida do sistema.') + ' <button type="button" data-acao="recarregar">Atualizar agora</button>';
   /* escopo: sem nada = encerra o acesso em todos os aparelhos (botão Sair); 'local' = só esta aba (limpezas ao reabrir a página) */
-  async function sairReal(escopo) { try { if (SB) await (escopo ? SB.auth.signOut({ scope: escopo }) : SB.auth.signOut()); } catch (e) { /* ignora */ } limparSessaoGuardada(); DB.cegs = []; DB.pobs = []; DB.sets = []; DB.vagas = []; DB.acoes = []; DB.pessoas = []; DB.pessoasOk = false; DB.repasses = []; DB.repassesOk = false; DB.envios = []; DB.enviosOk = false; limparSensivelPE(); limparSensivelRP(); limparSensivelEV(); limparSensivelFT(); limparSensivelCB(); limparSensivelCP(); limparSensivelAC(); ML.length = 0; reindexar(); CARGA.quando = null; CARGA.total = 0; FATOR = null; CARREGANDO = ''; }
+  async function sairReal(escopo) { try { if (SB) await (escopo ? SB.auth.signOut({ scope: escopo }) : SB.auth.signOut()); } catch (e) { /* ignora */ } limparSessaoGuardada(); DB.cegs = []; DB.pobs = []; DB.sets = []; DB.vagas = []; DB.acoes = []; DB.pessoas = []; DB.pessoasOk = false; DB.repasses = []; DB.repassesOk = false; DB.repassesSiteOk = false; DB.repassesManuaisOk = false; DB.envios = []; DB.enviosOk = false; limparSensivelPE(); limparSensivelRP(); limparSensivelEV(); limparSensivelFT(); limparSensivelCB(); limparSensivelCP(); limparSensivelAC(); ML.length = 0; reindexar(); CARGA.quando = null; CARGA.total = 0; FATOR = null; CARREGANDO = ''; }
 
   /* ---- formatos ---- */
   const nBR = (n) => Number(n).toFixed(2).replace('.', ',');
@@ -3461,24 +3479,24 @@ const NAV = [
   /* prazo próprio = o prazo da vaga é diferente do prazo do set (SQL 11, gom_editar_prazo_vagas) */
   const prazoVagaISO = (vg) => (vg && vg.prazo ? String(vg.prazo).slice(0, 10) : '');
   const prazoProprioSC = (vg, st) => { const a = prazoVagaISO(vg); const b = st && st.prazo ? String(st.prazo).slice(0, 10) : ''; return !!(a && b && a !== b); };
-  /* vaga paga (SQL 32, 03/12): dá para corrigir @, nome e final; o pagamento não muda. Quem decide é o banco; a tela só evita o erro óbvio (sem permissão, ou set já liberado sem ser a administradora). */
+  /* vaga paga (SQL 32, 03/12): dá para corrigir @, nome e final; o pagamento não muda. Desde o SQL 34 (04/12) vale também para a ADM em set já liberado. Quem decide é o banco; a tela só evita o erro óbvio (sem permissão). */
   function htmlPagaClaimSC(v, set, motivo) {
     let t = '<strong>Esta vaga já está paga.</strong> ' + (motivo ? '' : 'Dá para corrigir o @, o nome e o final do telefone (por exemplo, um erro de digitação). ') + 'O pagamento não muda: a vaga continua paga, com o mesmo valor, prazo e comprovante.' + (motivo ? '' : ' A mudança fica em Últimas mudanças e dá para desfazer.');
     if (motivo === 'perm') t += ' Para editar o claim, é preciso a permissão de anotar claims.';
-    else if (motivo === 'dona') t += ' Este set já foi liberado: só a administradora troca ou corrige quem está na vaga.';
     const rp = String(htmlRepassarVagaRP(v)).replace(/^Esta vaga já está paga\.\s*/, '');
     return t + (rp ? ' ' + rp : '');
   }
   function htmlPainelEditarSC(v, set) {
     const E = SC.edit && SC.edit.vaga === v.id ? SC.edit : (SC.edit = { vaga: v.id, handle: v.joiner_handle ? '@' + v.joiner_handle : '', nome: v.joiner_nome || '', final: v.telefone_final || '', prazo: prazoVagaISO(v) ? dataBR(prazoVagaISO(v)) : '' });
     const livre = !v.joiner_handle && !v.joiner_nome; const paga = v.pagamento === true; const cancelado = set.estado === 'cancelado'; const n = nomeDoMembro(v);
-    const pagaMotivo = paga && !cancelado ? (!temPerm(S.sessao, 'anotar_claims') ? 'perm' : (set.estado === 'liberado' && S.sessao !== 'admin' ? 'dona' : '')) : '';
+    const pagaMotivo = paga && !cancelado ? (!temPerm(S.sessao, 'anotar_claims') ? 'perm' : '') : '';
     const pagaTrava = !!pagaMotivo;   /* vaga paga que ESTA pessoa não pode editar: só consulta */
+    const limparSoDona = !livre && !paga && !cancelado && set.estado === 'liberado' && S.sessao !== 'admin';   /* limpar vaga de set já liberado: só a administradora (regra do banco que continua) */
     const nota = (txt, cls) => '<div class="sc-nota' + (cls ? ' ' + cls : '') + '">' + txt + '</div>';
     let avisos = '';
     if (cancelado) avisos += nota('Este set foi cancelado: só consulta. Para mudar alguma coisa, reabra o set na aba Anotar claims.', 'warn');
     else if (paga) avisos += nota(htmlPagaClaimSC(v, set, pagaMotivo), 'warn');
-    else if (set.estado === 'liberado' && !livre) avisos += nota('Este set já foi liberado. Trocar quem está na vaga vale para quem vai pagar: fica registrado e só a administradora faz isso.', 'warn');
+    else if (set.estado === 'liberado' && !livre) avisos += nota('Este set já foi liberado. Trocar quem está na vaga vale para quem vai pagar: fica registrado em Últimas mudanças e dá para desfazer.', 'warn');
     if (!paga && temAvisoSC(v)) { const a = textoAvisoSC(v); avisos += nota('<strong>' + esc(a.texto) + '</strong>' + esc(a.dica) + '<div class="sc-nota-btn"><button type="button" class="g-btn" data-acao="sc-confirmar" data-id="' + v.id + '">' + a.ok + '</button></div>'); }
     { const ou = textoOutrosSetsSC(v); if (ou && !paga && !cancelado) avisos += nota(esc(ou) + ' É só um aviso: nada fica bloqueado.'); }
     const campo = (id, rot, val, extra) => '<div class="cs-campo"><label for="' + id + '">' + rot + '</label><input id="' + id + '" type="text" value="' + esc(val) + '" data-sc="' + id + '" autocomplete="off"' + (cancelado || pagaTrava ? ' disabled' : '') + (extra || '') + '></div>';
@@ -3501,8 +3519,8 @@ const NAV = [
       '<details class="cs-acao"><summary>Corrigir o nome do membro</summary><div class="cs-acao-corpo"><p class="cs-nota">Para erro de digitação, por exemplo Sunghon em vez de Sunghoon.</p><div class="cs-campo"><label for="e-membro">Nome certo</label><input id="e-membro" type="text" maxlength="40" value="' + esc(v.membro || '') + '" autocomplete="off"></div>' +
       '<fieldset class="sc-onde"><legend>Onde vale</legend><label><input type="radio" name="onde" value="set" checked>Só neste set (padrão)</label>' + (nLote > 1 ? '<label><input type="radio" name="onde" value="lote">Nos sets criados juntos (' + plm(nLote, 'set', 'sets') + ')</label>' : '') + (nPob > nLote && nPob > 1 ? '<label><input type="radio" name="onde" value="pob">Em todos os sets desta POB (' + plm(nPob, 'set', 'sets') + ')</label>' : '') + '</fieldset>' +
       '<div class="cs-acoes"><button type="button" class="g-btn" data-acao="sc-salvar-membro">Salvar nome</button></div></div></details>' +
-      '<details class="cs-acao"><summary>Limpar vaga' + (livre || paga ? ' <span class="g-chip">indisponível agora</span>' : '') + '</summary><div class="cs-acao-corpo">' +
-      (livre ? '<p class="cs-nota">A vaga já está livre.</p>' : (paga ? '<p class="cs-nota">Indisponível: a vaga já está paga.</p>' : '<p class="cs-nota">Tira a pessoa da vaga e deixa a vaga livre. Dá para desfazer em Últimas mudanças.</p><div class="cs-acoes"><button type="button" class="g-btn" data-acao="sc-limpar-vaga">Limpar vaga</button></div>')) + '</div></details>' + htmlExcluirMembroSC(v, set) +
+      '<details class="cs-acao"><summary>Limpar vaga' + (livre || paga || limparSoDona ? ' <span class="g-chip">indisponível agora</span>' : '') + '</summary><div class="cs-acao-corpo">' +
+      (livre ? '<p class="cs-nota">A vaga já está livre.</p>' : (paga ? '<p class="cs-nota">Indisponível: a vaga já está paga.</p>' : (limparSoDona ? '<p class="cs-nota">Indisponível: o set já foi liberado e só a administradora limpa uma vaga. Para trocar a pessoa, mude o @, o nome e o final acima e salve.</p>' : '<p class="cs-nota">Tira a pessoa da vaga e deixa a vaga livre. Dá para desfazer em Últimas mudanças.</p><div class="cs-acoes"><button type="button" class="g-btn" data-acao="sc-limpar-vaga">Limpar vaga</button></div>'))) + '</div></details>' + htmlExcluirMembroSC(v, set) +
       '</div>';
     return '<aside class="sc-painel" aria-label="Editar claim"><div class="sc-painel-cab"><h2>' + (cancelado ? 'Ver o ' : (livre ? 'Anotar o ' : (pagaTrava ? 'Ver o ' : 'Editar o '))) + esc(n) + '</h2>' + chipSituacaoSC(v) + '</div>' + avisos +
       campo('e-handle', '@ da pessoa', E.handle, ' placeholder="@ da pessoa"') + campo('e-nome', 'Nome', E.nome, ' placeholder="Nome"') + campo('e-final', 'Final do telefone', E.final, ' placeholder="0000" inputmode="numeric" maxlength="4"') +
@@ -4325,7 +4343,7 @@ const NAV = [
       definirSenha(a);
     }
   });
-  window.__real = { sairReal, carregarDoBanco, DB, IX, SC, LB, get sessao() { return S.sessao; } };   /* ganchos de leitura para os testes */
+  window.__real = { sairReal, carregarDoBanco, DB, IX, SC, LB, rpc, get sessao() { return S.sessao; } };   /* ganchos de leitura para os testes */
 
   /* ================================================ Cadastros Joiners (real, leva 2): uma ficha por @, com nome, final do telefone e, guardado à parte, o número completo.
      O número completo nunca vem junto com a lista: só uma função do banco devolve, quando alguém com a permissão pede (e fica anotado quem viu e quando).
@@ -4624,9 +4642,9 @@ const NAV = [
     try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(ok, falha); else falha(); } catch (e) { falha(); }
   }
   /* abre o WhatsApp: a janela é aberta já no clique (senão o navegador bloqueia) e só depois recebe o endereço com o número que o banco devolveu */
-  async function chamarWhatsApp(pessoaId, motivo, texto) {
+  async function chamarWhatsApp(pessoaId, motivo, texto, buscar) {
     let wa = null; try { wa = window.open('about:blank', '_blank'); if (wa) wa.opener = null; } catch (e) { wa = null; }
-    const r = motivo === 'ver' ? await rpc('gom_ver_numero', { p_id: pessoaId }) : await rpc('gom_chamar_whatsapp', { p_id: pessoaId, p_motivo: motivo });   /* 'ver': só abre a conversa (fica anotado quem viu o número), sem marcar a pessoa como chamada */
+    const r = typeof buscar === 'function' ? await buscar() : (motivo === 'ver' ? await rpc('gom_ver_numero', { p_id: pessoaId }) : await rpc('gom_chamar_whatsapp', { p_id: pessoaId, p_motivo: motivo }));   /* 'ver': só abre a conversa (fica anotado quem viu o número), sem marcar a pessoa como chamada */
     if (!r.ok) { try { if (wa) wa.close(); } catch (e) { /* ignora */ } toast(r.msg); return false; }
     const url = 'https://wa.me/' + soDigitos(r.dados) + (texto ? '?text=' + encodeURIComponent(texto) : '');
     let abriu = false; try { if (wa && !wa.closed) { wa.location.href = url; abriu = true; } } catch (e) { abriu = false; }
@@ -5463,6 +5481,8 @@ const NAV = [
     const c = r && r.erro ? String(r.erro.message || '') : '';
     if (c === 'final_invalido') return 'O final do telefone de quem recebe precisa ter 4 números. Se ela ainda não tem, abra o cadastro dela e salve o número.';
     if (c === 'set_cancelado') return 'Um dos itens é de um set cancelado: nada mais muda nele.';
+    /* a tela de fotos das POBs usa o MESMO código no banco e troca o texto geral dele ("Essa foto já foi removida..."), por isso o texto desta tela fica aqui e não na lista geral */
+    if (c === 'foto_inexistente') return 'Essa foto não está mais guardada: as fotos somem 90 dias depois da resposta ao pedido.';
     return (r && r.msg) || 'Não foi possível concluir agora.';
   }
   async function recarregarRP(ids, comPessoas) {
@@ -5486,6 +5506,74 @@ const NAV = [
     return { ok: true, motivo: '', abrir: false };
   }
 
+  /* ---- pedidos que chegaram PELO SITE (SQL 31): o formulário da página Repasses, com itens do painel e das planilhas antigas.
+         ACEITAR só marca como aceito: o dono do item NÃO muda sozinho (a troca é feita à mão, na planilha ou no painel). Os WhatsApps ficam numa caixa fechada do banco:
+         só aparecem pelos botões (precisa de "Ver número completo") e cada vez fica anotado quem viu. As ADMs têm 5 dias para responder. ---- */
+  const PRAZO_SITE_DIAS = 5;
+  const ehSiteRP = (r) => !!r && r.origem === 'site';
+  const planilhaRP = (r) => (r && Array.isArray(r.itens_planilha) ? r.itens_planilha : []);
+  /* itens informados à mão (SQL 33): a pessoa escreveu a CEG e o set (e anexou uma foto) porque o item não está no site. "idx" é a posição no pedido (de 1 a 10) e é por ela que a foto é buscada. */
+  const manuaisRP = (r) => (r && Array.isArray(r.itens_manuais) ? r.itens_manuais.map((it, i) => ({ ceg: it && typeof it.ceg === 'string' ? it.ceg : '', set: it && typeof it.set === 'string' ? it.set : '', foto: !!it && it.foto === true, idx: i + 1 })) : []);
+  const totalItensRP = (r) => ((r && r.vagas) || []).length + planilhaRP(r).length + manuaisRP(r).length;
+  const descPlanilhaRP = (it) => (it.membro || 'Item') + ' (' + (it.pob || 'sem POB') + ')';
+  const descManualRP = (it) => (it.ceg || 'CEG sem nome') + ' · set: ' + (it.set || 'sem nome');
+  const textoMaosRP = (n) => (n === 1 ? '1 informado à mão' : n + ' informados à mão');
+  function limiteSiteRP(r) { const d = new Date(r.criado_em); if (isNaN(d)) return null; d.setDate(d.getDate() + PRAZO_SITE_DIAS); return d; }
+  function textoListaSiteRP(r) {
+    const itens = (r.vagas || []).map(vagaDoRP).filter(Boolean).map(descItemRP).concat(planilhaRP(r).map(descPlanilhaRP)).concat(manuaisRP(r).map(descManualRP));
+    const mostrados = itens.slice(0, 2); const resto = itens.length - mostrados.length;
+    return resto > 0 ? mostrados.join(', ') + ' e mais ' + resto : (mostrados.length > 1 ? mostrados.slice(0, -1).join(', ') + ' e ' + mostrados[mostrados.length - 1] : (mostrados[0] || 'o item'));
+  }
+  function textoWaSiteRP(r, lado) {
+    const lista = textoListaSiteRP(r);
+    if (lado === 'de') return 'Oi, ' + (primeiroNome(r.de_nome) || primeiroNome(r.de_handle)) + '! Aqui é da Dazed CEGs. Recebemos o seu pedido pelo site para passar ' + lista + ' para @' + r.para_handle + '. Está tudo certo? Qualquer dúvida, é só responder aqui.';
+    return 'Oi, ' + (primeiroNome(r.para_nome) || primeiroNome(r.para_handle)) + '! Aqui é da Dazed CEGs. @' + r.de_handle + ' pediu pelo site para passar ' + lista + ' para você. Você confirma que quer receber?';
+  }
+  function htmlItensSiteRP(r, pend) {
+    const vs = (r.vagas || []).map(vagaDoRP);
+    const doPainel = vs.map((v, i) => {
+      if (!v) return '<div class="rp-item"><span>Item ' + esc(r.vagas[i]) + ' (não existe mais)</span></div>';
+      const chegou = pend && jaChegouRP(v);
+      return '<div class="rp-item"><span>' + esc(descItemRP(v)) + ' · ' + esc(nomeCegSC(v.ceg_id)) + '</span><span class="rp-chips"><span class="g-chip violeta">Painel</span>' +
+        (v.pagamento === true ? '<span class="g-chip ok">Pago</span>' : '<span class="g-chip">Não pago</span>') +
+        (v.pagamento === true && v.status && v.status !== 'Pago' ? '<span class="g-chip ' + (chegou ? 'warn' : 'violeta') + '">' + esc(v.status) + '</span>' : '') + '</span></div>';
+    });
+    const daPlanilha = planilhaRP(r).map((it) => '<div class="rp-item"><span>' + esc(descPlanilhaRP(it)) + ' · ' + esc(it.ceg || '') + '</span><span class="rp-chips"><span class="g-chip violeta">Planilha antiga</span>' +
+      (it.pago === true ? '<span class="g-chip ok">Pago</span>' : '<span class="g-chip">Não pago</span>') + (it.status ? '<span class="g-chip">' + esc(it.status) + '</span>' : '') +
+      (typeof it.valor === 'number' ? '<span class="g-chip">' + esc(brl(it.valor)) + '</span>' : '') + '</span></div>');
+    const dasMaos = manuaisRP(r).map((it) => '<div class="rp-item"><span>' + esc(descManualRP(it)) + '</span><span class="rp-chips"><span class="g-chip warn">Informado à mão</span>' +
+      (it.foto ? (podeRP() ? '<button type="button" class="g-btn" data-acao="rp-foto" data-id="' + r.id + '" data-idx="' + it.idx + '">Ver foto</button>' : '<span class="g-chip">Com foto</span>') : '<span class="g-chip">Sem foto</span>') + '</span></div>');
+    return doPainel.concat(daPlanilha).concat(dasMaos).join('');
+  }
+  function htmlCardSiteRP(r) {
+    const vs = (r.vagas || []).map(vagaDoRP); const pend = r.estado === 'pendente'; const pode = podeRP(); const lP = ladoParaRP(r); const verNum = temPerm(S.sessao, 'ver_numero_completo');
+    const quem = r.decidido_por_nome ? ' por ' + esc(r.decidido_por_nome) : ''; const quando = r.decidido_em ? ' em ' + esc(fData(new Date(r.decidido_em))) : '';
+    const estado = r.estado === 'aprovado' ? '<span class="g-chip ok">Aceito' + quem + quando + '</span>' : (r.estado === 'recusado' ? '<span class="g-chip bad">Recusado' + quem + quando + '</span>' : '<span class="g-chip violeta">Pendente</span>');
+    const lim = pend ? limiteSiteRP(r) : null;
+    const prazo = lim ? (Date.now() > lim.getTime() ? '<span class="g-chip warn">Passou do prazo de ' + PRAZO_SITE_DIAS + ' dias (' + esc(fData(lim)) + ')</span>' : '<span class="g-chip">Responder até ' + esc(fData(lim)) + '</span>') : '';
+    const chegaram = pend ? vs.filter(jaChegouRP) : [];
+    const aviso = chegaram.length ? '<div class="sc-nota warn">' + (chegaram.length === 1 ? 'Este item do painel já chegou na GOM (ou passou dessa etapa)' : plm(chegaram.length, 'item do painel já chegou', 'itens do painel já chegaram') + ' na GOM (ou passaram dessa etapa)') + '. Confira se o pedido ainda faz sentido antes de aceitar. É só um aviso: nada fica bloqueado.</div>' : '';
+    const avisoEnvio = pend ? vs.filter(Boolean).map(avisoEnvioDaVagaEV).filter(Boolean).map((x) => '<div class="sc-nota warn">' + esc(x) + '</div>').join('') : '';
+    const avisoMaos = pend && manuaisRP(r).length ? '<div class="sc-nota warn">' + (manuaisRP(r).length === 1 ? 'Este item foi informado à mão' : 'Estes itens foram informados à mão') + ': a pessoa escreveu a CEG e o set' + (manuaisRP(r).some((it) => it.foto) ? ' e anexou foto' : '') + ', e o painel não conferiu se ' + (manuaisRP(r).length === 1 ? 'ele existe' : 'existem') + '. Confira antes de aceitar.</div>' : '';
+    const tagPara = lP.tipo === 'ok' ? '<span class="g-chip ok">Vinculado</span>' : (lP.tipo === 'antigo' ? '<span class="g-chip warn">@ antigo</span>' : '<span class="g-chip warn">Sem cadastro</span>');
+    const de = '<div class="rp-lado"><div class="rp-rot">De (quem pediu)</div><div class="rp-quem">@' + esc(r.de_handle) + '</div><div class="ml-meta">' + esc(r.de_nome || 'sem nome') + (r.de_final ? ' · WhatsApp final ' + esc(r.de_final) : '') + '</div></div>';
+    const para = '<div class="rp-lado"><div class="rp-rot">Para (quem vai receber)</div><div class="rp-quem">@' + esc(r.para_handle) + '</div><div class="ml-meta">' + esc(r.para_nome || 'sem nome') + (r.para_final ? ' · WhatsApp final ' + esc(r.para_final) : '') + '</div>' + (pend ? '<div class="rp-tags">' + tagPara + '</div>' : '') + '</div>';
+    const botaoWa = (lado, rotulo) => '<button type="button" class="g-btn" data-acao="rp-wa-site" data-id="' + r.id + '" data-lado="' + lado + '"' + (verNum ? '' : ' disabled') + '>' + WA_ICONE + rotulo + '</button>';
+    let acoes = '';
+    if (pode) {
+      const wa = botaoWa('de', 'WhatsApp de quem pediu') + botaoWa('para', 'WhatsApp de quem recebe');
+      const nota = verNum ? '' : '<p class="cs-nota" style="margin:0">Para ver o WhatsApp, falta a permissão "Ver número completo".</p>';
+      const decisao = pend ? '<button type="button" class="g-btn primario" data-acao="rp-aceitar" data-id="' + r.id + '">Aceitar</button><button type="button" class="g-btn" data-acao="rp-recusar" data-id="' + r.id + '">Recusar</button>'
+        : (r.estado === 'recusado' ? '<button type="button" class="g-btn" data-acao="rp-reabrir" data-id="' + r.id + '">Reabrir pedido</button>' : '<button type="button" class="g-btn" data-acao="rp-desfazer" data-id="' + r.id + '">Desfazer aceite</button>');
+      acoes = '<div class="rp-acoes">' + wa + decisao + '</div>' + nota;
+    }
+    return '<article class="sc-card rp-card rp-site" data-repasse="' + r.id + '"><div class="rp-topo"><div><h2>Pedido do site de ' + esc(quandoCurtoRP(r.criado_em)) + '</h2><div class="ml-meta">Veio pelo formulário da página Repasses · ' + esc(plm(totalItensRP(r), 'item', 'itens') + (manuaisRP(r).length ? ' (' + textoMaosRP(manuaisRP(r).length) + ')' : '')) + '</div></div><div class="rp-chips">' + estado + prazo + '</div></div>' +
+      '<div class="rp-par">' + de + para + '</div><div class="rp-itens">' + htmlItensSiteRP(r, pend) + '</div>' + aviso + avisoEnvio + avisoMaos +
+      (r.estado === 'aprovado' ? '<div class="sc-nota">Aceitar não trocou nada: o dono dos itens continua o mesmo até alguém trocar à mão (na planilha ou no painel).</div>' : '') +
+      (r.motivo ? '<p style="margin:0;font-size:14px"><strong>Motivo:</strong> ' + esc(r.motivo) + '</p>' : '') +
+      (r.estado === 'recusado' && r.motivo_recusa ? '<p style="margin:0;font-size:14px"><strong>Motivo da recusa:</strong> ' + esc(r.motivo_recusa) + '</p>' : '') + acoes + '</article>';
+  }
+
   /* ---- a tela ---- */
   function htmlRepassesReal() {
     const cab = (extra) => '<header class="sc-cab"><div><h1>Repasses</h1><p class="sc-sub">Quando um item passa a ser de outro @. O pagamento e o comprovante ficam com quem pagou.</p></div>' + (extra || '') + '</header>';
@@ -5493,6 +5581,7 @@ const NAV = [
     return '<main class="sc-main" id="rp-main">' + cab(podeRP() ? '<button type="button" class="g-btn primario" data-acao="rp-novo">Novo pedido</button>' : '') +
       '<div id="rp-abas">' + htmlAbasRP() + '</div>' +
       '<div class="sc-nota">Ao aprovar, o item muda de dono. O pagamento e o comprovante ficam com quem pagou, e tudo fica registrado, com botão de desfazer.</div>' +
+      (DB.repassesSiteOk ? '<div class="sc-nota">Pedidos que chegam <strong>pelo site</strong>: <strong>Aceitar só marca como aceito</strong>. O dono do item não muda sozinho: a troca é feita à mão. O WhatsApp de quem pediu e de quem recebe fica protegido: use os botões, e cada vez fica anotado quem viu.</div>' : '') +
       '<div class="cs-campo"><label for="rp-busca">Buscar por @, nome ou item</label><input id="rp-busca" type="search" data-rp="busca" placeholder="Ex.: @fulana ou Sunghoon" value="' + esc(RP.busca) + '" autocomplete="off"></div>' +
       '<div id="rp-lista" class="rp-lista">' + htmlListaRP() + '</div></main>';
   }
@@ -5501,7 +5590,9 @@ const NAV = [
   }
   function textoBuscaRP(r) {
     const itens = (r.vagas || []).map(vagaDoRP).filter(Boolean).map(descItemRP).join(' ');
-    return semAcento([r.de_handle, r.de_nome, r.para_handle, r.para_nome, r.motivo, itens].join(' '));
+    const daPlanilha = planilhaRP(r).map((it) => [it.membro, it.pob, it.ceg].join(' ')).join(' ');
+    const dasMaos = manuaisRP(r).map((it) => [it.ceg, it.set].join(' ')).join(' ');
+    return semAcento([r.de_handle, r.de_nome, r.para_handle, r.para_nome, r.motivo, itens, daPlanilha, dasMaos].join(' '));
   }
   function filtradosRP() {
     let q = semAcento(RP.busca).trim(); if (q.charAt(0) === '@') q = q.slice(1).trim();
@@ -5523,6 +5614,7 @@ const NAV = [
     return '<button type="button" class="g-btn" data-acao="rp-wa" data-id="' + r.id + '" data-lado="' + lado + '"' + (pode ? '' : ' disabled') + '>' + WA_ICONE + (lado === 'de' ? 'Chamar quem pede' : 'Chamar quem recebe') + '</button>';
   }
   function htmlCardRP(r) {
+    if (ehSiteRP(r)) return htmlCardSiteRP(r);
     const vs = (r.vagas || []).map(vagaDoRP); const pend = r.estado === 'pendente'; const pode = podeRP();
     const lP = ladoParaRP(r); const apr = podeAprovarRP(r); const umaCeg = new Set(vs.filter(Boolean).map((v) => v.ceg_id)).size <= 1;
     const estado = r.estado === 'aprovado'
@@ -5820,6 +5912,8 @@ const NAV = [
   }
   function pedirDesfazerRP(id) {
     const r = repasseRP(id); if (!r) return;
+    if (ehSiteRP(r)) return abrirModal('<h2>Desfazer o aceite?</h2><p style="margin:0">O pedido de <strong>@' + esc(r.de_handle) + '</strong> para <strong>@' + esc(r.para_handle) + '</strong> volta para Pendentes. Nenhum item é mexido (o aceite não trocou o dono de nada). O desfazer fica registrado.</p>' +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="rp-desfazer-ok" data-id="' + id + '">Desfazer aceite</button></div>');
     abrirModal('<h2>Desfazer este repasse?</h2><p style="margin:0">Os itens voltam para <strong>@' + esc(r.de_handle) + '</strong> e o pedido volta para Pendentes. Só dá certo se nada mudou nessas vagas depois do repasse. O desfazer também fica registrado.</p>' +
       '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="rp-desfazer-ok" data-id="' + id + '">Desfazer repasse</button></div>');
   }
@@ -5829,8 +5923,70 @@ const NAV = [
       try {
         const res = await rpc('gom_repasse_desfazer', { p_id: id });
         await recarregarRP(ids); redesenharAposRP();
-        toast(res.ok ? 'Repasse desfeito: os itens voltaram para @' + r.de_handle + ' e o pedido voltou para Pendentes.' : msgRP(res));
+        toast(res.ok ? (ehSiteRP(r) ? 'Aceite desfeito: o pedido voltou para Pendentes. Nenhum item foi mexido.' : 'Repasse desfeito: os itens voltaram para @' + r.de_handle + ' e o pedido voltou para Pendentes.') : msgRP(res));
       } catch (e) { toast('Não foi possível concluir agora. Tente de novo em instantes.'); }
+    });
+  }
+
+  /* ---- aceitar um pedido do site (só marca como aceito; NÃO troca o dono de nada) ---- */
+  function pedirAceitarRP(id) {
+    const r = repasseRP(id); if (!ehSiteRP(r)) return;
+    const vs = (r.vagas || []).map(vagaDoRP).filter(Boolean); const chegaram = vs.filter(jaChegouRP); const noEnvio = vs.map(avisoEnvioDaVagaEV).filter(Boolean); const n = totalItensRP(r);
+    const itens = vs.map((v) => '<li>' + esc(descItemRP(v)) + '</li>').concat(planilhaRP(r).map((it) => '<li>' + esc(descPlanilhaRP(it)) + ' · ' + esc(it.ceg || '') + ' (planilha antiga)</li>')).concat(manuaisRP(r).map((it) => '<li>' + esc(descManualRP(it)) + ' (informado à mão' + (it.foto ? ', com foto' : ', sem foto') + ')</li>')).join('');
+    const nMaos = manuaisRP(r).length;
+    abrirModal('<h2>Aceitar este pedido?</h2><p style="margin:0">' + esc(plm(n, 'item', 'itens')) + ' de <strong>@' + esc(r.de_handle) + '</strong> ' + (n === 1 ? 'vai' : 'vão') + ' para <strong>@' + esc(r.para_handle) + '</strong>:</p>' +
+      '<ul class="at-regras">' + itens + '</ul>' +
+      (chegaram.length ? '<div class="sc-nota warn">' + esc(chegaram.length === 1 ? 'Este item do painel já chegou na GOM (ou passou dessa etapa).' : plm(chegaram.length, 'item do painel já chegou', 'itens do painel já chegaram') + ' na GOM (ou passaram dessa etapa).') + ' Confira se o pedido ainda faz sentido. É só um aviso.</div>' : '') +
+      noEnvio.map((x) => '<div class="sc-nota warn">' + esc(x) + '</div>').join('') +
+      (nMaos ? '<div class="sc-nota warn">' + esc(nMaos === 1 ? 'Um item foi informado à mão' : plm(nMaos, 'item foi', 'itens foram') + ' informados à mão') + ': o painel não conferiu se ' + (nMaos === 1 ? 'ele existe' : 'existem') + '. ' + (nMaos === 1 ? 'Confira o que a pessoa escreveu (e a foto, se tiver)' : 'Confira o que a pessoa escreveu (e as fotos, se tiverem)') + ' no pedido antes de aceitar.</div>' : '') +
+      '<div class="sc-nota warn">Aceitar só marca o pedido como aceito. O dono do item <strong>não muda sozinho</strong>: depois é preciso trocar à mão (na planilha ou no painel).</div>' +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="rp-aceitar-ok" data-id="' + id + '">Aceitar pedido</button></div>');
+  }
+  function aceitarRP(id) {
+    const r = repasseRP(id); if (!ehSiteRP(r)) return; fecharModal(); const ids = (r.vagas || []).slice(); const n = totalItensRP(r);
+    enfileirar(async () => {
+      try {
+        const res = await rpc('gom_repasse_aceitar', { p_id: id });
+        await recarregarRP(ids); redesenharAposRP();
+        if (!res.ok) return toast(msgRP(res));
+        const d = res.dados || {}; toast('Pedido aceito (' + plm(d.itens || n, 'item', 'itens') + '). Nada foi trocado sozinho: lembre de trocar o dono à mão.');
+      } catch (e) { toast('Não foi possível concluir agora. Tente de novo em instantes.'); }
+    });
+  }
+  /* a foto de um item informado à mão: vem de uma caixa fechada do banco (gom_repasse_foto, precisa da permissão "Repasses"). Só vira imagem se for um JPEG em base64 inteiro: a janela monta o endereço da imagem com o tipo fixo, nunca com o que veio. */
+  const B64_FOTO_RP = /^[A-Za-z0-9+/]+={0,2}$/;
+  const fotoValidaRP = (d) => !!d && d.tipo === 'image/jpeg' && typeof d.b64 === 'string' && d.b64.length >= 100 && d.b64.length <= 900000 && B64_FOTO_RP.test(d.b64);
+  function verFotoRP(id, idx) {
+    const r = repasseRP(id); if (!ehSiteRP(r) || !podeRP()) return;
+    const it = manuaisRP(r).find((x) => x.idx === idx); if (!it || !it.foto) return;
+    const acha = () => $$('[data-acao="rp-foto"]').find((el) => el.getAttribute('data-id') === String(id) && el.getAttribute('data-idx') === String(idx));
+    const b = acha(); if (b) b.disabled = true;
+    enfileirar(async () => {
+      try {
+        const res = await rpc('gom_repasse_foto', { p_id: id, p_idx: idx });
+        if (!res.ok) toast(msgRP(res));
+        else if (!fotoValidaRP(res.dados)) toast('Não consegui abrir essa foto agora. Tente de novo em instantes.');
+        else abrirModal('<h2>Foto do item informado à mão</h2><p style="margin:0">' + esc(descManualRP(it)) + ' · pedido de <strong>@' + esc(r.de_handle) + '</strong></p>' +
+          '<div class="rp-foto-caixa"><img class="rp-foto" alt="Foto do item informado à mão: ' + esc(descManualRP(it)) + '" src="data:image/jpeg;base64,' + res.dados.b64 + '"></div>' +
+          '<div class="g-acoes"><button type="button" class="g-btn primario" data-acao="fechar">Fechar</button></div>');
+      } catch (e) { toast('Não foi possível concluir agora. Tente de novo em instantes.'); }
+      const b2 = acha(); if (b2) b2.disabled = false;
+    });
+  }
+  /* o WhatsApp do pedido do site: o número vem de uma caixa fechada do banco (gom_repasse_contato), a janela é aberta já no clique e cada vez fica anotado quem viu */
+  function conversarSiteRP(id, lado) {
+    const r = repasseRP(id); if (!ehSiteRP(r) || (lado !== 'de' && lado !== 'para')) return;
+    if (!temPerm(S.sessao, 'ver_numero_completo')) return toast('Para ver o WhatsApp, falta a permissão "Ver número completo".');
+    const acha = () => $$('[data-acao="rp-wa-site"]').find((el) => el.getAttribute('data-id') === String(id) && el.getAttribute('data-lado') === lado);
+    const b = acha(); if (b) b.disabled = true;
+    enfileirar(async () => {
+      try {
+        await chamarWhatsApp(0, 'ver', textoWaSiteRP(r, lado), async () => {
+          const x = await rpc('gom_repasse_contato', { p_id: id, p_lado: lado });
+          return (!x.ok && x.erro && x.erro.message === 'sem_numero') ? Object.assign({}, x, { msg: 'Os WhatsApps deste pedido já foram apagados (eles somem 90 dias depois da resposta).' }) : x;
+        });
+      } catch (e) { toast('Não foi possível concluir agora. Tente de novo em instantes.'); }
+      const b2 = acha(); if (b2) b2.disabled = false;
     });
   }
 
@@ -5891,6 +6047,10 @@ const NAV = [
       case 'rp-novo-ok': criarNovoRP(a.getAttribute('data-aprovar') === '1'); return true;
       case 'rp-aprovar': pedirAprovarRP(id); return true;
       case 'rp-aprovar-ok': aprovarRP(id); return true;
+      case 'rp-aceitar': pedirAceitarRP(id); return true;
+      case 'rp-aceitar-ok': aceitarRP(id); return true;
+      case 'rp-wa-site': conversarSiteRP(id, a.getAttribute('data-lado')); return true;
+      case 'rp-foto': verFotoRP(id, parseInt(a.getAttribute('data-idx'), 10) || 0); return true;
       case 'rp-recusar': pedirRecusarRP(id); return true;
       case 'rp-recusar-ok': recusarRP(id); return true;
       case 'rp-reabrir': reabrirRP(id); return true;
@@ -5924,7 +6084,7 @@ const NAV = [
     else if (k === 'm-set') { n.man.set = parseInt(t.value, 10) || 0; n.man.vaga = 0; desenharManualRP(); }
     else if (k === 'm-vaga') { n.man.vaga = parseInt(t.value, 10) || 0; desenharManualRP(); }
   });
-  Object.assign(window.__real, { RP, estadoNovoRP, filtradosRP, podeAprovarRP });   /* ganchos de leitura para os testes */
+  Object.assign(window.__real, { RP, estadoNovoRP, filtradosRP, podeAprovarRP, ehSiteRP, limiteSiteRP, htmlCardRP });   /* ganchos de leitura para os testes */
 
   /* ================================================ Envios nacionais (real, leva 2B, parte 2): pedidos de envio feitos à mão pela ADM.
      Etapas: cotação > aguardando pagamento do frete > para embalar > enviado (ou cancelado). Os itens andam pelo status: Liberado envio nacional >
@@ -6670,6 +6830,7 @@ const NAV = [
     return traduzErro(e);
   }
   async function enviarFT(alvo, file) {
+    if (VC) return toast(MSG_RPC.ver_como);   /* "Ver como ADM": só olhar, nenhuma imagem sobe */
     const chave = chaveFT(alvo.pob, alvo.membro);
     if (FT.ocupado.has(chave)) return;
     const pobSlug = slugFoto(alvo.pob); const membroSlug = alvo.membro ? slugFoto(alvo.membro) : '';
@@ -6741,7 +6902,7 @@ const NAV = [
     else if (k === 'pob') { FT.pob = t.value; desenharDetFT(); }
     else if (k === 'arquivo') aoEscolherArquivoFT(t);
   });
-  Object.assign(window.__real, { FT, slugFoto, reduzirFT, urlFotoFT, htmlSlotFT });   /* ganchos de leitura para os testes */
+  Object.assign(window.__real, { FT, slugFoto, reduzirFT, urlFotoFT, htmlSlotFT, enviarFT });   /* ganchos de leitura para os testes */
 
   /* ================================================ Fretes e taxas (real, leva 3): lotes de cobranças (frete internacional, frete nacional, taxa e ajuste).
      Você monta um LOTE (tipo, prazo, horário, multa por dia), cola as linhas do Google Sheets (ou adiciona uma pessoa à mão), confere em RASCUNHO e só então PUBLICA.
@@ -7894,7 +8055,9 @@ const NAV = [
     nome_repetido: 'Já existe uma pessoa com esse nome. Use outro (por exemplo, com sobrenome).',
     usuario_inexistente: 'Essa pessoa não existe mais. Atualize a página.',
     nao_pode_com_dona: 'Isso não vale para a administradora.',
-    usuario_bloqueado: 'Esta pessoa está bloqueada. Libere o acesso antes de gerar um novo link.'
+    usuario_bloqueado: 'Esta pessoa está bloqueada. Libere o acesso antes de gerar um novo link.',
+    ver_como: 'Você está só olhando (Ver como ADM): esta ação não funciona aqui e nada foi gravado. Volte para o seu painel para fazer.',
+    ver_como_bloqueada: 'Esta pessoa está bloqueada: ela não entra no painel, então não há o que ver. Libere o acesso primeiro.'
   });
   /* o que o servidor (Render) responde quando recusa */
   const MSG_SERV_AC = {
@@ -7970,8 +8133,52 @@ const NAV = [
     desenharAC();
   }
   function limparSensivelAC() {
+    desfazerEstadoVC();   /* se estava no "Ver como ADM", volta tudo ao que era (a administradora está saindo) */
     AC.ok = false; AC.carregando = false; AC.semBanco = false; AC.erro = ''; AC.erroReg = ''; AC.lista = []; AC.acoes = []; AC.pend = {}; AC.token++; AC.ocupado = false;
     ULT_RENOV_AC = 0; try { delete S.perms.adm; } catch (e) { /* ignora */ }
+  }
+
+  /* ---- VER COMO ADM (pedido da administradora, 04/12): abre o painel com o que uma ADM vê (menus, botões e avisos), só para olhar.
+     A sessão continua sendo a da administradora; a página apenas passa a se comportar como o perfil de ADM, com as permissões que aquela ADM tem agora no banco.
+     Nada é gravado: rpc() (l1_dados.js) recusa tudo que não seja leitura, e o envio de fotos e o servidor de logins também recusam. Recarregar a página volta para o painel da administradora. ---- */
+  const permsVistasVC = (u) => { const o = {}; Object.keys(u.permissoes || {}).forEach((k) => { if (u.permissoes[k] === true && ROT_PERM_AC[k]) o[k] = true; }); return o; };
+  /* devolve a página ao que era antes do "Ver como" (sem navegar); não faz nada se não estava nele */
+  function desfazerEstadoVC() {
+    const f = $('#vc-faixa'); if (f) f.remove();
+    if (!VC) return;
+    const v = VC; VC = null;
+    if (v.persona) PERSONAS.adm = v.persona; else delete PERSONAS.adm;
+    if (v.tinhaPerms) S.perms.adm = v.perms; else delete S.perms.adm;
+  }
+  function entrarVerComoVC(uid) {
+    if (VC || S.sessao !== 'admin') return;
+    const u = admDaListaAC(uid); if (!u) return toast(MSG_RPC.alvo_invalido);
+    if (!u.ativo) return toast(MSG_RPC.ver_como_bloqueada);
+    fecharModal();
+    VC = { uid: u.user_id, nome: u.nome, sessao: S.sessao, persona: PERSONAS.adm, tinhaPerms: Object.prototype.hasOwnProperty.call(S.perms, 'adm'), perms: S.perms.adm };
+    PERSONAS.adm = { nome: u.nome, acesso: 'Acesso a todas as CEGs' };
+    S.perms.adm = permsVistasVC(u); S.sessao = 'adm';
+    toast('Agora você vê o painel como ' + u.nome + '. É só para olhar: nada é gravado.');
+    ir('/painel/' + telaInicial('adm'));
+  }
+  function sairVerComoVC() {
+    if (!VC) return;
+    const sessaoAntes = VC.sessao;   /* a da administradora, guardada na entrada (entrarVerComoVC só deixa entrar quem é a administradora) */
+    desfazerEstadoVC(); S.sessao = sessaoAntes;
+    toast('Você voltou para o seu painel.');
+    ir('/painel/usuarios');
+  }
+  /* desenha (ou tira) a faixa de aviso no alto e troca o texto do rodapé do menu; roda depois de cada desenho da página */
+  function pintarVC() {
+    const velha = $('#vc-faixa');
+    if (!VC) { if (velha) velha.remove(); return; }
+    let f = velha;
+    if (!f) { f = document.createElement('div'); f.id = 'vc-faixa'; if (app.parentNode) app.parentNode.insertBefore(f, app); }
+    f.setAttribute('role', 'region'); f.setAttribute('aria-label', 'Ver como ADM');
+    f.style.cssText = 'display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;margin:0 0 22px;padding:12px 16px;border-radius:14px;background:var(--warn-bg);color:var(--warn-ink);font-size:14px;line-height:1.5';
+    f.innerHTML = '<span><strong>Você está vendo o painel como ' + esc(VC.nome) + ' (ADM).</strong> É só para olhar: nada do que você clicar aqui é gravado.</span>' +
+      '<button type="button" data-acao="ac-vercomo-sair" style="' + ST_BTN_AC + ';min-height:36px">Voltar para o meu painel</button>';
+    const rod = $('.g-side-rodape'); if (rod && rod.firstChild && rod.firstChild.nodeType === 3) rod.firstChild.nodeValue = 'Você está vendo como';
   }
 
   /* ---- as telas ---- */
@@ -8003,7 +8210,7 @@ const NAV = [
   }
   function acoesLinhaAC(u) {
     const uid = ' data-uid="' + esc(u.user_id) + '"';
-    return '<div style="display:flex;flex-wrap:wrap;gap:8px"><a href="#/painel/permissoes" style="' + ST_BTN_AC + ';text-decoration:none">Permissões</a>' +
+    return '<div style="display:flex;flex-wrap:wrap;gap:8px">' + (u.ativo ? botaoAC('Ver como ADM', 'ac-vercomo', uid) : '') + '<a href="#/painel/permissoes" style="' + ST_BTN_AC + ';text-decoration:none">Permissões</a>' +
       (u.ativo ? botaoAC('Novo link de acesso', 'ac-link', uid) + botaoAC('Bloquear acesso', 'ac-bloquear', uid) : botaoAC('Liberar acesso', 'ac-liberar', uid)) + '</div>';
   }
   function linhaUsuarioAC(u) {
@@ -8020,7 +8227,7 @@ const NAV = [
     return chipAC(pl(L.length, 'login', 'logins')) + chipAC(pl(ativos, 'ativo', 'ativos'), 'ok') + chipAC(pl(pend, 'primeiro acesso pendente', 'primeiros acessos pendentes'), pend ? 'warn' : '') + chipAC(pl(bloq, 'bloqueado', 'bloqueados'), bloq ? 'bad' : '');
   }
   const TRAVAS_AC = [
-    'Depois que um set é liberado, só a administradora troca o dono ou limpa uma vaga. Vaga paga só muda por Repasses.',
+    'Depois que um set é liberado, só a administradora limpa uma vaga. Corrigir ou trocar o dono vale para quem tem "Anotar claims" e fica em Últimas mudanças. Mudar o claim de uma vaga paga não muda o pagamento.',
     'Um item só aparece como pago com uma transação confirmada atrás. Pagamento por fora só entra por quem tem essa permissão, com motivo.',
     'Toda alteração de acesso fica no registro: quem fez, quando, e o valor antes e depois.',
     'Todo login pede e-mail, senha e o código de verificação em duas etapas.',
@@ -8035,7 +8242,7 @@ const NAV = [
     const travas = '<section style="' + ST_CARTAO_AC + '"><div style="padding:20px 20px 12px"><h2 style="margin:0;font-size:18px;letter-spacing:-0.01em">Travas que protegem os pagamentos</h2><p style="margin:4px 0 0;color:var(--muted);font-size:14px">Valem para todas as pessoas, sem exceção.</p></div>' +
       TRAVAS_AC.map((t) => '<div style="display:flex;align-items:flex-start;gap:12px;padding:12px 20px;border-top:1px solid var(--line);font-size:14px;line-height:1.5">' + SVG_CADEADO_AC + '<span>' + esc(t) + '</span></div>').join('') + '</section>';
     return '<div id="u-resumo" style="display:flex;flex-wrap:wrap;gap:8px">' + resumoAC() + '</div>' + tabela +
-      notaAC('Para criar um login, informe o nome e o e-mail. O painel mostra um link para você mandar à pessoa (por exemplo, no WhatsApp): com ele ela cria a senha e liga a verificação em duas etapas. Bloquear acesso impede o login na hora, e o histórico dela continua no registro.') +
+      notaAC('Para criar um login, informe o nome e o e-mail. O painel mostra um link para você mandar à pessoa (por exemplo, no WhatsApp): com ele ela cria a senha e liga a verificação em duas etapas. Bloquear acesso impede o login na hora, e o histórico dela continua no registro. "Ver como ADM" abre o painel como aquela pessoa vê, só para olhar: nada é gravado.') +
       '<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr));gap:24px;align-items:start">' + travas + registroAC('usuarios') + '</div>';
   }
 
@@ -8172,6 +8379,7 @@ const NAV = [
   /* ---- criar login e novo link de acesso (passam pelo servidor, que usa a chave de serviço do Supabase; aqui só vai o código de quem está logada) ---- */
   async function chamarServidorAC(caminho, corpo) {
     if (!SB) return { ok: false, msg: 'O banco não está conectado nesta página.' };
+    if (VC) return { ok: false, msg: MSG_RPC.ver_como };   /* "Ver como ADM": só olhar, nenhum login é criado */
     let token = '';
     try { const s = await SB.auth.getSession(); token = (s && s.data && s.data.session && s.data.session.access_token) || ''; } catch (e) { token = ''; }
     if (!token) return { ok: false, msg: 'Sua sessão venceu. Saia e entre de novo.' };
@@ -8249,7 +8457,7 @@ const NAV = [
   let ULT_RENOV_AC = 0; let RENOVANDO_AC = false;
   async function sairComAvisoAC(msg) { await sairReal(); S.sessao = null; passoLogin = 1; ROTA = '/gom'; render(); erroLogin(msg); }
   async function renovarMeuAcessoAC(forcar) {
-    if (S.sessao !== 'adm' || !SB || RENOVANDO_AC) return;
+    if (VC || S.sessao !== 'adm' || !SB || RENOVANDO_AC) return;   /* no "Ver como ADM" quem está logada é a administradora: não conferir como se fosse a ADM (isso a tiraria do painel) */
     const agora = Date.now(); if (!forcar && agora - ULT_RENOV_AC < 20000) return;
     RENOVANDO_AC = true; ULT_RENOV_AC = agora;
     try {
@@ -8262,7 +8470,7 @@ const NAV = [
       if (mudou) { S.perms.adm = novas; toast('A administradora mudou o que você pode fazer.'); render(); }
     } catch (e) { /* ignora */ } finally { RENOVANDO_AC = false; }
   }
-  const renovarAcessoAC = () => { renovarMeuAcessoAC(false); };
+  const renovarAcessoAC = () => { pintarVC(); renovarMeuAcessoAC(false); };   /* roda depois de cada desenho do painel */
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') renovarMeuAcessoAC(false); });
 
   /* ---- os botões e a grade ---- */
@@ -8278,6 +8486,8 @@ const NAV = [
       case 'ac-bloquear': pedirBloquearAC(uid); return true;
       case 'ac-bloquear-ok': mudarAtivoAC(uid, false); return true;
       case 'ac-liberar': mudarAtivoAC(uid, true); return true;
+      case 'ac-vercomo': entrarVerComoVC(uid); return true;
+      case 'ac-vercomo-sair': sairVerComoVC(); return true;
       case 'ac-perm-salvar': pedirSalvarPermAC(); return true;
       case 'ac-perm-ok': salvarPermAC(); return true;
       case 'ac-perm-descartar': AC.pend = {}; desenharAC(); return true;
@@ -8288,8 +8498,9 @@ const NAV = [
     }
   }
   document.addEventListener('change', (e) => { const t = e.target; if (t && t.getAttribute && t.getAttribute('data-ac-perm')) aoMudarPermAC(t); });
-  Object.assign(window.__real, { AC, CONVITE, renovarMeuAcessoAC, textoPermAC, podeDesfazerAC });   /* ganchos de leitura para os testes */
+  Object.assign(window.__real, { AC, CONVITE, renovarMeuAcessoAC, textoPermAC, podeDesfazerAC, chamarServidorAC });   /* ganchos de leitura para os testes */
   Object.defineProperty(window.__real, 'permsAdm', { get() { return S.perms.adm || null; } });
+  Object.defineProperty(window.__real, 'verComo', { get() { return VC ? { uid: VC.uid, nome: VC.nome } : null; } });
 
   window.__ir = ir; window.__rota = () => ROTA;
 
