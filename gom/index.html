@@ -8049,7 +8049,7 @@ const NAV = [
   const permsDeAC = (linhas) => { const o = {}; (linhas || []).forEach((r) => { if (r && r.permitido === true && typeof r.chave === 'string' && ROT_PERM_AC[r.chave]) o[r.chave] = true; }); return o; };
   const UUID_AC = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
-  const AC = { tela: '', ok: false, carregando: false, semBanco: false, erro: '', erroReg: '', lista: [], acoes: [], pend: {}, token: 0, ocupado: false };
+  const AC = { tela: '', ok: false, carregando: false, semBanco: false, erro: '', erroReg: '', lista: [], acoes: [], pend: {}, token: 0, ocupado: false, tentouRodape: false };
   Object.assign(MSG_RPC, {
     alvo_invalido: 'Essa pessoa não é uma ADM (ou não existe mais). Atualize a página.',
     nome_repetido: 'Já existe uma pessoa com esse nome. Use outro (por exemplo, com sobrenome).',
@@ -8130,11 +8130,11 @@ const NAV = [
     } else if (l.ok) { AC.ok = false; AC.erro = 'O banco respondeu algo que não entendi.'; }
     else { AC.ok = false; AC.semBanco = semBancoAC(l); AC.erro = AC.semBanco ? '' : l.msg; }
     AC.acoes = a.ok ? a.dados.filter((x) => x && typeof x.id === 'number') : []; AC.erroReg = a.ok ? '' : a.msg;
-    desenharAC();
+    desenharAC(); pintarVC();   /* a lista também alimenta o seletor "Ver o painel como" na caixa do menu */
   }
   function limparSensivelAC() {
     desfazerEstadoVC();   /* se estava no "Ver como ADM", volta tudo ao que era (a administradora está saindo) */
-    AC.ok = false; AC.carregando = false; AC.semBanco = false; AC.erro = ''; AC.erroReg = ''; AC.lista = []; AC.acoes = []; AC.pend = {}; AC.token++; AC.ocupado = false;
+    AC.ok = false; AC.carregando = false; AC.semBanco = false; AC.erro = ''; AC.erroReg = ''; AC.lista = []; AC.acoes = []; AC.pend = {}; AC.token++; AC.ocupado = false; AC.tentouRodape = false;
     ULT_RENOV_AC = 0; try { delete S.perms.adm; } catch (e) { /* ignora */ }
   }
 
@@ -8170,6 +8170,7 @@ const NAV = [
   }
   /* desenha (ou tira) a faixa de aviso no alto e troca o texto do rodapé do menu; roda depois de cada desenho da página */
   function pintarVC() {
+    pintarEscolhaVC();
     const velha = $('#vc-faixa');
     if (!VC) { if (velha) velha.remove(); return; }
     let f = velha;
@@ -8179,6 +8180,39 @@ const NAV = [
     f.innerHTML = '<span><strong>Você está vendo o painel como ' + esc(VC.nome) + ' (ADM).</strong> É só para olhar: nada do que você clicar aqui é gravado.</span>' +
       '<button type="button" data-acao="ac-vercomo-sair" style="' + ST_BTN_AC + ';min-height:36px">Voltar para o meu painel</button>';
     const rod = $('.g-side-rodape'); if (rod && rod.firstChild && rod.firstChild.nodeType === 3) rod.firstChild.nodeValue = 'Você está vendo como';
+  }
+  /* o seletor de perfil na caixa "Você entrou como" do menu (pedido da administradora, 04/12): SÓ ELA vê. Escolher uma ADM é o mesmo "Ver como ADM" (só olhar, nada grava);
+     escolher "Administradora" volta ao painel dela. A ADM de verdade nunca vê isto (a conferência é a sessão, não o desenho) e a página nem pede a lista dos usuários para ela. */
+  function pintarEscolhaVC() {
+    const velha = $('#vc-escolha'); if (velha) velha.remove();
+    const rod = $('.g-side-rodape'); if (!rod) return;
+    if (!(S.sessao === 'admin' || (VC && VC.sessao === 'admin'))) return;
+    if (!VC && !AC.ok && !AC.carregando && !AC.tentouRodape && SB) { AC.tentouRodape = true; carregarAcessosAC(); }   /* a lista chega uma vez por entrada; depois ela se repinta sozinha */
+    const adms = AC.ok ? AC.lista.filter((x) => x.papel === 'adm').sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')) : [];
+    const opcao = (valor, txt, marcada, desligada) => '<option value="' + esc(valor) + '"' + (marcada ? ' selected' : '') + (desligada ? ' disabled' : '') + '>' + esc(txt) + '</option>';
+    let opcoes = opcao('', 'Administradora (o seu painel)', !VC, false);
+    adms.forEach((u) => { opcoes += opcao(u.user_id, u.nome + (u.ativo ? ' (ADM)' : ' (ADM bloqueada)'), !!VC && VC.uid === u.user_id, !u.ativo); });
+    if (VC && !adms.some((u) => u.user_id === VC.uid)) opcoes += opcao(VC.uid, VC.nome + ' (ADM)', true, false);
+    const aviso = VC ? 'Você está só olhando: nada é gravado.'
+      : (AC.ok ? (adms.length ? 'Escolha uma ADM para ver o painel como ela vê. É só para olhar.' : 'Ainda não há ADM cadastrada.')
+        : ((AC.carregando || !AC.tentouRodape) ? 'Carregando a lista…' : 'A lista de ADMs não carregou agora.'));
+    const caixa = document.createElement('div'); caixa.id = 'vc-escolha'; caixa.style.cssText = 'margin-top:12px;display:grid;gap:6px';
+    caixa.innerHTML = '<label for="vc-seletor" style="font-weight:600;color:var(--ink)">Ver o painel como</label>' +
+      '<select id="vc-seletor" style="height:38px;padding:0 12px;font-size:13px"' + ((AC.ok || VC) ? '' : ' disabled') + '>' + opcoes + '</select>' +
+      '<span style="font-size:12px;line-height:1.4">' + esc(aviso) + '</span>';
+    const sair = rod.querySelector('[data-acao="sair"]');
+    if (sair) { let ref = sair; while (ref.previousSibling && ref.previousSibling.nodeName === 'BR') ref = ref.previousSibling; rod.insertBefore(caixa, ref); } else rod.appendChild(caixa);
+  }
+  function escolherPerfilVC(valor) {
+    const v = String(valor || '').toLowerCase();
+    if (!(S.sessao === 'admin' || (VC && VC.sessao === 'admin'))) return;   /* só a administradora */
+    if (!v) { if (VC) sairVerComoVC(); return; }
+    if (VC && VC.uid === v) return;
+    const u = admDaListaAC(v);
+    if (!u) { toast(MSG_RPC.alvo_invalido); pintarEscolhaVC(); return; }
+    if (!u.ativo) { toast(MSG_RPC.ver_como_bloqueada); pintarEscolhaVC(); return; }
+    if (VC) { const sessaoAntes = VC.sessao; desfazerEstadoVC(); S.sessao = sessaoAntes; }   /* de uma ADM direto para outra: primeiro volta ao que era, depois entra */
+    entrarVerComoVC(v);
   }
 
   /* ---- as telas ---- */
@@ -8498,6 +8532,7 @@ const NAV = [
     }
   }
   document.addEventListener('change', (e) => { const t = e.target; if (t && t.getAttribute && t.getAttribute('data-ac-perm')) aoMudarPermAC(t); });
+  document.addEventListener('change', (e) => { const t = e.target; if (t && t.id === 'vc-seletor') escolherPerfilVC(t.value); });
   Object.assign(window.__real, { AC, CONVITE, renovarMeuAcessoAC, textoPermAC, podeDesfazerAC, chamarServidorAC });   /* ganchos de leitura para os testes */
   Object.defineProperty(window.__real, 'permsAdm', { get() { return S.perms.adm || null; } });
   Object.defineProperty(window.__real, 'verComo', { get() { return VC ? { uid: VC.uid, nome: VC.nome } : null; } });
