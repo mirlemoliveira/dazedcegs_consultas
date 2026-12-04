@@ -313,6 +313,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 .rp-chips{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px}
 .rp-chips .g-chip{white-space:normal}
 .rp-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+.g-marca{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;flex:0 0 auto;min-width:22px;height:22px;padding:0 7px;border-radius:999px;background:#C23440;color:#fff;font-size:12px;font-weight:700;line-height:1;font-variant-numeric:tabular-nums}
+.g-lista a .g-marca{margin-left:auto}
+.g-menu-btn .g-marca{margin-left:8px}
+.sc-modo-bt .g-marca{margin-left:8px;vertical-align:middle}
+.rp-atraso{color:var(--bad-ink);font-weight:700}
 .rp-foto-caixa{display:flex;justify-content:center;align-items:center;background:var(--tint);border-radius:12px;padding:8px;min-width:0}
 .rp-foto{display:block;max-width:100%;max-height:min(70vh,640px);height:auto;border-radius:8px}
 .rn-secao{display:flex;flex-direction:column;gap:12px}
@@ -966,10 +971,10 @@ const NAV = [
     const perfil = S.sessao;
     const permitidas = NAV.filter((n) => temPerm(perfil, n.p));
     const ok = permitidas.some((n) => n.k === tela) && FRAG[tela];
-    const lista = permitidas.map((n) => '<a href="#/painel/' + n.k + '"' + (n.k === tela ? ' aria-current="page"' : '') + '>' + icone(n.k) + esc(n.t) + '</a>').join('');
+    const lista = permitidas.map((n) => '<a href="#/painel/' + n.k + '"' + (n.k === tela ? ' aria-current="page"' : '') + '>' + icone(n.k) + esc(n.t) + marcaMenuRP(n.k) + '</a>').join('');
     const outros = Object.keys(PERSONAS).filter((k) => k !== perfil).map((k) => '<button type="button" data-acao="entrar-como" data-perfil="' + k + '">' + esc(PERSONAS[k].nome) + '</button>').join(' · ');
     const lado = '<aside class="g-side" id="lado" aria-label="Menu do painel"><div class="g-side-topo"><span>Painel de controle</span>' +
-      '<button type="button" class="g-menu-btn" data-acao="menu" aria-expanded="false">Menu</button></div>' +
+      '<button type="button" class="g-menu-btn" data-acao="menu" aria-expanded="false">Menu' + htmlMarcaMenuRP() + '</button></div>' +
       '<nav class="g-lista" aria-label="Telas do painel">' + lista + '</nav>' +
       '<div class="g-side-rodape">Você entrou como<br><strong>' + esc(PERSONAS[perfil].nome) + '</strong><br>' + esc(PERSONAS[perfil].acesso) +
       (perfil !== 'admin' ? '<br>O que você pode fazer é definido pela administradora.' : '') +
@@ -1929,7 +1934,7 @@ const NAV = [
     marcarEndereco();
     const subir = () => { try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) { /* ignora */ } };
     subir(); requestAnimationFrame(subir); setTimeout(subir, 80);
-    if (p[0] === 'painel') { renovarAcessoAC(); if (p[1] === 'permissoes') ligarPermissoesReal(); if (p[1] === 'sets') ligarSetsReal(p[2]); if (p[1] === 'usuarios') ligarUsuariosReal(); if (p[1] === 'envios') ligarEnvios(); if (p[1] === 'masterlist') ligarMasterlist(p[2]); if (p[1] === 'importar') ligarImportar(); if (p[1] === 'fotos') ligarFotosReal(); if (p[1] === 'frete') ligarFretesReal(); if (p[1] === 'comprovantes') ligarComprovantesReal(); if (p[1] !== 'pessoas') limparImportarPE(); if (p[1] === 'liberar') ligarLiberarReal(); if (p[1] === 'pessoas') ligarPessoasReal(); if (p[1] === 'atrasos') ligarAtrasosReal(); if (p[1] === 'envios') ligarEnviosReal(); else limparEnderecoVistoEV(); }
+    if (p[0] === 'painel') { renovarAcessoAC(); if (p[1] === 'permissoes') ligarPermissoesReal(); if (p[1] === 'sets') ligarSetsReal(p[2]); if (p[1] === 'usuarios') ligarUsuariosReal(); if (p[1] === 'envios') ligarEnvios(); if (p[1] === 'masterlist') ligarMasterlist(p[2]); if (p[1] === 'importar') ligarImportar(); if (p[1] === 'fotos') ligarFotosReal(); if (p[1] === 'frete') ligarFretesReal(); if (p[1] === 'comprovantes') ligarComprovantesReal(); if (p[1] === 'repasses') ligarRepassesReal(); if (p[1] !== 'pessoas') limparImportarPE(); if (p[1] === 'liberar') ligarLiberarReal(); if (p[1] === 'pessoas') ligarPessoasReal(); if (p[1] === 'atrasos') ligarAtrasosReal(); if (p[1] === 'envios') ligarEnviosReal(); else limparEnderecoVistoEV(); }
   }
 
   document.addEventListener('click', (e) => {
@@ -2069,7 +2074,7 @@ const NAV = [
   }
   /* "Ver como ADM" (l4_acessos.js): enquanto VC existe, a página só olha. Só passam estas funções do banco, que apenas leem e não gravam nada; todo o resto é recusado aqui, antes de sair para a rede. */
   let VC = null;
-  const LEITURAS_VC = new Set(['gom_comprovantes', 'gom_cobranca_lotes_resumo', 'gom_cobranca_lote_detalhe', 'gom_cobranca_links_abertos', 'gom_fotos_pobs', 'gom_fotos_cegs_lista', 'gom_repasse_foto']);
+  const LEITURAS_VC = new Set(['gom_comprovantes', 'gom_cobranca_lotes_resumo', 'gom_cobranca_lote_detalhe', 'gom_cobranca_links_abertos', 'gom_fotos_pobs', 'gom_fotos_cegs_lista', 'gom_repasse_foto', 'gom_repasses_liberado_ver']);
   async function rpc(nome, args) {
     if (!SB) return { ok: false, msg: 'O banco não está conectado nesta página.' };
     if (VC && !LEITURAS_VC.has(nome)) return { ok: false, erro: { message: 'ver_como' }, msg: MSG_RPC.ver_como };
@@ -2199,6 +2204,7 @@ const NAV = [
     DB.pessoas.forEach((p) => IX.pessoaPorHandle.set(p.handle, p));
     DB.pessoas.forEach((p) => (p.handles_antigos || []).forEach((h) => { if (!IX.pessoaPorHandle.has(h)) IX.pessoaPorHandle.set(h, p); }));   /* o @ antigo continua achando a ficha */
     montarML();
+    atualizarMarcaMenuRP();   /* a bolinha vermelha de Repasses atrasados acompanha cada leitura do banco */
   }
 
   /* ---- a Masterlist e o Início leem as vagas na forma que a tela já conhecia ---- */
@@ -2301,8 +2307,8 @@ const NAV = [
     const naPagina = emAberto.filter((s) => s.no_site !== true); const jaNoSite = emAberto.length - naPagina.length;
     const abertoCard = DB.abertoOk ? '<section class="g-card" aria-label="Sets em aberto"><div><h2>Sets em aberto</h2><p>' + (emAberto.length ? plm(naPagina.length, 'set aparece', 'sets aparecem') + ' na página Sets Abertos do site, com as vagas livres e o @ de quem já pegou.' + (jaNoSite ? ' ' + plm(jaNoSite, 'set em aberto já está', 'sets em aberto já estão') + ' no site (Área do Joiner) e por isso não ' + (jaNoSite === 1 ? 'aparece' : 'aparecem') + ' na página.' : '') : 'Nenhum set em aberto. O set que você colocar em aberto aparece na página Sets Abertos do site.') + '</p></div>' +
       (emAberto.length ? '<div class="ini-lista">' + emAberto.slice(-6).reverse().map((s) => '<div class="ini-linha"><div><strong>' + esc(nomeSet(s)) + '</strong><div class="ml-meta">' + feitos(s) + ' de ' + (IX.vagasDoSet.get(s.id) || []).length + ' vagas preenchidas' + (s.no_site === true ? ' · já no site' : '') + '</div></div><button type="button" class="g-btn" data-acao="sc-abrir-set" data-id="' + s.id + '">Abrir</button></div>').join('') + '</div>' + (emAberto.length > 6 ? '<p class="ml-meta">E mais ' + (emAberto.length - 6) + ' em aberto.</p>' : '') : '') + '</section>' : '';
-    const repPend = DB.repassesOk ? DB.repasses.filter((r) => r.estado === 'pendente') : [];
-    const repCard = DB.repassesOk && temPerm(S.sessao, 'pedidos_repasse') ? '<section class="g-card" aria-label="Pedidos de repasse"><div><h2>Pedidos de repasse</h2><p>' + (repPend.length ? plm(repPend.length, 'pedido espera', 'pedidos esperam') + ' decisão.' : 'Nenhum pedido de repasse pendente.') + '</p></div>' +
+    const repPend = DB.repassesOk ? DB.repasses.filter((r) => r.estado === 'pendente') : []; const repAtraso = qtdAtrasadosRP();
+    const repCard = DB.repassesOk && temPerm(S.sessao, 'pedidos_repasse') ? '<section class="g-card" aria-label="Pedidos de repasse"><div><h2>Pedidos de repasse</h2><p>' + (repPend.length ? plm(repPend.length, 'pedido espera', 'pedidos esperam') + ' decisão.' + (repAtraso ? ' <strong class="rp-atraso">' + esc(plm(repAtraso, 'passou do prazo de 5 dias úteis', 'passaram do prazo de 5 dias úteis')) + '.</strong>' : '') : 'Nenhum pedido de repasse pendente.') + '</p></div>' +
       (repPend.length ? '<p><a class="g-btn primario" href="#/painel/repasses">Abrir Repasses</a></p>' : '') + '</section>' : '';
     const envAbertos = DB.enviosOk ? DB.envios.filter((e) => ABERTOS_EV.indexOf(e.estado) >= 0) : []; const envLivres = DB.enviosOk ? pessoasLivresEV() : [];
     const envN = (est) => envAbertos.filter((e) => e.estado === est).length;
@@ -5458,15 +5464,16 @@ const NAV = [
      O pedido é criado à mão pela ADM (na tela Repasses ou direto no claim) e o item só muda de dono quando uma ADM aprova.
      Tudo passa por funções do banco (gom_repasse_*), que conferem a permissão "Repasses" e o código do autenticador e anotam quem fez o quê.
      O pagamento, o valor, o prazo, o status e a posição do item nunca mudam: só o dono (@, nome e final do telefone). Nada aqui mexe na Área do Joiner. */
-  const ABAS_RP = [['pendente', 'Pendentes'], ['aprovado', 'Aprovados'], ['recusado', 'Recusados']];
+  const ABAS_RP = [['pendente', 'Pendentes'], ['aprovado', 'Atendidos'], ['recusado', 'Recusados']];   /* "Atendidos" = repasses aceitos/aprovados (no banco o estado continua "aprovado") */
   const RP = { aba: 'pendente', busca: '', limite: 30, novo: null };
+  const PER = { dados: null, token: 0 };   /* REPASSES LIBERADOS (SQL 35): null = ainda não li, sem permissão ou o SQL 35 não foi rodado (o cartão não aparece) */
   const podeRP = () => temPerm(S.sessao, 'pedidos_repasse');
   const vagaDoRP = (id) => IX.vaga.get(id) || null;
   const jaChegouRP = (v) => !!v && !!v.status && STATUS_ML.indexOf(v.status) >= STATUS_ML.indexOf('Chegou na GOM');   /* "Chegou na GOM" ou uma etapa depois */
   const pedidoPendenteDaVaga = (id) => DB.repasses.find((r) => r.estado === 'pendente' && (r.vagas || []).indexOf(id) >= 0) || null;
   const quandoCurtoRP = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : fData(d) + ', ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); };
   const temNumeroRP = (h) => { const f = h ? IX.pessoaPorHandle.get(h) : null; return !!f && f.tem_numero === true; };
-  const limparSensivelRP = () => { RP.novo = null; RP.busca = ''; RP.aba = 'pendente'; RP.limite = 30; };
+  const limparSensivelRP = () => { RP.novo = null; RP.busca = ''; RP.aba = 'pendente'; RP.limite = 30; PER.dados = null; PER.token++; };
   /* "Sunghoon (KTOWN4U LD R2, Set 13)" */
   function descItemRP(v) {
     const s = v.set_id ? IX.set.get(v.set_id) : null;
@@ -5508,17 +5515,57 @@ const NAV = [
 
   /* ---- pedidos que chegaram PELO SITE (SQL 31): o formulário da página Repasses, com itens do painel e das planilhas antigas.
          ACEITAR só marca como aceito: o dono do item NÃO muda sozinho (a troca é feita à mão, na planilha ou no painel). Os WhatsApps ficam numa caixa fechada do banco:
-         só aparecem pelos botões (precisa de "Ver número completo") e cada vez fica anotado quem viu. As ADMs têm 5 dias para responder. ---- */
+         só aparecem pelos botões (precisa de "Ver número completo") e cada vez fica anotado quem viu. As ADMs têm 5 DIAS ÚTEIS para responder (conta mais abaixo). ---- */
   const PRAZO_SITE_DIAS = 5;
   const ehSiteRP = (r) => !!r && r.origem === 'site';
   const planilhaRP = (r) => (r && Array.isArray(r.itens_planilha) ? r.itens_planilha : []);
-  /* itens informados à mão (SQL 33): a pessoa escreveu a CEG e o set (e anexou uma foto) porque o item não está no site. "idx" é a posição no pedido (de 1 a 10) e é por ela que a foto é buscada. */
-  const manuaisRP = (r) => (r && Array.isArray(r.itens_manuais) ? r.itens_manuais.map((it, i) => ({ ceg: it && typeof it.ceg === 'string' ? it.ceg : '', set: it && typeof it.set === 'string' ? it.set : '', foto: !!it && it.foto === true, idx: i + 1 })) : []);
+  /* itens informados à mão (SQL 33, e o campo ITEM no SQL 35): a pessoa escreveu a CEG, o set e o item (e anexou uma foto) porque o item não está no site. "idx" é a posição no pedido (de 1 a 10) e é por ela que a foto é buscada. */
+  const manuaisRP = (r) => (r && Array.isArray(r.itens_manuais) ? r.itens_manuais.map((it, i) => ({ ceg: it && typeof it.ceg === 'string' ? it.ceg : '', set: it && typeof it.set === 'string' ? it.set : '', item: it && typeof it.item === 'string' ? it.item : '', foto: !!it && it.foto === true, idx: i + 1 })) : []);
   const totalItensRP = (r) => ((r && r.vagas) || []).length + planilhaRP(r).length + manuaisRP(r).length;
   const descPlanilhaRP = (it) => (it.membro || 'Item') + ' (' + (it.pob || 'sem POB') + ')';
-  const descManualRP = (it) => (it.ceg || 'CEG sem nome') + ' · set: ' + (it.set || 'sem nome');
+  const descManualRP = (it) => (it.ceg || 'CEG sem nome') + ' · set: ' + (it.set || 'sem nome') + (it.item ? ' · item: ' + it.item : '');   /* pedidos de antes do campo ITEM não têm o item: ficam como estavam */
   const textoMaosRP = (n) => (n === 1 ? '1 informado à mão' : n + ' informados à mão');
-  function limiteSiteRP(r) { const d = new Date(r.criado_em); if (isNaN(d)) return null; d.setDate(d.getDate() + PRAZO_SITE_DIAS); return d; }
+  /* O prazo dos pedidos do site é de 5 DIAS ÚTEIS depois do pedido: sábado, domingo e feriado nacional não contam, e o primeiro dia a contar é o dia útil seguinte ao pedido.
+     O último dia vale até 23:59 em Brasília (UTC-3 o ano todo, sem horário de verão: a conta não depende do fuso do computador). Feriado estadual e municipal não entram na conta.
+     Feriados nacionais: os 9 de data fixa (veja a lista) e a Sexta-feira Santa. Carnaval e Corpus Christi são ponto facultativo e não entram. */
+  const FERIADOS_FIXOS_RP = ['01-01', '04-21', '05-01', '09-07', '10-12', '11-02', '11-15', '11-20', '12-25'];   /* mês-dia: Confraternização, Tiradentes, Trabalho, Independência, Aparecida, Finados, República, Consciência Negra, Natal */
+  const DIA_MS_RP = 86400000;
+  function pascoaRP(ano) {   /* domingo de Páscoa (calendário gregoriano): a meia-noite UTC do dia */
+    const a = ano % 19, b = Math.floor(ano / 100), c = ano % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3);
+    const h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451);
+    const mes = Math.floor((h + l - 7 * m + 114) / 31), dia = ((h + l - 7 * m + 114) % 31) + 1;
+    return Date.UTC(ano, mes - 1, dia);
+  }
+  function feriadoNacionalRP(ms) {   /* ms = meia-noite UTC do dia (a data de Brasília) */
+    const x = new Date(ms); const md = pad(x.getUTCMonth() + 1) + '-' + pad(x.getUTCDate());
+    return FERIADOS_FIXOS_RP.indexOf(md) >= 0 || ms === pascoaRP(x.getUTCFullYear()) - 2 * DIA_MS_RP;   /* e a Sexta-feira Santa */
+  }
+  const diaUtilRP = (ms) => { const w = new Date(ms).getUTCDay(); return w !== 0 && w !== 6 && !feriadoNacionalRP(ms); };
+  function limiteSiteRP(r) {   /* o fim do prazo: 23:59:59 (Brasília) do 5º dia útil depois do pedido; null se a data do pedido não vale */
+    const t = Date.parse(r && r.criado_em); if (isNaN(t)) return null;
+    const br = new Date(t - 3 * 3600000);   /* o relógio de Brasília, lido com getUTC* */
+    let dia = Date.UTC(br.getUTCFullYear(), br.getUTCMonth(), br.getUTCDate()); let n = 0;
+    while (n < PRAZO_SITE_DIAS) { dia += DIA_MS_RP; if (diaUtilRP(dia)) n += 1; }
+    return new Date(dia + DIA_MS_RP + 3 * 3600000 - 1000);
+  }
+  const fDataBR = (d) => { const x = new Date((d instanceof Date ? d.getTime() : d) - 3 * 3600000); return pad(x.getUTCDate()) + '/' + pad(x.getUTCMonth() + 1); };   /* dia/mês no relógio de Brasília */
+  /* pedido do site ainda pendente cujo prazo acabou */
+  function atrasadoRP(r, agora) {
+    if (!ehSiteRP(r) || r.estado !== 'pendente') return false;
+    const l = limiteSiteRP(r); return !!l && (typeof agora === 'number' ? agora : Date.now()) > l.getTime();
+  }
+  const qtdAtrasadosRP = () => (DB.repassesOk && podeRP() ? DB.repasses.filter((r) => atrasadoRP(r)).length : 0);          /* quem não tem a permissão "Repasses" não vê o número em lugar nenhum */
+  /* a bolinha vermelha com o número de pedidos atrasados: ao lado de "Repasses" no menu (e no botão Menu do celular), e ao lado de "Pendentes" na tela */
+  const htmlMarcaRP = (n, um, varios) => '<span class="g-marca" role="img" aria-label="' + esc(n + ' ' + (n === 1 ? um : varios)) + '">' + (n > 99 ? '99+' : n) + '</span>';
+  const htmlMarcaMenuRP = () => { const n = qtdAtrasadosRP(); return n ? htmlMarcaRP(n, 'pedido de repasse atrasado', 'pedidos de repasse atrasados') : ''; };
+  const marcaMenuRP = (k) => (k === 'repasses' ? htmlMarcaMenuRP() : '');
+  function atualizarMarcaMenuRP() {   /* o menu já está na tela: troca só a bolinha (nada mais é redesenhado) */
+    const h = htmlMarcaMenuRP();
+    $$('.g-lista a[href="#/painel/repasses"], .g-menu-btn').forEach((el) => {
+      const antiga = el.querySelector('.g-marca');
+      if (!h) { if (antiga) antiga.remove(); } else if (antiga) antiga.outerHTML = h; else el.insertAdjacentHTML('beforeend', h);
+    });
+  }
   function textoListaSiteRP(r) {
     const itens = (r.vagas || []).map(vagaDoRP).filter(Boolean).map(descItemRP).concat(planilhaRP(r).map(descPlanilhaRP)).concat(manuaisRP(r).map(descManualRP));
     const mostrados = itens.slice(0, 2); const resto = itens.length - mostrados.length;
@@ -5550,7 +5597,7 @@ const NAV = [
     const quem = r.decidido_por_nome ? ' por ' + esc(r.decidido_por_nome) : ''; const quando = r.decidido_em ? ' em ' + esc(fData(new Date(r.decidido_em))) : '';
     const estado = r.estado === 'aprovado' ? '<span class="g-chip ok">Aceito' + quem + quando + '</span>' : (r.estado === 'recusado' ? '<span class="g-chip bad">Recusado' + quem + quando + '</span>' : '<span class="g-chip violeta">Pendente</span>');
     const lim = pend ? limiteSiteRP(r) : null;
-    const prazo = lim ? (Date.now() > lim.getTime() ? '<span class="g-chip warn">Passou do prazo de ' + PRAZO_SITE_DIAS + ' dias (' + esc(fData(lim)) + ')</span>' : '<span class="g-chip">Responder até ' + esc(fData(lim)) + '</span>') : '';
+    const prazo = lim ? (Date.now() > lim.getTime() ? '<span class="g-chip bad">Atrasado: passou do prazo de ' + PRAZO_SITE_DIAS + ' dias úteis (' + esc(fDataBR(lim)) + ')</span>' : '<span class="g-chip">Responder até ' + esc(fDataBR(lim)) + '</span>') : '';
     const chegaram = pend ? vs.filter(jaChegouRP) : [];
     const aviso = chegaram.length ? '<div class="sc-nota warn">' + (chegaram.length === 1 ? 'Este item do painel já chegou na GOM (ou passou dessa etapa)' : plm(chegaram.length, 'item do painel já chegou', 'itens do painel já chegaram') + ' na GOM (ou passaram dessa etapa)') + '. Confira se o pedido ainda faz sentido antes de aceitar. É só um aviso: nada fica bloqueado.</div>' : '';
     const avisoEnvio = pend ? vs.filter(Boolean).map(avisoEnvioDaVagaEV).filter(Boolean).map((x) => '<div class="sc-nota warn">' + esc(x) + '</div>').join('') : '';
@@ -5574,24 +5621,87 @@ const NAV = [
       (r.estado === 'recusado' && r.motivo_recusa ? '<p style="margin:0;font-size:14px"><strong>Motivo da recusa:</strong> ' + esc(r.motivo_recusa) + '</p>' : '') + acoes + '</article>';
   }
 
+  /* ---- REPASSES LIBERADOS (SQL 35): o botão que abre e fecha o formulário de repasses da página do site ----
+         Fechado é o normal: o formulário só recebe pedido enquanto alguém com a permissão "Liberar repasses" deixar liberado (é o período de repasses).
+         Quem barra é o servidor do site: ele pergunta ao banco e guarda a resposta por alguns segundos. Os pedidos que já chegaram continuam aqui, nas abas de sempre.
+         Se o SQL 35 ainda não foi rodado, ou se a pessoa não tem permissão nem para ver, o cartão simplesmente não aparece e o resto da tela segue igual. ---- */
+  const podeVerPeriodoRP = () => podeRP();   /* o cartão fica dentro da tela Repasses: quem abre a tela vê o estado; só quem tem "Liberar repasses" (além de "Repasses") vê o botão */
+  const podeMudarPeriodoRP = () => temPerm(S.sessao, 'liberar_repasses');
+  function dadosPeriodoRP(d) {
+    if (!d || typeof d !== 'object' || typeof d.liberado !== 'boolean') return null;
+    return { liberado: d.liberado, desde: typeof d.desde === 'string' ? d.desde : '', por: typeof d.por === 'string' ? d.por : '' };
+  }
+  function htmlPeriodoRP() {
+    const p = PER.dados; if (!p || !podeVerPeriodoRP()) return '';
+    const quando = p.desde ? quandoCurtoRP(p.desde) : '';
+    const meta = (p.liberado ? 'Liberado' : 'Fechado') + (quando ? ' desde ' + quando : '') + (p.por ? ', por ' + p.por : '') + '.';
+    const texto = p.liberado
+      ? 'Na aba Repasses do site, os joiners veem o botão NOVO REPASSE e podem mandar pedido (1 item por pedido). Quando o período de repasses acabar, feche aqui.'
+      : 'Na aba Repasses do site, os joiners veem o aviso "No momento não estamos aceitando repasses" e não veem o botão NOVO REPASSE. Quando começar o período de repasses, libere aqui.';
+    const acao = podeMudarPeriodoRP()
+      ? '<div class="rp-acoes"><button type="button" class="g-btn' + (p.liberado ? '' : ' primario') + '" data-acao="rp-periodo" data-valor="' + (p.liberado ? '0' : '1') + '">' + (p.liberado ? 'Fechar repasses' : 'Liberar repasses') + '</button></div>'
+      : '<p class="cs-nota" style="margin:0">Para liberar ou fechar, falta a permissão "Liberar repasses".</p>';
+    return '<section class="sc-card rp-periodo" aria-label="Repasses liberados no site"><div class="rp-topo"><div><h2>REPASSES LIBERADOS</h2><div class="ml-meta">' + esc(meta) + '</div></div>' +
+      '<div class="rp-chips"><span class="g-chip' + (p.liberado ? ' ok' : '') + '">' + (p.liberado ? 'Liberado' : 'Fechado') + '</span></div></div>' +
+      '<p style="margin:0">' + esc(texto) + '</p>' + acao +
+      '<p class="cs-nota" style="margin:0">Os pedidos que já chegaram continuam nas abas abaixo. A mudança pode levar alguns segundos para valer no site e fica registrada.</p></section>';
+  }
+  function desenharPeriodoRP() { const el = $('#rp-periodo'); if (!el) return; const h = htmlPeriodoRP(); el.innerHTML = h; el.hidden = !h; }
+  async function carregarPeriodoRP() {
+    if (!DB.repassesOk || !podeVerPeriodoRP()) { PER.token++; PER.dados = null; desenharPeriodoRP(); return; }   /* sem a tabela de repasses (SQL 08) o botão nem existe: a página nem pergunta ao banco */
+    const t = ++PER.token; let d = null;
+    try { const r = await rpc('gom_repasses_liberado_ver', {}); d = r.ok ? dadosPeriodoRP(r.dados) : null; } catch (e) { d = null; }
+    if (t !== PER.token) return;   /* chegou uma leitura mais nova (ou a pessoa saiu): esta não vale */
+    PER.dados = d; desenharPeriodoRP();
+  }
+  const ligarRepassesReal = () => { carregarPeriodoRP(); };
+  function pedirPeriodoRP(abrir) {
+    if (!PER.dados || !podeMudarPeriodoRP()) return;
+    abrirModal('<h2>' + (abrir ? 'Liberar os repasses pelo site?' : 'Fechar os repasses pelo site?') + '</h2>' +
+      '<p style="margin:0">' + (abrir
+        ? 'A partir de agora, o botão NOVO REPASSE aparece na aba Repasses do site e qualquer joiner poderá mandar pedido (1 item por pedido). Cada pedido chega aqui, em Pendentes, e nada muda de dono sozinho.'
+        : 'O botão NOVO REPASSE some da aba Repasses do site: quem abrir a página vai ver o aviso "No momento não estamos aceitando repasses" e não vai conseguir mandar pedido novo. Os pedidos que já chegaram continuam aqui, para serem decididos.') + '</p>' +
+      '<div class="sc-nota">Pode levar alguns segundos para valer no site. A mudança fica registrada com quem fez e quando.</div>' +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="rp-periodo-ok" data-valor="' + (abrir ? '1' : '0') + '">' + (abrir ? 'Liberar repasses' : 'Fechar repasses') + '</button></div>');
+  }
+  function mudarPeriodoRP(abrir) {
+    if (!podeMudarPeriodoRP()) return; fecharModal();
+    enfileirar(async () => {
+      try {
+        const res = await rpc('gom_repasses_liberado_mudar', { p_liberado: abrir });
+        if (!res.ok) { toast(msgRP(res)); carregarPeriodoRP(); return; }
+        const d = dadosPeriodoRP(res.dados);
+        if (!d) { toast('Não consegui confirmar a mudança. Use "Atualizar agora" e confira.'); carregarPeriodoRP(); return; }
+        PER.token++; PER.dados = d; desenharPeriodoRP();
+        toast(res.dados.mudou === true
+          ? (d.liberado ? 'Repasses liberados pelo site. Pode levar alguns segundos para valer na página.' : 'Repasses fechados pelo site. Pode levar alguns segundos para valer na página. Os pedidos que já chegaram continuam aqui.')
+          : 'Já estava ' + (d.liberado ? 'liberado' : 'fechado') + ' (outra pessoa mudou antes). Atualizei a tela.');
+        try { await atualizar({}); } catch (e) { /* o registro de mudanças se atualiza na próxima leitura */ }
+      } catch (e) { toast('Não foi possível concluir agora. Tente de novo em instantes.'); }
+    });
+  }
+
   /* ---- a tela ---- */
   function htmlRepassesReal() {
     const cab = (extra) => '<header class="sc-cab"><div><h1>Repasses</h1><p class="sc-sub">Quando um item passa a ser de outro @. O pagamento e o comprovante ficam com quem pagou.</p></div>' + (extra || '') + '</header>';
     if (!DB.repassesOk) return '<main class="sc-main" id="rp-main">' + cab('') + '<section class="sc-card"><p style="margin:0">Não consegui ler os pedidos de repasse do banco agora. Use "Atualizar agora" na faixa de cima. Se continuar assim, avise quem cuida do sistema.</p></section></main>';
+    const per = htmlPeriodoRP();
     return '<main class="sc-main" id="rp-main">' + cab(podeRP() ? '<button type="button" class="g-btn primario" data-acao="rp-novo">Novo pedido</button>' : '') +
+      '<div id="rp-periodo"' + (per ? '' : ' hidden') + '>' + per + '</div>' +
       '<div id="rp-abas">' + htmlAbasRP() + '</div>' +
       '<div class="sc-nota">Ao aprovar, o item muda de dono. O pagamento e o comprovante ficam com quem pagou, e tudo fica registrado, com botão de desfazer.</div>' +
-      (DB.repassesSiteOk ? '<div class="sc-nota">Pedidos que chegam <strong>pelo site</strong>: <strong>Aceitar só marca como aceito</strong>. O dono do item não muda sozinho: a troca é feita à mão. O WhatsApp de quem pediu e de quem recebe fica protegido: use os botões, e cada vez fica anotado quem viu.</div>' : '') +
+      (DB.repassesSiteOk ? '<div class="sc-nota">Pedidos que chegam <strong>pelo site</strong>: <strong>Aceitar só marca como aceito</strong>. O dono do item não muda sozinho: a troca é feita à mão. O WhatsApp de quem pediu e de quem recebe fica protegido: use os botões, e cada vez fica anotado quem viu. O prazo para responder é de <strong>5 dias úteis</strong> (sem sábado, domingo e feriado nacional): o pedido que passa do prazo fica marcado em vermelho e entra no número vermelho do menu.</div>' : '') +
       '<div class="cs-campo"><label for="rp-busca">Buscar por @, nome ou item</label><input id="rp-busca" type="search" data-rp="busca" placeholder="Ex.: @fulana ou Sunghoon" value="' + esc(RP.busca) + '" autocomplete="off"></div>' +
       '<div id="rp-lista" class="rp-lista">' + htmlListaRP() + '</div></main>';
   }
   function htmlAbasRP() {
-    return '<div class="sc-modo" role="group" aria-label="Situação dos pedidos">' + ABAS_RP.map((a) => '<button type="button" class="sc-modo-bt" data-acao="rp-aba" data-aba="' + a[0] + '" aria-pressed="' + (RP.aba === a[0] ? 'true' : 'false') + '">' + a[1] + ' (' + DB.repasses.filter((r) => r.estado === a[0]).length + ')</button>').join('') + '</div>';
+    const atrasados = qtdAtrasadosRP();
+    return '<div class="sc-modo" role="group" aria-label="Situação dos pedidos">' + ABAS_RP.map((a) => '<button type="button" class="sc-modo-bt" data-acao="rp-aba" data-aba="' + a[0] + '" aria-pressed="' + (RP.aba === a[0] ? 'true' : 'false') + '">' + a[1] + ' (' + DB.repasses.filter((r) => r.estado === a[0]).length + ')' + (a[0] === 'pendente' && atrasados ? htmlMarcaRP(atrasados, 'atrasado', 'atrasados') : '') + '</button>').join('') + '</div>';
   }
   function textoBuscaRP(r) {
     const itens = (r.vagas || []).map(vagaDoRP).filter(Boolean).map(descItemRP).join(' ');
     const daPlanilha = planilhaRP(r).map((it) => [it.membro, it.pob, it.ceg].join(' ')).join(' ');
-    const dasMaos = manuaisRP(r).map((it) => [it.ceg, it.set].join(' ')).join(' ');
+    const dasMaos = manuaisRP(r).map((it) => [it.ceg, it.set, it.item].join(' ')).join(' ');
     return semAcento([r.de_handle, r.de_nome, r.para_handle, r.para_nome, r.motivo, itens, daPlanilha, dasMaos].join(' '));
   }
   function filtradosRP() {
@@ -5603,7 +5713,7 @@ const NAV = [
     const todos = filtradosRP(); const mostrar = todos.slice(0, RP.limite);
     if (!todos.length) {
       const q = RP.busca.trim();
-      const msg = q ? 'Nenhum pedido encontrado com essa busca.' : (RP.aba === 'pendente' ? 'Nenhum pedido pendente.' + (podeRP() ? ' Use "Novo pedido" quando alguém pedir para passar um item para outro @.' : '') : (RP.aba === 'aprovado' ? 'Nenhum repasse aprovado ainda.' : 'Nenhum pedido recusado.'));
+      const msg = q ? 'Nenhum pedido encontrado com essa busca.' : (RP.aba === 'pendente' ? 'Nenhum pedido pendente.' + (podeRP() ? ' Use "Novo pedido" quando alguém pedir para passar um item para outro @.' : '') : (RP.aba === 'aprovado' ? 'Nenhum repasse atendido ainda.' : 'Nenhum pedido recusado.'));
       return '<section class="sc-card"><p class="g-muted" style="margin:0">' + esc(msg) + '</p></section>';
     }
     return mostrar.map(htmlCardRP).join('') + (todos.length > mostrar.length ? '<button type="button" class="g-btn" data-acao="rp-mais">Mostrar mais (' + (todos.length - mostrar.length) + ')</button>' : '');
@@ -5651,7 +5761,7 @@ const NAV = [
       (r.estado === 'recusado' && r.motivo_recusa ? '<p style="margin:0;font-size:14px"><strong>Motivo da recusa:</strong> ' + esc(r.motivo_recusa) + '</p>' : '') + acoes + '</article>';
   }
   function desenharListaRP() { const l = $('#rp-lista'); if (l) l.innerHTML = htmlListaRP(); }
-  function desenharRP() { const a = $('#rp-abas'); if (a) a.innerHTML = htmlAbasRP(); desenharListaRP(); }
+  function desenharRP() { const a = $('#rp-abas'); if (a) a.innerHTML = htmlAbasRP(); desenharListaRP(); atualizarMarcaMenuRP(); }
   let tBuscaRP;
 
   /* ---- Início e claim usam estes dois textos ---- */
@@ -6038,6 +6148,8 @@ const NAV = [
       case 'rp-aba': RP.aba = a.getAttribute('data-aba'); RP.limite = 30; desenharRP(); return true;
       case 'rp-mais': RP.limite += 30; desenharListaRP(); return true;
       case 'rp-novo': abrirNovoRP(); return true;
+      case 'rp-periodo': pedirPeriodoRP(a.getAttribute('data-valor') === '1'); return true;
+      case 'rp-periodo-ok': mudarPeriodoRP(a.getAttribute('data-valor') === '1'); return true;
       case 'rp-novo-vaga': abrirNovoRP({ vagas: [id] }); return true;
       case 'rp-novo-pessoa': escolherPessoaRP(a.getAttribute('data-handle')); return true;
       case 'rp-novo-trocar': trocarPessoaRP(); return true;
@@ -6084,7 +6196,7 @@ const NAV = [
     else if (k === 'm-set') { n.man.set = parseInt(t.value, 10) || 0; n.man.vaga = 0; desenharManualRP(); }
     else if (k === 'm-vaga') { n.man.vaga = parseInt(t.value, 10) || 0; desenharManualRP(); }
   });
-  Object.assign(window.__real, { RP, estadoNovoRP, filtradosRP, podeAprovarRP, ehSiteRP, limiteSiteRP, htmlCardRP });   /* ganchos de leitura para os testes */
+  Object.assign(window.__real, { RP, PER, estadoNovoRP, filtradosRP, podeAprovarRP, ehSiteRP, limiteSiteRP, htmlCardRP, htmlPeriodoRP, atrasadoRP, qtdAtrasadosRP, feriadoNacionalRP, pascoaRP, fDataBR, htmlMarcaRP });   /* ganchos de leitura para os testes */
 
   /* ================================================ Envios nacionais (real, leva 2B, parte 2): pedidos de envio feitos à mão pela ADM.
      Etapas: cotação > aguardando pagamento do frete > para embalar > enviado (ou cancelado). Os itens andam pelo status: Liberado envio nacional >
@@ -8026,7 +8138,7 @@ const NAV = [
      O link que a administradora recebe aqui vale uma vez só: ele aparece numa janelinha para ela copiar e mandar à pessoa, e não fica guardado em lugar nenhum
      (nem na página, nem no registro). A ADM, quando entra, só vê e só pode o que a administradora liberou; o banco confere de novo em cada ação. */
   const API_AC = String(CFG.api || 'https://dazedcegs-backend.onrender.com').replace(/\/+$/, '');
-  /* as 12 permissões que a administradora pode dar (as mesmas chaves do banco); "Usuários e permissões" nunca é delegável */
+  /* as 13 permissões que a administradora pode dar (as mesmas chaves do banco); "Usuários e permissões" nunca é delegável */
   const PERMS_AC = [
     { grupo: 'Claims e sets', itens: [
       ['anotar_claims', 'Anotar claims', 'Anotar, editar o dono, corrigir o nome do membro e limpar vaga antes de liberar.'],
@@ -8036,7 +8148,8 @@ const NAV = [
       ['cadastro_pessoas', 'Cadastros Joiners', 'Criar cadastros e corrigir @, nome e telefone.'],
       ['ver_numero_completo', 'Ver número completo', 'Ver o telefone inteiro, dentro do cadastro e no botão do WhatsApp.'],
       ['pagamentos_atraso', 'Pagamentos em aberto', 'Ver quem tem pagamento em aberto ou em atraso e chamar pelo WhatsApp.'],
-      ['pedidos_repasse', 'Repasses', 'Aprovar ou recusar pedidos e repassar item pago.']] },
+      ['pedidos_repasse', 'Repasses', 'Aprovar ou recusar pedidos e repassar item pago.'],
+      ['liberar_repasses', 'Liberar repasses', 'Abrir e fechar o formulário de repasses do site (botão REPASSES LIBERADOS, na tela Repasses). Precisa também da permissão Repasses.']] },
     { grupo: 'Dinheiro', itens: [
       ['frete_taxa', 'Frete e taxa', 'Lançar, importar e publicar cobranças.'],
       ['atualizar_status', 'Atualizar status das vagas', 'Mudar o status das vagas pagas na Masterlist, como "Enviado Brasil".'],
