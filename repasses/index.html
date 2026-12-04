@@ -677,6 +677,99 @@
   @media (max-width: 640px) {
     .mini-card-grid { grid-template-columns: 1fr; }
   }
+  /* rf:css:inicio ---------- FORMULÁRIO DE REPASSE (pedido direto pelo site) ---------- */
+  #rf [hidden] { display: none !important; }
+  #rf .rf-busca-linha { display: flex; gap: 10px; align-items: stretch; }
+  #rf .rf-busca-linha .field-input { flex: 1; min-width: 0; }
+  #rf .rf-btn-busca { width: auto; flex-shrink: 0; padding: 0 22px; height: 46px; white-space: nowrap; }
+  #rf .rf-dica { font-size: 12px; color: var(--ink-faint); margin: 8px 2px 0; line-height: 1.5; }
+
+  #rf .rf-aviso { margin-top: 14px; border-radius: 14px; padding: 12px 16px; font-size: 13px; line-height: 1.55; overflow-wrap: anywhere; }
+  #rf .rf-aviso-info { background: var(--purple-tint); color: var(--purple-dark); }
+  #rf .rf-aviso-aviso { background: var(--amber-bg); color: var(--amber); }
+  #rf .rf-aviso-erro { background: #FDECEE; color: var(--coral-dark); }
+  #rf .rf-aviso .rf-link { color: inherit; }
+
+  #rf .rf-bloco { margin-top: 22px; padding-top: 20px; border-top: 1px solid var(--line); }
+  #rf .rf-bloco h3, #rf .rf-ok h3 { font-family: 'Poppins', 'Outfit', 'Nunito', 'Inter', sans-serif; font-size: 15px; font-weight: 600; color: #4B5078; margin: 0 0 12px; }
+  #rf .rf-bloco h3:not(:first-child) { margin-top: 24px; }
+  #rf .rf-dica-fim { margin-bottom: 18px; }
+  #rf h3:focus { outline: none; }
+
+  /* a lista de itens */
+  #rf .rf-acoes-lista { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin: 10px 0 4px; }
+  #rf .rf-link { background: none; border: none; padding: 6px 2px; color: var(--purple-dark); font-family: 'Poppins', 'Outfit', 'Nunito', sans-serif; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
+  #rf .rf-contagem { font-size: 12.5px; color: var(--ink-soft); font-weight: 600; }
+  #rf .rf-grupo { margin-top: 16px; }
+  #rf .rf-grupo-titulo { font-family: 'Poppins', 'Outfit', 'Nunito', sans-serif; font-size: 11.5px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; margin: 0 0 10px; overflow-wrap: anywhere; }
+  #rf .rf-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
+  #rf .rf-item { display: flex; gap: 12px; align-items: flex-start; min-width: 0; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: #fff; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease; }
+  #rf .rf-item:hover { border-color: var(--purple); }
+  #rf .rf-item:focus-within { outline: 2px solid var(--purple); outline-offset: 2px; }
+  #rf .rf-item.is-marcado { border-color: var(--purple); background: var(--purple-tint); box-shadow: 0 0 0 3px rgba(111,112,161,0.12); }
+  #rf .rf-item.is-bloqueado { cursor: default; background: #F7F7FA; }
+  #rf .rf-item.is-bloqueado:hover { border-color: var(--line); }
+  #rf .rf-item.is-bloqueado .rf-item-pob, #rf .rf-item.is-bloqueado .rf-item-membro { opacity: 0.7; }
+  #rf .rf-item input[type="checkbox"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--purple); flex-shrink: 0; }
+  #rf .rf-item-corpo { min-width: 0; flex: 1; }
+  #rf .rf-item-pob { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; }
+  #rf .rf-item-membro { font-size: 12px; color: var(--purple-dark); font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
+  #rf .rf-item-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+  #rf .rf-chip { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--ink-soft); }
+  #rf .rf-chip-valor { color: var(--coral-dark); }
+  #rf .rf-chip-pago { background: #E6F4EC; color: #1F6B45; border-color: transparent; }
+  #rf .rf-item-motivo { font-size: 12px; color: var(--amber); margin-top: 8px; line-height: 1.45; }
+
+  /* itens informados à mão (CEG, set e foto) */
+  #rf .rf-mao { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 6px; margin-top: 12px; background: #fff; }
+  #rf .rf-mao-topo { margin-bottom: 10px; }
+  #rf .rf-mao-rodape { display: flex; justify-content: flex-end; margin: -4px 0 8px; }
+  #rf .rf-mao-titulo { font-family: 'Poppins', 'Outfit', 'Nunito', 'Inter', sans-serif; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); margin: 0; }
+  #rf .rf-foto-arquivo { display: block; width: 100%; box-sizing: border-box; font-size: 13px; color: var(--ink-soft); padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; background: #FAFAFD; cursor: pointer; }
+  #rf .rf-foto-arquivo.is-invalid { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(255,84,96,0.12); }
+  #rf .rf-foto-previa { display: flex; align-items: flex-end; gap: 12px; margin-top: 10px; }
+  #rf .rf-foto-previa img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
+  #rf .rf-foto-estado { font-size: 12px; color: var(--ink-soft); margin-top: 6px; line-height: 1.45; overflow-wrap: anywhere; }
+  #rf .rf-foto-estado.is-erro { color: var(--coral-dark); }
+  #rf .rf-mais { display: block; margin-top: 12px; }
+  #rf #rf-aviso-maos { margin: 12px 0 0; }
+
+  /* os campos */
+  #rf .rf-dois { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
+  #rf .rf-tres { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 14px; }
+  #rf .rf-dois > *, #rf .rf-tres > * { min-width: 0; }
+  #rf .field-input.is-invalid, #rf .field-textarea.is-invalid { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(255,84,96,0.12); }
+  #rf .rf-contador { display: block; text-align: right; font-size: 11.5px; color: var(--ink-faint); margin-top: 4px; }
+  #rf .rf-armadilha { position: absolute; left: -9999px; top: auto; width: 1px; height: 1px; overflow: hidden; }
+  #rf .rf-aceite { display: flex; gap: 12px; align-items: flex-start; margin: 6px 0 16px; padding: 14px 16px; border-radius: 14px; background: var(--purple-tint); color: var(--purple-dark); font-size: 13px; line-height: 1.55; cursor: pointer; }
+  #rf .rf-aceite input { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--purple); flex-shrink: 0; }
+  #rf .rf-aceite:focus-within { outline: 2px solid var(--purple); outline-offset: 2px; }
+  #rf .rf-aceite.is-invalid { box-shadow: 0 0 0 2px var(--coral); }
+  #rf #rf-aviso-envio { margin: 14px 0; }
+  #rf #rf-conferir { display: block; margin: -4px 0 14px 2px; }
+  #rf .btn-submit-repasse[disabled] { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
+  #rf .btn-submit-repasse:focus-visible, #rf .rf-link:focus-visible { outline: 2px solid var(--purple-dark); outline-offset: 2px; }
+
+  /* pedido enviado */
+  #rf .rf-ok { text-align: center; padding: 26px 8px 6px; }
+  #rf .rf-ok-icone { width: 54px; height: 54px; border-radius: 50%; background: #E6F4EC; color: #1F6B45; display: flex; align-items: center; justify-content: center; margin: 0 auto 14px; }
+  #rf .rf-ok h3 { font-size: 19px; margin-bottom: 8px; }
+  #rf .rf-ok p { font-size: 13.5px; color: var(--ink-soft); line-height: 1.65; margin: 0 auto 8px; max-width: 520px; }
+  #rf .rf-ok .rf-dica { margin-top: 4px; }
+  #rf .rf-btn-outro { width: auto; margin: 18px auto 0; padding: 12px 26px; }
+
+  @media (max-width: 760px) {
+    #rf .rf-dois, #rf .rf-tres { grid-template-columns: 1fr; }
+  }
+  @media (max-width: 460px) {
+    #rf .rf-busca-linha { flex-direction: column; }
+    #rf .rf-busca-linha .field-input { flex: none; }
+    #rf .rf-btn-busca { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #rf * { transition: none !important; }
+  }
+  /* rf:css:fim */
 </style>
 </head>
 <body>
@@ -762,23 +855,744 @@
     </div>
   </div>
 
-  <div class="form-card">
+<!-- rf:inicio (formulário de repasse pelo site; montado por pagina_repasses/montar.py) -->
+  <div class="form-card" id="rf">
     <h2>Solicitar repasse</h2>
-    <p>Preencha o formulário abaixo para solicitar seu repasse.</p>
+    <p id="rf-intro">Digite o seu @, escolha os itens que quer repassar (o que não aparecer na lista você informa à mão, com foto) e preencha os dados de quem vai receber. O pedido chega direto para as ADMs.</p>
 
-    <div class="gform-embed">
-      <!-- Cole aqui o código de incorporação (iframe) do Google Forms quando estiver pronto -->
-      <div class="gform-placeholder">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg>
-        <span class="gform-placeholder-title">Formulário em breve</span>
-        <span class="gform-placeholder-text">O formulário para solicitação de repasse será disponibilizado em breve. Enquanto isso, caso precise solicitar um repasse, entre em contato com uma das ADMs.</span>
+    <noscript><p class="rf-aviso rf-aviso-erro">Para pedir o repasse por aqui, ative o JavaScript do navegador. Se preferir, fale com uma das ADMs.</p></noscript>
+
+    <form id="rf-busca" novalidate autocomplete="off">
+      <label class="field-label" for="rf-at">Seu @</label>
+      <div class="rf-busca-linha">
+        <input class="field-input" id="rf-at" name="at" type="text" maxlength="42" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@seuarroba" aria-describedby="rf-dica-at rf-aviso-busca">
+        <button type="submit" class="btn-submit-repasse rf-btn-busca" id="rf-ver">Ver meus itens</button>
       </div>
+      <p class="rf-dica" id="rf-dica-at">Use o mesmo @ que você informou ao entrar na CEG.</p>
+      <div class="rf-aviso" id="rf-aviso-busca" role="status" aria-live="polite" hidden></div>
+    </form>
+
+    <form id="rf-pedido" novalidate autocomplete="off" hidden>
+      <div class="rf-bloco" id="rf-bloco-lista">
+        <h3 id="rf-titulo-itens" tabindex="-1">Escolha os itens</h3>
+        <p class="rf-dica" id="rf-dica-itens"></p>
+        <div class="rf-acoes-lista" id="rf-acoes-lista">
+          <button type="button" class="rf-link" id="rf-todos">Marcar todos os disponíveis</button>
+          <span class="rf-contagem" id="rf-contagem" aria-live="polite"></span>
+        </div>
+        <div id="rf-itens"></div>
+      </div>
+
+      <div class="rf-bloco" id="rf-bloco-maos">
+        <h3 id="rf-titulo-maos" tabindex="-1">Item que não está na lista</h3>
+        <p class="rf-dica" id="rf-dica-maos"></p>
+        <div id="rf-maos"></div>
+        <div class="rf-aviso" id="rf-aviso-maos" role="status" aria-live="polite" hidden></div>
+        <button type="button" class="rf-link rf-mais" id="rf-mais">+ Adicionar item que não está na lista</button>
+      </div>
+
+      <div id="rf-campos">
+        <div class="rf-bloco">
+          <h3>Seus dados</h3>
+          <div class="rf-dois">
+            <div class="field-group">
+              <label class="field-label" for="rf-nome">Seu nome</label>
+              <input class="field-input" id="rf-nome" type="text" maxlength="80" autocomplete="name">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="rf-wa">Seu WhatsApp</label>
+              <input class="field-input" id="rf-wa" type="tel" inputmode="tel" maxlength="30" autocomplete="tel" placeholder="(11) 91234-5678">
+            </div>
+          </div>
+
+          <h3>Quem vai receber</h3>
+          <div class="rf-tres">
+            <div class="field-group">
+              <label class="field-label" for="rf-phandle">@ de quem recebe</label>
+              <input class="field-input" id="rf-phandle" type="text" maxlength="42" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@arroba">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="rf-pnome">Nome de quem recebe</label>
+              <input class="field-input" id="rf-pnome" type="text" maxlength="80" autocomplete="off">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="rf-pwa">WhatsApp de quem recebe</label>
+              <input class="field-input" id="rf-pwa" type="tel" inputmode="tel" maxlength="30" autocomplete="off" placeholder="(11) 91234-5678">
+            </div>
+          </div>
+          <p class="rf-dica rf-dica-fim">WhatsApp com DDD. Se for de outro país, coloque o código do país.</p>
+
+          <div class="field-group">
+            <label class="field-label" for="rf-motivo">Motivo <span class="field-optional">(opcional)</span></label>
+            <textarea class="field-textarea" id="rf-motivo" maxlength="300" rows="3"></textarea>
+            <span class="rf-contador" id="rf-motivo-cont" aria-hidden="true">0/300</span>
+          </div>
+        </div>
+
+        <div class="rf-armadilha" aria-hidden="true">
+          <label for="rf-site">Deixe este campo vazio</label>
+          <input id="rf-site" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <label class="rf-aceite" for="rf-aceite">
+          <input type="checkbox" id="rf-aceite">
+          <span>Li as regras de repasse acima e confirmo que os dados estão corretos. Sei que dados incompletos ou incorretos impedem o repasse.</span>
+        </label>
+
+      </div>
+
+      <div class="rf-aviso" id="rf-aviso-envio" role="alert" hidden></div>
+      <button type="button" class="rf-link" id="rf-conferir" hidden>Conferir se o pedido chegou</button>
+
+      <div id="rf-envio">
+        <button type="submit" class="btn-submit-repasse" id="rf-enviar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4z"/></svg>
+          <span id="rf-enviar-texto">Enviar pedido de repasse</span>
+        </button>
+        <p class="form-hint">As ADMs têm até 5 dias para responder. Os WhatsApps e as fotos ficam numa área restrita (só as ADMs veem) e são apagados depois de 90 dias da resposta.</p>
+      </div>
+    </form>
+
+    <div class="rf-ok" id="rf-ok" hidden>
+      <div class="rf-ok-icone" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" width="26" height="26"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+      <h3 id="rf-ok-titulo" tabindex="-1">Pedido enviado!</h3>
+      <p id="rf-ok-texto"></p>
+      <p class="rf-dica" id="rf-ok-dica"></p>
+      <button type="button" class="btn-submit-repasse rf-btn-outro" id="rf-outro">Fazer outro pedido</button>
     </div>
   </div>
+<!-- rf:fim -->
 
 </main>
 
 
 
+<!-- rf:js:inicio -->
+<script>
+(function () {
+  'use strict';
+  // Formulário de repasse: a pessoa digita o @, vê os itens dela (o servidor confere de novo na hora de gravar), marca os que quer repassar
+  // e preenche os dados de quem vai receber. O pedido cai direto no painel das ADMs. Nada fica guardado no navegador.
+  const API = 'https://dazedcegs-backend.onrender.com';
+  const MAX_ITENS = 50;            // o banco aceita até 50 itens por pedido
+  const AVISAR_APOS_MS = 6000;     // depois disso avisa que o servidor do site pode estar acordando
+  const DESISTIR_APOS_MS = 75000;  // depois disso desiste de esperar
+  const HANDLE_OK = /^[a-z0-9._-]{1,40}$/;
+  const TEXTO_ENVIAR = 'Enviar pedido de repasse';
+  // itens informados à mão (o servidor e o banco conferem de novo)
+  const MAX_MAOS = 10;                              // por pedido
+  const FOTO_LADOS = [1600, 1280, 1024, 800, 640, 480];   // maior lado da foto reduzida, do maior para o menor, até caber
+  const FOTO_QUALIDADES = [0.85, 0.72, 0.6, 0.5];
+  const FOTO_ALVO_BYTES = 290000;                   // cada foto sai com até isso (10 fotos cabem nos 3 milhões do pedido)
+  const FOTO_ORIGINAL_MAX = 25 * 1024 * 1024;       // a foto escolhida pode ter até isso antes de ser reduzida
+  const FOTOS_TOTAL_MAX = 3000000;                  // o banco aceita até isso de fotos por pedido
+  const FOTO_LIMITE_BYTES = 600000;                 // o banco não aceita uma foto maior que isso
+  const FOTO_PIXELS_MAX = 150000000;                // foto com mais pixels que isso trava o navegador na hora de reduzir
+  const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp'];
+  const DESISTIR_COM_FOTOS_MS = 180000;             // pedido com fotos demora mais para subir
+  const TEM_CONTROLE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
+
+  const MSG = {
+    handle: 'Confira o seu @: use só letras, números, ponto, traço ou sublinhado.',
+    procurando: 'Procurando os seus itens…',
+    acordando: 'O servidor do site pode levar até 1 minuto para acordar. Aguarde, por favor.',
+    semItens: 'Não encontrei itens no site para esse @. Se o seu item é de uma CEG que ainda não está no site, informe-o à mão abaixo. Se esperava ver itens, confira se digitou o @ que você usa nas CEGs.',
+    parcial: 'Algumas listas não responderam agora (ou há itens demais para mostrar). Se faltar algum item, tente de novo em instantes.',
+    nenhumDisponivel: 'Nenhum destes itens pode ser repassado agora. O motivo aparece em cada item.',
+    dicaItens: 'Marque os itens que você quer repassar (até ' + MAX_ITENS + ' por pedido). Itens que já chegaram na GOM ou que já têm pedido não podem ser marcados.',
+    arrobaMudou: 'O seu @ mudou. Toque em “Ver meus itens” de novo antes de enviar.',
+    semMarcados: 'Marque pelo menos um item da lista ou informe um item à mão.',
+    nome: 'Escreva o seu nome (de 2 a 80 caracteres).',
+    numero: 'Confira o seu WhatsApp: DDD e número (ex.: 11 91234-5678). Se for de outro país, coloque o código do país.',
+    destino: 'Confira o @ de quem vai receber: use só letras, números, ponto, traço ou sublinhado.',
+    mesmoDono: 'O @ de quem vai receber precisa ser diferente do seu.',
+    nomeDestino: 'Escreva o nome de quem vai receber (de 2 a 80 caracteres).',
+    numeroDestino: 'Confira o WhatsApp de quem vai receber: DDD e número (ex.: 11 91234-5678). Se for de outro país, coloque o código do país.',
+    numerosIguais: 'Os dois WhatsApps estão iguais. Cada pessoa precisa do próprio número.',
+    motivo: 'O motivo está grande demais (até 300 caracteres).',
+    regras: 'Marque que você leu as regras de repasse.',
+    limiteMarcados: 'Até ' + MAX_ITENS + ' itens por pedido. Faça outro pedido para os demais.',
+    primeirosMarcados: 'Marquei os primeiros ' + MAX_ITENS + '. Os demais vão em outro pedido.',
+    enviando: 'Enviando o pedido…',
+    demorou: 'O servidor demorou demais para responder. Tente de novo em instantes.',
+    naoDisponivel: 'O formulário ainda não está disponível. Fale com as ADMs.',
+    muitas: 'Muitos pedidos em pouco tempo. Espere um pouco e tente de novo.',
+    naoConsegui: 'Não consegui consultar agora. Tente de novo em instantes.',
+    naoEnviou: 'Não consegui enviar agora. Seus dados continuam aqui: tente de novo em instantes.',
+    semConfirmacao: 'Não deu para confirmar o envio agora. Antes de enviar de novo, confira se o pedido chegou (botão abaixo) ou fale com as ADMs.',
+    chegou: 'O pedido chegou: os itens que você marcou já aparecem com pedido de repasse. Não precisa enviar de novo. Se quiser a confirmação, fale com as ADMs.',
+    naoChegou: 'Não encontrei o pedido. Pode enviar de novo.',
+    chegouParte: 'Alguns dos itens que você marcou já têm pedido de repasse. Fale com as ADMs para saber se o seu pedido chegou antes de enviar de novo.',
+    conferindo: 'Conferindo…',
+    dicaMaos: 'Nem todas as CEGs estão no site. Se o seu item não apareceu acima, informe o nome da CEG, o nome ou o número do set e anexe uma foto do item (até ' + MAX_MAOS + ' por pedido).',
+    dicaMaosOpcional: 'Nem todas as CEGs estão no site. Se o seu item não apareceu acima, informe o nome da CEG e o nome ou o número do set. A foto do item é opcional, mas ajuda as ADMs (até ' + MAX_MAOS + ' itens por pedido).',
+    limiteMaos: 'Até ' + MAX_MAOS + ' itens informados à mão por pedido. Faça outro pedido para os demais.',
+    maoCeg: (n) => 'Item informado à mão ' + n + ': escreva o nome da CEG (de 2 a 80 caracteres).',
+    maoSet: (n) => 'Item informado à mão ' + n + ': escreva o nome ou o número do set (até 60 caracteres).',
+    maoFoto: (n) => 'Item informado à mão ' + n + ': anexe a foto do item.',
+    fotoLendo: 'Aguarde a foto terminar de carregar e envie de novo.',
+    fotoPreparando: 'Preparando a foto…',
+    fotoPronta: 'Foto pronta para enviar.',
+    fotoTipo: 'Escolha uma foto JPG, PNG ou WebP.',
+    fotoOriginalGrande: 'Essa foto é grande demais (até 25 MB). Escolha outra.',
+    fotoNaoLi: 'Não consegui abrir essa foto. Escolha outra (JPG, PNG ou WebP).',
+    fotoNaoReduziu: 'Não consegui reduzir essa foto para o tamanho do envio. Escolha outra.',
+    fotoPixels: 'Essa foto tem resolução alta demais para reduzir aqui. Escolha outra.',
+    fotoTotal: 'As fotos juntas passaram do limite do pedido (3 MB). Remova uma foto ou faça outro pedido.',
+    acordandoFotos: 'O servidor do site pode levar até 1 minuto para acordar e as fotos levam um tempo para subir. Aguarde, por favor.',
+    semConferenciaMaos: 'Um pedido só com itens informados à mão não dá para conferir por aqui. Fale com as ADMs para saber se ele chegou antes de enviar de novo.'
+  };
+
+  // código de erro do servidor -> campo que precisa de atenção
+  const CAMPO_DO_ERRO = {
+    handle_invalido: 'at', destino_invalido: 'pHandle', mesmo_dono: 'pHandle', nome_invalido: 'nome', nome_destino_invalido: 'pNome',
+    numero_invalido: 'wa', numero_destino_invalido: 'pWa', numeros_iguais: 'pWa', motivo_longo: 'motivo', regras: 'aceite'
+  };
+  const ERROS_DE_ITEM = ['item_invalido', 'ja_chegou', 'ja_tem_pedido'];   // a lista mudou: o formulário atualiza os itens sozinho
+
+  const $ = (id) => document.getElementById(id);
+  const E = {
+    card: $('rf'), intro: $('rf-intro'), busca: $('rf-busca'), at: $('rf-at'), ver: $('rf-ver'), avisoBusca: $('rf-aviso-busca'),
+    pedido: $('rf-pedido'), blocoLista: $('rf-bloco-lista'), titulo: $('rf-titulo-itens'), dicaItens: $('rf-dica-itens'), acoes: $('rf-acoes-lista'), todos: $('rf-todos'), contagem: $('rf-contagem'), itens: $('rf-itens'),
+    blocoMaos: $('rf-bloco-maos'), tituloMaos: $('rf-titulo-maos'), dicaMaos: $('rf-dica-maos'), maos: $('rf-maos'), avisoMaos: $('rf-aviso-maos'), mais: $('rf-mais'),
+    campos: $('rf-campos'), envio: $('rf-envio'), nome: $('rf-nome'), wa: $('rf-wa'), pHandle: $('rf-phandle'), pNome: $('rf-pnome'), pWa: $('rf-pwa'),
+    motivo: $('rf-motivo'), motivoCont: $('rf-motivo-cont'), site: $('rf-site'), aceite: $('rf-aceite'),
+    avisoEnvio: $('rf-aviso-envio'), conferir: $('rf-conferir'), enviar: $('rf-enviar'), enviarTexto: $('rf-enviar-texto'),
+    ok: $('rf-ok'), okTitulo: $('rf-ok-titulo'), okTexto: $('rf-ok-texto'), okDica: $('rf-ok-dica'), outro: $('rf-outro')
+  };
+  for (const k of Object.keys(E)) if (!E[k]) return;   // página sem o formulário inteiro: não faz nada
+  E.aceiteCaixa = E.aceite.closest('.rf-aceite');
+
+  const S = { handle: '', itens: [], marcados: {}, buscando: false, enviando: false, travado: false, tentativa: null, tentativaMaos: 0, disponiveis: 0, fotoObrigatoria: true, maos: [], seqMao: 0 };
+
+  // ---------- textos e números (as mesmas regras do banco) ----------
+  const limpaHandle = (v) => String(v == null ? '' : v).trim().replace(/^@+/, '').trim().toLowerCase();
+  const limpaTexto = (v) => String(v == null ? '' : v).replace(/\s+/g, ' ').trim();
+  const contaChars = (v) => Array.from(String(v == null ? '' : v)).length;
+  const digitos = (v) => String(v == null ? '' : v).replace(/\D/g, '').replace(/^0+/, '');
+  const numeroOk = (d) => /^[0-9]{10,15}$/.test(d);
+  const numeroNorm = (d) => (/^[0-9]{10,11}$/.test(d) ? '55' + d : d);
+  const BRL = typeof Intl === 'object' && Intl.NumberFormat ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }) : null;
+  const dinheiro = (v) => (BRL ? BRL.format(v) : 'R$ ' + v.toFixed(2).replace('.', ','));
+
+  // ---------- avisos e campos com problema ----------
+  function mostra(caixa, tipo, texto) { caixa.className = 'rf-aviso rf-aviso-' + tipo; caixa.textContent = texto; caixa.hidden = false; }
+  function esconde(caixa) { caixa.hidden = true; caixa.textContent = ''; caixa.className = 'rf-aviso'; }
+  function marca(campo) {
+    if (campo === E.aceite) { E.aceiteCaixa.classList.add('is-invalid'); return; }
+    if (!/^(INPUT|TEXTAREA)$/.test(campo.tagName)) return;   // (o título da lista só recebe o foco)
+    campo.classList.add('is-invalid'); campo.setAttribute('aria-invalid', 'true');
+  }
+  function limpaMarcas() {
+    for (const c of E.card.querySelectorAll('.is-invalid')) { c.classList.remove('is-invalid'); c.removeAttribute('aria-invalid'); }
+  }
+  E.card.addEventListener('input', (ev) => {
+    const c = ev.target;
+    if (c && c.classList && c.classList.contains('is-invalid')) { c.classList.remove('is-invalid'); c.removeAttribute('aria-invalid'); }
+  });
+  E.aceite.addEventListener('change', () => E.aceiteCaixa.classList.remove('is-invalid'));
+
+  // ---------- conversa com o servidor ----------
+  // Devolve sempre { status, json, abortou } (status 0 = sem resposta). Nunca rejeita.
+  function chamar(metodo, caminho, corpo, aoDemorar, desistirApos) {
+    return new Promise((resolve) => {
+      if (typeof fetch !== 'function') { resolve({ status: 0, json: null, abortou: false }); return; }
+      const ctrl = typeof AbortController === 'function' ? new AbortController() : null;
+      let abortou = false;
+      const aviso = setTimeout(() => { if (aoDemorar) aoDemorar(); }, AVISAR_APOS_MS);
+      const limite = setTimeout(() => { abortou = true; if (ctrl) ctrl.abort(); resolve({ status: 0, json: null, abortou: true }); }, desistirApos || DESISTIR_APOS_MS);
+      const opcoes = { method: metodo, cache: 'no-store', credentials: 'omit', headers: { Accept: 'application/json' } };
+      if (ctrl) opcoes.signal = ctrl.signal;
+      if (corpo !== undefined) { opcoes.headers['Content-Type'] = 'application/json'; opcoes.body = JSON.stringify(corpo); }
+      fetch(API + caminho, opcoes)
+        .then((r) => r.text().then((t) => {
+          let j = null;
+          try { j = JSON.parse(t); } catch (e) { j = null; }
+          return { status: r.status, json: j && typeof j === 'object' && !Array.isArray(j) ? j : null, abortou: false };
+        }))
+        .catch(() => ({ status: 0, json: null, abortou }))
+        .then((res) => { clearTimeout(aviso); clearTimeout(limite); resolve(res); });
+    });
+  }
+  function textoDoErro(r, quando) {
+    if (r && r.json && typeof r.json.erro === 'string' && r.json.erro) return r.json.erro.slice(0, 300);
+    if (r && r.abortou) return MSG.demorou;
+    if (r && r.status === 404) return MSG.naoDisponivel;
+    if (r && r.status === 429) return MSG.muitas;
+    return quando === 'envio' ? MSG.naoEnviou : MSG.naoConsegui;
+  }
+
+  // ---------- os itens ----------
+  function itemDaResposta(it) {
+    if (!it || typeof it !== 'object' || typeof it.ref !== 'string' || !it.ref) return null;
+    const txt = (v) => (typeof v === 'string' ? v : '');
+    return {
+      ref: it.ref, ceg: txt(it.ceg), pob: txt(it.pob), membro: txt(it.membro), status: txt(it.status), prazo: txt(it.prazo),
+      valor: typeof it.valor === 'number' && Number.isFinite(it.valor) ? it.valor : null,
+      pago: it.pago === true, pode: it.pode === true, motivo: txt(it.motivo), motivoTexto: txt(it.motivoTexto)
+    };
+  }
+  function elemento(tag, classe, texto) {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto !== undefined) e.textContent = texto;
+    return e;
+  }
+  function cartao(it, n) {
+    const rotulo = elemento('label', 'rf-item' + (it.pode ? '' : ' is-bloqueado'));
+    const caixa = document.createElement('input');
+    caixa.type = 'checkbox'; caixa.setAttribute('data-ref', it.ref); caixa.disabled = !it.pode;
+    if (it.pode && S.marcados[it.ref] === true) { caixa.checked = true; rotulo.classList.add('is-marcado'); }
+    const corpo = elemento('div', 'rf-item-corpo');
+    corpo.appendChild(elemento('div', 'rf-item-pob', it.pob || 'Item sem nome'));
+    if (it.membro) corpo.appendChild(elemento('div', 'rf-item-membro', it.membro));
+    const meta = elemento('div', 'rf-item-meta');
+    if (it.valor !== null) meta.appendChild(elemento('span', 'rf-chip rf-chip-valor', dinheiro(it.valor)));
+    if (it.prazo) meta.appendChild(elemento('span', 'rf-chip', 'Prazo ' + it.prazo));
+    meta.appendChild(it.pago ? elemento('span', 'rf-chip rf-chip-pago', 'Pago') : elemento('span', 'rf-chip', 'Pendente'));
+    if (it.status) meta.appendChild(elemento('span', 'rf-chip', it.status));
+    corpo.appendChild(meta);
+    if (!it.pode) {
+      const motivo = elemento('div', 'rf-item-motivo', it.motivoTexto || 'Não dá para repassar este item agora.');
+      motivo.id = 'rf-m-' + n;
+      caixa.setAttribute('aria-describedby', motivo.id);
+      corpo.appendChild(motivo);
+    }
+    rotulo.appendChild(caixa); rotulo.appendChild(corpo);
+    return rotulo;
+  }
+  function desenhaItens() {
+    E.itens.textContent = '';
+    const grupos = new Map();
+    for (const it of S.itens) {
+      const nome = it.ceg || 'Outros';
+      if (!grupos.has(nome)) grupos.set(nome, []);
+      grupos.get(nome).push(it);
+    }
+    let n = 0;
+    for (const [nome, lista] of grupos) {
+      const secao = elemento('section', 'rf-grupo');
+      secao.appendChild(elemento('h4', 'rf-grupo-titulo', nome));
+      const grade = elemento('div', 'rf-grade');
+      for (const it of lista) { n += 1; grade.appendChild(cartao(it, n)); }
+      secao.appendChild(grade);
+      E.itens.appendChild(secao);
+    }
+  }
+  const caixasLivres = () => Array.from(E.itens.querySelectorAll('input[type="checkbox"]')).filter((c) => !c.disabled);
+  const vagasNaLista = () => Math.max(0, MAX_ITENS - S.maos.length);   // quantos itens da lista ainda cabem no pedido (os informados à mão também contam)
+  const marcadosAgora = () => caixasLivres().filter((c) => c.checked).map((c) => c.getAttribute('data-ref'));
+  function atualizaMarcas() {
+    const livres = caixasLivres();
+    S.marcados = {};
+    let qtd = 0;
+    for (const c of livres) {
+      if (c.checked) { S.marcados[c.getAttribute('data-ref')] = true; qtd += 1; }
+      c.parentNode.classList.toggle('is-marcado', c.checked);
+    }
+    E.contagem.textContent = qtd === 0 ? 'Nenhum item marcado' : qtd + (qtd === 1 ? ' item marcado' : ' itens marcados');
+    E.acoes.hidden = livres.length === 0;
+    E.todos.textContent = livres.length > 0 && qtd === Math.min(livres.length, vagasNaLista()) ? 'Desmarcar todos' : 'Marcar todos os disponíveis';
+  }
+  E.itens.addEventListener('change', (ev) => {
+    const c = ev.target;
+    if (!c || c.type !== 'checkbox') return;
+    if (c.checked && marcadosAgora().length > vagasNaLista()) { c.checked = false; mostra(E.avisoEnvio, 'aviso', MSG.limiteMarcados); } else if (!S.travado) esconde(E.avisoEnvio);
+    atualizaMarcas();
+  });
+  E.todos.addEventListener('click', () => {
+    const livres = caixasLivres();
+    const alvo = livres.slice(0, vagasNaLista());
+    const tudo = alvo.length > 0 && alvo.every((c) => c.checked);
+    for (const c of livres) c.checked = tudo ? false : alvo.includes(c);
+    if (!tudo && livres.length > vagasNaLista()) mostra(E.avisoEnvio, 'aviso', vagasNaLista() === MAX_ITENS ? MSG.primeirosMarcados : MSG.limiteMarcados); else if (!S.travado) esconde(E.avisoEnvio);
+    atualizaMarcas();
+  });
+
+  // ---------- itens informados à mão (CEG, set e foto) ----------
+  // A foto é reduzida aqui mesmo (JPEG, lado maior de até 1600 px) antes de ir; nada fica guardado no navegador.
+  function canvasParaJpeg(canvas, qualidade) {
+    return new Promise((resolve) => {
+      try {
+        if (typeof canvas.toBlob !== 'function') { resolve(null); return; }
+        canvas.toBlob((b) => resolve(b && b.type === 'image/jpeg' && b.size > 0 ? b : null), 'image/jpeg', qualidade);
+      } catch (e) { resolve(null); }
+    });
+  }
+  // Tenta lados e qualidades cada vez menores até a foto caber; devolve a primeira que coube (ou a menor de todas, se nenhuma coube no alvo).
+  function caberNoEnvio(img, w, h) {
+    const maior = Math.max(w, h);
+    const lados = [];
+    for (const l of FOTO_LADOS) { const lado = Math.min(l, maior); if (!lados.includes(lado)) lados.push(lado); }   // (nunca aumenta a foto)
+    let menor = null;
+    const porLado = (i) => {
+      if (i >= lados.length) return Promise.resolve(null);
+      const escala = lados[i] / maior;
+      const canvas = document.createElement('canvas');
+      canvas.width = Math.max(1, Math.round(w * escala)); canvas.height = Math.max(1, Math.round(h * escala));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return Promise.resolve(null);
+      ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, canvas.width, canvas.height);   // fundo branco: o JPEG não tem transparência
+      try { ctx.imageSmoothingQuality = 'high'; ctx.drawImage(img, 0, 0, canvas.width, canvas.height); } catch (e) { return Promise.resolve(null); }
+      const porQualidade = (q) => {
+        if (q >= FOTO_QUALIDADES.length) return Promise.resolve(null);
+        return canvasParaJpeg(canvas, FOTO_QUALIDADES[q]).then((b) => {
+          if (!b) return null;   // o navegador não gerou o JPEG
+          if (!menor || b.size < menor.size) menor = b;
+          return b.size <= FOTO_ALVO_BYTES ? b : porQualidade(q + 1);
+        });
+      };
+      return porQualidade(0).then((b) => (b || porLado(i + 1)));
+    };
+    return porLado(0).then((b) => { const vale = b || menor; return vale && vale.size <= FOTO_LIMITE_BYTES ? vale : null; });
+  }
+  function lerComoBase64(blob) {
+    return new Promise((resolve) => {
+      try {
+        const leitor = new FileReader();
+        leitor.onload = () => {
+          const t = typeof leitor.result === 'string' ? leitor.result : '';
+          const corte = t.indexOf(',');
+          resolve(corte > 0 && t.slice(0, corte + 1) === 'data:image/jpeg;base64,' && t.length > corte + 1 ? { url: t, b64: t.slice(corte + 1) } : null);
+        };
+        leitor.onerror = () => resolve(null);
+        leitor.readAsDataURL(blob);
+      } catch (e) { resolve(null); }
+    });
+  }
+  // Lê a foto escolhida, reduz e devolve { ok: true, b64, bytes, url } ou { ok: false, msg }. Nunca rejeita.
+  function prepararFoto(arquivo) {
+    return new Promise((resolve) => {
+      const falha = (msg) => resolve({ ok: false, msg: msg });
+      let endereco = '';
+      try { endereco = URL.createObjectURL(arquivo); } catch (e) { falha(MSG.fotoNaoLi); return; }
+      const solta = () => { try { URL.revokeObjectURL(endereco); } catch (e) { /* nada a fazer */ } };
+      const img = new Image();
+      img.onerror = () => { solta(); falha(MSG.fotoNaoLi); };
+      img.onload = () => {
+        const w = img.naturalWidth; const h = img.naturalHeight;
+        if (!(w > 0 && h > 0)) { solta(); falha(MSG.fotoNaoLi); return; }
+        if (w * h > FOTO_PIXELS_MAX) { solta(); falha(MSG.fotoPixels); return; }
+        caberNoEnvio(img, w, h).then((blob) => {
+          solta();
+          if (!blob) { falha(MSG.fotoNaoReduziu); return null; }
+          return lerComoBase64(blob).then((lido) => { if (lido) resolve({ ok: true, b64: lido.b64, bytes: blob.size, url: lido.url }); else falha(MSG.fotoNaoReduziu); });
+        }).catch(() => { solta(); falha(MSG.fotoNaoReduziu); });
+      };
+      img.src = endereco;
+    });
+  }
+  const somaDasFotos = (menos) => S.maos.reduce((soma, x) => soma + (x !== menos && x.foto ? x.foto.bytes : 0), 0);
+
+  function soltarFoto(m) {   // esquece a foto (e qualquer preparo em andamento); não mexe no campo de arquivo
+    m.token += 1; m.lendo = false; m.foto = null;
+    m.imagem.removeAttribute('src'); m.previa.hidden = true;
+    m.estado.textContent = ''; m.estado.classList.remove('is-erro');
+    m.arquivo.classList.remove('is-invalid'); m.arquivo.removeAttribute('aria-invalid');
+  }
+  function tirarFoto(m) { soltarFoto(m); m.arquivo.value = ''; }
+  function erroDaFoto(m, texto) {
+    m.estado.textContent = texto; m.estado.classList.add('is-erro');
+    m.arquivo.value = '';   // a escolha não vale: o campo volta para "nenhum arquivo"
+  }
+  function escolherFoto(m) {
+    const f = m.arquivo.files && m.arquivo.files[0];
+    soltarFoto(m);
+    if (!f) return;   // a pessoa cancelou: o navegador limpa o campo
+    if (f.type && !TIPOS_FOTO.includes(f.type)) { erroDaFoto(m, MSG.fotoTipo); return; }
+    if (f.size > FOTO_ORIGINAL_MAX) { erroDaFoto(m, MSG.fotoOriginalGrande); return; }
+    if (f.size === 0) { erroDaFoto(m, MSG.fotoNaoLi); return; }
+    const meu = m.token;
+    m.lendo = true; m.estado.textContent = MSG.fotoPreparando;
+    prepararFoto(f).then((r) => {
+      if (m.token !== meu || !S.maos.includes(m)) return;   // escolheu outra foto, ou tirou o item, enquanto preparava
+      m.lendo = false;
+      if (!r.ok) { erroDaFoto(m, r.msg); return; }
+      if (somaDasFotos(m) + r.bytes > FOTOS_TOTAL_MAX) { erroDaFoto(m, MSG.fotoTotal); return; }
+      m.foto = { b64: r.b64, bytes: r.bytes };
+      m.imagem.src = r.url; m.previa.hidden = false;
+      m.estado.textContent = MSG.fotoPronta; m.estado.classList.remove('is-erro');
+    });
+  }
+
+  function atualizaMaos() {
+    const podeEnviar = S.disponiveis > 0 || S.maos.length > 0;   // sem item livre na lista e sem item à mão não há o que enviar
+    E.campos.hidden = !podeEnviar; E.envio.hidden = !podeEnviar;
+    E.dicaMaos.textContent = S.fotoObrigatoria ? MSG.dicaMaos : MSG.dicaMaosOpcional;
+    E.mais.textContent = S.maos.length ? '+ Informar outro item' : '+ Informar item que não está na lista';
+    S.maos.forEach((m, i) => {
+      m.titulo.textContent = 'Item informado à mão ' + (i + 1);
+      m.tirar.setAttribute('aria-label', 'Remover o item informado à mão ' + (i + 1));
+      m.imagem.alt = 'Foto do item informado à mão ' + (i + 1);
+      m.opcional.hidden = S.fotoObrigatoria;
+    });
+  }
+  function campoDaMao(m, chave, rotulo, max) {
+    const grupo = elemento('div', 'field-group');
+    const id = 'rf-m' + m.id + '-' + chave;
+    const l = elemento('label', 'field-label', rotulo); l.setAttribute('for', id);
+    const i = document.createElement('input');
+    i.className = 'field-input'; i.id = id; i.type = 'text'; i.maxLength = max; i.autocomplete = 'off';
+    grupo.appendChild(l); grupo.appendChild(i);
+    return { grupo: grupo, campo: i };
+  }
+  function adicionarMao(focar) {
+    if (S.maos.length >= MAX_MAOS) return null;
+    S.seqMao += 1;
+    const m = { id: S.seqMao, token: 0, lendo: false, foto: null };
+    m.cartao = elemento('div', 'rf-mao');
+    m.cartao.setAttribute('role', 'group'); m.cartao.setAttribute('aria-labelledby', 'rf-m' + m.id + '-titulo');
+    const topo = elemento('div', 'rf-mao-topo');
+    m.titulo = elemento('h4', 'rf-mao-titulo', ''); m.titulo.id = 'rf-m' + m.id + '-titulo';
+    topo.appendChild(m.titulo);
+    const rodape = elemento('div', 'rf-mao-rodape');   // (o botão de remover fica por último: quem usa o teclado passa pelos campos antes)
+    m.tirar = elemento('button', 'rf-link', 'Remover este item'); m.tirar.type = 'button';
+    rodape.appendChild(m.tirar);
+    const dois = elemento('div', 'rf-dois');
+    const c1 = campoDaMao(m, 'ceg', 'Nome da CEG', 80); const c2 = campoDaMao(m, 'set', 'Nome ou número do set', 60);
+    m.ceg = c1.campo; m.set = c2.campo;
+    dois.appendChild(c1.grupo); dois.appendChild(c2.grupo);
+    const grupoFoto = elemento('div', 'field-group');
+    const idFoto = 'rf-m' + m.id + '-foto';
+    const rotuloFoto = elemento('label', 'field-label', 'Foto do item '); rotuloFoto.setAttribute('for', idFoto);
+    m.opcional = elemento('span', 'field-optional', '(opcional)'); m.opcional.hidden = true;
+    rotuloFoto.appendChild(m.opcional);
+    m.arquivo = document.createElement('input');
+    m.arquivo.type = 'file'; m.arquivo.id = idFoto; m.arquivo.className = 'rf-foto-arquivo'; m.arquivo.accept = TIPOS_FOTO.join(',');
+    m.previa = elemento('div', 'rf-foto-previa'); m.previa.hidden = true;
+    m.imagem = document.createElement('img');
+    m.tirarFoto = elemento('button', 'rf-link', 'Remover foto'); m.tirarFoto.type = 'button';
+    m.previa.appendChild(m.imagem); m.previa.appendChild(m.tirarFoto);
+    m.estado = elemento('div', 'rf-foto-estado'); m.estado.setAttribute('aria-live', 'polite');
+    grupoFoto.appendChild(rotuloFoto); grupoFoto.appendChild(m.arquivo); grupoFoto.appendChild(m.previa); grupoFoto.appendChild(m.estado);
+    m.cartao.appendChild(topo); m.cartao.appendChild(dois); m.cartao.appendChild(grupoFoto); m.cartao.appendChild(rodape);
+    m.arquivo.addEventListener('change', () => escolherFoto(m));
+    m.tirarFoto.addEventListener('click', () => { tirarFoto(m); m.arquivo.focus(); });
+    m.tirar.addEventListener('click', () => removerMao(m));
+    S.maos.push(m);
+    E.maos.appendChild(m.cartao);
+    esconde(E.avisoMaos);
+    atualizaMaos();
+    atualizaMarcas();   // (os itens à mão ocupam vagas do pedido: o "Marcar todos" muda)
+    if (focar) m.ceg.focus();
+    return m;
+  }
+  function removerMao(m) {
+    const i = S.maos.indexOf(m);
+    if (i === -1) return;
+    m.token += 1; m.lendo = false;
+    S.maos.splice(i, 1);
+    m.cartao.remove();
+    esconde(E.avisoMaos);
+    atualizaMaos();
+    atualizaMarcas();
+    const vizinho = S.maos[Math.min(i, S.maos.length - 1)];
+    if (vizinho) vizinho.ceg.focus(); else E.mais.focus();
+  }
+  function limparMaos() {
+    for (const m of S.maos) { m.token += 1; m.lendo = false; }
+    S.maos = [];
+    E.maos.textContent = '';
+    esconde(E.avisoMaos);
+    atualizaMaos();
+  }
+  E.mais.addEventListener('click', () => {
+    if (S.maos.length >= MAX_MAOS) { mostra(E.avisoMaos, 'aviso', MSG.limiteMaos); return; }
+    if (marcadosAgora().length + S.maos.length >= MAX_ITENS) { mostra(E.avisoMaos, 'aviso', MSG.limiteMarcados); return; }
+    adicionarMao(true);
+  });
+
+  // ---------- buscar os itens do @ ----------
+  function esquecerLista() {
+    S.handle = ''; S.itens = []; S.marcados = {}; S.travado = false; S.tentativa = null; S.tentativaMaos = 0; S.disponiveis = 0;
+    E.itens.textContent = '';
+    E.pedido.hidden = true;
+    E.conferir.hidden = true; E.enviar.disabled = false;
+    esconde(E.avisoEnvio);
+  }
+  E.at.addEventListener('input', () => { if (S.handle && limpaHandle(E.at.value) !== S.handle) esquecerLista(); });
+
+  function mostrarLista(h, d, primeira) {
+    const itens = d.itens.map(itemDaResposta).filter(Boolean);
+    S.handle = h; S.itens = itens; S.fotoObrigatoria = d.fotoObrigatoria !== false;
+    S.disponiveis = itens.filter((i) => i.pode).length;
+    desenhaItens();
+    atualizaMarcas();
+    E.titulo.textContent = 'Itens de @' + h;
+    E.dicaItens.textContent = S.disponiveis > 0 ? MSG.dicaItens : MSG.nenhumDisponivel;
+    E.blocoLista.hidden = itens.length === 0;
+    if (!itens.length && !S.maos.length) adicionarMao(false);   // sem nada na lista: já abre o primeiro item à mão
+    atualizaMaos();
+    E.pedido.hidden = false;
+    if (!itens.length) mostra(E.avisoBusca, 'aviso', MSG.semItens);
+    else if (d.parcial === true) mostra(E.avisoBusca, 'aviso', MSG.parcial); else esconde(E.avisoBusca);
+    if (primeira) { if (itens.length) E.titulo.focus(); else if (S.maos.length) S.maos[0].ceg.focus(); else E.tituloMaos.focus(); }
+  }
+
+  function buscar(opcoes) {
+    const manter = !!(opcoes && opcoes.manter);
+    if (S.buscando) return Promise.resolve();
+    const h = limpaHandle(E.at.value);
+    limpaMarcas();
+    if (!HANDLE_OK.test(h)) {
+      marca(E.at); mostra(E.avisoBusca, 'erro', MSG.handle); E.at.focus();
+      return Promise.resolve();
+    }
+    const primeira = h !== S.handle || E.pedido.hidden;
+    if (h !== S.handle) esquecerLista();
+    S.buscando = true; E.ver.disabled = true;
+    mostra(E.avisoBusca, 'info', MSG.procurando);
+    return chamar('GET', '/repasses/itens?at=' + encodeURIComponent(h), undefined, () => {
+      if (S.buscando) mostra(E.avisoBusca, 'info', MSG.procurando + ' ' + MSG.acordando);
+    }).then((r) => {
+      S.buscando = false; E.ver.disabled = false;
+      if (r.status === 200 && r.json && r.json.ok === true && Array.isArray(r.json.itens)) {
+        S.travado = false; E.conferir.hidden = true; E.enviar.disabled = false;
+        mostrarLista(h, r.json, primeira && !manter);
+        if (S.tentativa) conferirTentativa();
+        return;
+      }
+      mostra(E.avisoBusca, 'erro', textoDoErro(r, 'busca'));
+      if (!manter) { E.pedido.hidden = true; S.handle = ''; }
+    });
+  }
+  E.busca.addEventListener('submit', (ev) => { ev.preventDefault(); buscar(); });
+
+  // ---------- conferir se um pedido sem resposta chegou ----------
+  function conferirTentativa() {
+    const refs = S.tentativa || [];
+    const soMaos = S.tentativaMaos > 0;
+    S.tentativa = null; S.tentativaMaos = 0;
+    if (!refs.length) { if (soMaos) mostra(E.avisoEnvio, 'aviso', MSG.semConferenciaMaos); return; }
+    const porRef = new Map(S.itens.map((i) => [i.ref, i]));
+    const comPedido = refs.filter((ref) => porRef.has(ref) && porRef.get(ref).motivo === 'ja_tem_pedido').length;
+    if (comPedido === refs.length) mostra(E.avisoEnvio, 'info', MSG.chegou);
+    else if (comPedido === 0) mostra(E.avisoEnvio, 'info', MSG.naoChegou);
+    else mostra(E.avisoEnvio, 'aviso', MSG.chegouParte);
+  }
+  E.conferir.addEventListener('click', () => {
+    if (S.buscando || S.enviando) return;
+    mostra(E.avisoEnvio, 'info', MSG.conferindo);
+    buscar({ manter: true }).then(() => { if (S.travado) mostra(E.avisoEnvio, 'erro', MSG.semConfirmacao); });   // (deu certo: a conferência já escreveu o resultado)
+  });
+
+  // ---------- enviar o pedido ----------
+  function validar() {
+    if (!S.handle || limpaHandle(E.at.value) !== S.handle) return { campo: E.at, msg: MSG.arrobaMudou };
+    const marcados = marcadosAgora().length;
+    if (!marcados && !S.maos.length) return { campo: S.itens.length ? E.titulo : E.tituloMaos, msg: MSG.semMarcados };
+    if (marcados + S.maos.length > MAX_ITENS) return { campo: E.titulo, msg: MSG.limiteMarcados };
+    for (let i = 0; i < S.maos.length; i++) {
+      const m = S.maos[i];
+      const ceg = limpaTexto(m.ceg.value); const set = limpaTexto(m.set.value);
+      if (contaChars(ceg) < 2 || contaChars(ceg) > 80 || TEM_CONTROLE.test(ceg)) return { campo: m.ceg, msg: MSG.maoCeg(i + 1) };
+      if (contaChars(set) < 1 || contaChars(set) > 60 || TEM_CONTROLE.test(set)) return { campo: m.set, msg: MSG.maoSet(i + 1) };
+      if (m.lendo) return { campo: m.arquivo, msg: MSG.fotoLendo };
+      if (!m.foto && S.fotoObrigatoria) return { campo: m.arquivo, msg: MSG.maoFoto(i + 1) };
+    }
+    if (somaDasFotos(null) > FOTOS_TOTAL_MAX) return { campo: S.maos[0].arquivo, msg: MSG.fotoTotal };
+    const nome = limpaTexto(E.nome.value);
+    if (contaChars(nome) < 2 || contaChars(nome) > 80) return { campo: E.nome, msg: MSG.nome };
+    const meu = digitos(E.wa.value);
+    if (!numeroOk(meu)) return { campo: E.wa, msg: MSG.numero };
+    const destino = limpaHandle(E.pHandle.value);
+    if (!HANDLE_OK.test(destino)) return { campo: E.pHandle, msg: MSG.destino };
+    if (destino === S.handle) return { campo: E.pHandle, msg: MSG.mesmoDono };
+    const nomeDestino = limpaTexto(E.pNome.value);
+    if (contaChars(nomeDestino) < 2 || contaChars(nomeDestino) > 80) return { campo: E.pNome, msg: MSG.nomeDestino };
+    const deles = digitos(E.pWa.value);
+    if (!numeroOk(deles)) return { campo: E.pWa, msg: MSG.numeroDestino };
+    if (numeroNorm(meu) === numeroNorm(deles)) return { campo: E.pWa, msg: MSG.numerosIguais };
+    if (contaChars(E.motivo.value) > 300) return { campo: E.motivo, msg: MSG.motivo };
+    if (!E.aceite.checked) return { campo: E.aceite, msg: MSG.regras };
+    return null;
+  }
+  function corpoDoPedido() {
+    const corpo = {
+      de_handle: S.handle, de_nome: limpaTexto(E.nome.value), de_whatsapp: E.wa.value.trim(),
+      para_handle: limpaHandle(E.pHandle.value), para_nome: limpaTexto(E.pNome.value), para_whatsapp: E.pWa.value.trim(),
+      motivo: limpaTexto(E.motivo.value), itens: marcadosAgora(), aceite: true, website: E.site.value
+    };
+    if (S.maos.length) corpo.manuais = S.maos.map((m) => { const o = { ceg: limpaTexto(m.ceg.value), set: limpaTexto(m.set.value) }; if (m.foto) o.foto = m.foto.b64; return o; });
+    return corpo;
+  }
+  function mostraProblema(campo, msg) {
+    mostra(E.avisoEnvio, 'erro', msg);
+    if (campo) { marca(campo); campo.focus(); }
+  }
+  function travar(corpo, opcoes) {
+    const refs = corpo.itens;
+    const semConferencia = !!(opcoes && opcoes.semBotao);   // (o servidor já disse o que aconteceu: não há o que conferir por aqui)
+    S.travado = true; S.tentativa = semConferencia ? null : refs; S.tentativaMaos = semConferencia || !corpo.manuais ? 0 : corpo.manuais.length;
+    E.enviar.disabled = true;
+    mostra(E.avisoEnvio, 'erro', opcoes && opcoes.texto ? opcoes.texto : (refs.length ? MSG.semConfirmacao : MSG.semConferenciaMaos));
+    E.conferir.hidden = !refs.length || semConferencia;   // (sem item da lista não há o que conferir por aqui)
+  }
+  function sucesso(d, corpo) {
+    const nMaos = corpo.manuais ? corpo.manuais.length : 0;
+    const qtd = Number.isInteger(d.itens) ? d.itens : corpo.itens.length + nMaos;
+    const dias = Number.isInteger(d.prazoDias) && d.prazoDias > 0 ? d.prazoDias : 5;
+    const numero = Number.isInteger(d.id) ? d.id : null;
+    limpaTudo();
+    E.busca.hidden = true; E.intro.hidden = true;
+    E.okTexto.textContent = 'Pedido ' + (numero !== null ? '#' + numero + ' ' : '') + 'enviado com ' + qtd + (qtd === 1 ? ' item' : ' itens')
+      + (nMaos ? ' (' + (nMaos === 1 ? '1 informado à mão' : nMaos + ' informados à mão') + ')' : '') + '. As ADMs têm até ' + dias + ' dias para responder.';
+    E.okDica.textContent = numero !== null ? 'Guarde o número do pedido: se precisar falar com as ADMs, é por ele que elas encontram o seu repasse.' : '';
+    E.ok.hidden = false;
+    E.okTitulo.focus();
+  }
+  function tratarResposta(r, corpo) {
+    if (r.status === 200 && r.json && r.json.ok === true) { sucesso(r.json, corpo); return; }
+    const codigo = r.json && typeof r.json.codigo === 'string' ? r.json.codigo : '';
+    // sem resposta, ou resposta que não é do servidor dos repasses (erro 5xx do meio do caminho): o pedido pode ter sido gravado
+    if (r.status === 0 || r.status === 504 || codigo === 'sem_confirmacao' || (!codigo && r.status >= 500)) { travar(corpo); return; }
+    // o servidor gravou o pedido, mas não por inteiro (itens à mão ou fotos): não enviar de novo sem falar com as ADMs
+    if (codigo === 'incompleto') { travar(corpo, { texto: textoDoErro(r, 'envio'), semBotao: true }); return; }
+    mostra(E.avisoEnvio, 'erro', textoDoErro(r, 'envio'));
+    if (ERROS_DE_ITEM.includes(codigo)) { buscar({ manter: true }); return; }
+    if (Object.prototype.hasOwnProperty.call(CAMPO_DO_ERRO, codigo)) {
+      const campo = E[CAMPO_DO_ERRO[codigo]];
+      if (campo) { marca(campo); campo.focus(); }
+    } else if (S.maos.length && codigo === 'manual_invalido') { marca(S.maos[0].ceg); S.maos[0].ceg.focus(); }
+    else if (S.maos.length && ['foto_obrigatoria', 'foto_invalida', 'foto_grande', 'fotos_grandes'].includes(codigo)) { marca(S.maos[0].arquivo); S.maos[0].arquivo.focus(); }
+  }
+  E.pedido.addEventListener('submit', (ev) => {
+    ev.preventDefault();
+    if (S.enviando || S.travado || S.buscando) return;
+    esconde(E.avisoEnvio); limpaMarcas();
+    const problema = validar();
+    if (problema) { mostraProblema(problema.campo, problema.msg); return; }
+    const corpo = corpoDoPedido();
+    S.enviando = true; E.enviar.disabled = true; E.enviarTexto.textContent = 'Enviando…';
+    mostra(E.avisoEnvio, 'info', MSG.enviando);
+    const comFotos = !!(corpo.manuais && corpo.manuais.some((m) => m.foto));
+    chamar('POST', '/repasses/solicitar', corpo, () => {
+      if (S.enviando) mostra(E.avisoEnvio, 'info', MSG.enviando + ' ' + (comFotos ? MSG.acordandoFotos : MSG.acordando));
+    }, comFotos ? DESISTIR_COM_FOTOS_MS : DESISTIR_APOS_MS).then((r) => {
+      S.enviando = false; E.enviarTexto.textContent = TEXTO_ENVIAR; E.enviar.disabled = false;
+      esconde(E.avisoEnvio);
+      tratarResposta(r, corpo);
+    });
+  });
+
+  // ---------- recomeçar ----------
+  E.motivo.addEventListener('input', () => { E.motivoCont.textContent = contaChars(E.motivo.value) + '/300'; });
+  function limpaTudo() {
+    for (const c of [E.at, E.nome, E.wa, E.pHandle, E.pNome, E.pWa, E.motivo, E.site]) c.value = '';
+    E.aceite.checked = false;
+    E.motivoCont.textContent = '0/300';
+    limpaMarcas();
+    limparMaos();
+    esquecerLista();
+    esconde(E.avisoBusca);
+  }
+  E.outro.addEventListener('click', () => {
+    limpaTudo();
+    E.ok.hidden = true; E.busca.hidden = false; E.intro.hidden = false;
+    E.at.focus();
+  });
+})();
+</script>
+<!-- rf:js:fim -->
 </body>
 </html>
