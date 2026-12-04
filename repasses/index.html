@@ -680,7 +680,6 @@
   /* rf:css:inicio ---------- FORMULÁRIO DE REPASSE (pedido direto pelo site) ---------- */
   #rf [hidden] { display: none !important; }
   #rf .rf-sr { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap; border: 0; }
-  #rf .rf-btn-busca { width: auto; padding: 0 22px; height: 46px; margin-top: 6px; white-space: nowrap; }
 
   /* o botão REPASSES LIBERADOS do painel: aviso de fechado, regras e o botão NOVO REPASSE */
   #rf #rf-gate { margin-top: 18px; }
@@ -708,42 +707,19 @@
   #rf .rf-dica-fim { margin-bottom: 18px; }
   #rf h3:focus { outline: none; }
 
-  /* a lista de itens */
+  /* botões em forma de link */
   #rf .rf-link { background: none; border: none; padding: 6px 2px; color: var(--purple-dark); font-family: 'Poppins', 'Outfit', 'Nunito', sans-serif; font-size: 12.5px; font-weight: 600; cursor: pointer; text-decoration: underline; text-underline-offset: 3px; }
-  #rf .rf-grupo { margin-top: 16px; }
-  #rf .rf-grupo-titulo { font-family: 'Poppins', 'Outfit', 'Nunito', sans-serif; font-size: 11.5px; letter-spacing: 0.8px; text-transform: uppercase; color: var(--ink-faint); font-weight: 600; margin: 0 0 10px; overflow-wrap: anywhere; }
-  #rf .rf-grade { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 10px; }
-  #rf .rf-item { display: flex; gap: 12px; align-items: flex-start; min-width: 0; border: 1px solid var(--line); border-radius: 14px; padding: 12px 14px; background: #fff; cursor: pointer; transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease; }
-  #rf .rf-item:hover { border-color: var(--purple); }
-  #rf .rf-item:focus-within { outline: 2px solid var(--purple); outline-offset: 2px; }
-  #rf .rf-item.is-marcado { border-color: var(--purple); background: var(--purple-tint); box-shadow: 0 0 0 3px rgba(111,112,161,0.12); }
-  #rf .rf-item.is-bloqueado { cursor: default; background: #F7F7FA; }
-  #rf .rf-bloco-lista h3 { margin-bottom: 4px; }
-  #rf .rf-item.is-bloqueado:hover { border-color: var(--line); }
-  #rf .rf-item.is-bloqueado .rf-item-pob, #rf .rf-item.is-bloqueado .rf-item-membro { opacity: 0.7; }
-  #rf .rf-item input[type="radio"] { width: 18px; height: 18px; margin: 2px 0 0; accent-color: var(--purple); flex-shrink: 0; }
-  #rf .rf-item-corpo { min-width: 0; flex: 1; }
-  #rf .rf-item-pob { font-size: 13.5px; font-weight: 600; color: var(--ink); line-height: 1.35; overflow-wrap: anywhere; }
-  #rf .rf-item-membro { font-size: 12px; color: var(--purple-dark); font-weight: 600; margin-top: 2px; overflow-wrap: anywhere; }
-  #rf .rf-item-meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-  #rf .rf-chip { font-size: 11px; font-weight: 600; padding: 3px 9px; border-radius: 999px; background: #fff; border: 1px solid var(--line); color: var(--ink-soft); }
-  #rf .rf-chip-valor { color: var(--coral-dark); }
-  #rf .rf-chip-pago { background: #E6F4EC; color: #1F6B45; border-color: transparent; }
-  #rf .rf-item-motivo { font-size: 12px; color: var(--amber); margin-top: 8px; line-height: 1.45; }
 
-  /* itens informados à mão (CEG, set e foto) */
-  #rf .rf-mao { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 6px; margin-top: 12px; background: #fff; }
-  #rf .rf-mao-topo { margin-bottom: 10px; }
-  #rf .rf-mao-rodape { display: flex; justify-content: flex-end; margin: -4px 0 8px; }
-  #rf .rf-mao-titulo { font-family: 'Poppins', 'Outfit', 'Nunito', 'Inter', sans-serif; font-size: 12.5px; font-weight: 600; color: var(--ink-soft); margin: 0; }
+  /* o item que a pessoa quer repassar (CEG, set, item e foto) */
+  #rf .rf-cartao-item { border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px 6px; margin-top: 16px; background: #fff; }
+  #rf .rf-cartao-titulo { font-family: 'Poppins', 'Outfit', 'Nunito', 'Inter', sans-serif; font-size: 14px; font-weight: 600; color: #4B5078; margin: 0; }
+  #rf .rf-cartao-item .rf-dica-item { margin: 4px 0 12px; }
   #rf .rf-foto-arquivo { display: block; width: 100%; box-sizing: border-box; font-size: 13px; color: var(--ink-soft); padding: 10px 12px; border: 1px dashed var(--line); border-radius: 12px; background: #FAFAFD; cursor: pointer; }
   #rf .rf-foto-arquivo.is-invalid { border-color: var(--coral); box-shadow: 0 0 0 3px rgba(255,84,96,0.12); }
   #rf .rf-foto-previa { display: flex; align-items: flex-end; gap: 12px; margin-top: 10px; }
   #rf .rf-foto-previa img { width: 96px; height: 96px; object-fit: cover; border-radius: 12px; border: 1px solid var(--line); background: #fff; }
   #rf .rf-foto-estado { font-size: 12px; color: var(--ink-soft); margin-top: 6px; line-height: 1.45; overflow-wrap: anywhere; }
   #rf .rf-foto-estado.is-erro { color: var(--coral-dark); }
-  #rf .rf-mais { display: block; margin-top: 12px; }
-  #rf #rf-aviso-maos { margin: 12px 0 0; }
 
   /* os campos */
   #rf .rf-dois { display: grid; grid-template-columns: 1fr 1fr; gap: 0 14px; }
@@ -757,7 +733,6 @@
   #rf .rf-aceite:focus-within { outline: 2px solid var(--purple); outline-offset: 2px; }
   #rf .rf-aceite.is-invalid { box-shadow: 0 0 0 2px var(--coral); }
   #rf #rf-aviso-envio { margin: 14px 0; }
-  #rf #rf-conferir { display: block; margin: -4px 0 14px 2px; }
   #rf .btn-submit-repasse[disabled] { opacity: 0.6; cursor: not-allowed; transform: none; box-shadow: none; }
   #rf .btn-submit-repasse:focus-visible, #rf .rf-link:focus-visible { outline: 2px solid var(--purple-dark); outline-offset: 2px; }
 
@@ -771,10 +746,10 @@
 
   @media (max-width: 760px) {
     #rf .rf-dois, #rf .rf-tres { grid-template-columns: 1fr; }
-    #rf #rf-tentar, #rf #rf-mais, #rf #rf-conferir { min-height: 44px; padding: 10px 4px; }   /* botões de texto que decidem o rumo do pedido: alvo bom para o dedo */
+    #rf #rf-tentar { min-height: 44px; padding: 10px 4px; }   /* botão de texto que decide o rumo do pedido: alvo bom para o dedo */
   }
   @media (max-width: 460px) {
-    #rf .rf-btn-busca, #rf #rf-novo { width: 100%; }
+    #rf #rf-novo { width: 100%; }
   }
   @media (prefers-reduced-motion: reduce) {
     #rf * { transition: none !important; }
@@ -866,7 +841,7 @@
     </div>
   </div>
 
-<!-- rf:inicio (formulário de repasse pelo site, v3; montado por pagina_repasses_v3/montar.py) -->
+<!-- rf:inicio (formulário de repasse pelo site, v4: sem lista de itens, a pessoa digita ITEM, CEG e SET e anexa a foto; montado por pagina_repasses_v3/montar.py) -->
   <div class="form-card" id="rf">
     <h2>Solicitar repasse</h2>
     <p id="rf-intro">Os repasses são pedidos por aqui, um item por solicitação, e o pedido chega direto para as ADMs.</p>
@@ -898,8 +873,8 @@
     </div>
 
     <div id="rf-formulario" hidden>
-      <form id="rf-busca" novalidate autocomplete="off">
-        <div class="rf-bloco rf-bloco-primeiro" role="group" aria-labelledby="rf-titulo-quem">
+      <form id="rf-pedido" novalidate autocomplete="off">
+        <div class="rf-bloco rf-bloco-primeiro" id="rf-bloco-quem" role="group" aria-labelledby="rf-titulo-quem">
           <h3 id="rf-titulo-quem" tabindex="-1">1. Quem está fazendo o repasse</h3>
           <div class="rf-tres">
             <div class="field-group">
@@ -908,7 +883,7 @@
             </div>
             <div class="field-group">
               <label class="field-label" for="rf-at">@ (arroba)</label>
-              <input class="field-input" id="rf-at" name="at" type="text" maxlength="42" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@seuarroba" aria-describedby="rf-dica-at rf-aviso-busca">
+              <input class="field-input" id="rf-at" name="at" type="text" maxlength="42" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@seuarroba" aria-describedby="rf-dica-at">
             </div>
             <div class="field-group">
               <label class="field-label" for="rf-wa">Telefone completo</label>
@@ -916,69 +891,75 @@
             </div>
           </div>
           <p class="rf-dica" id="rf-dica-at">Use o mesmo @ que você informou ao entrar na CEG. O telefone é o seu WhatsApp, com DDD (se for de outro país, coloque o código do país).</p>
-          <button type="submit" class="btn-submit-repasse rf-btn-busca" id="rf-ver">Ver meus itens</button>
-          <div class="rf-aviso" id="rf-aviso-busca" role="status" aria-live="polite" hidden></div>
-        </div>
-      </form>
 
-      <form id="rf-pedido" novalidate autocomplete="off" hidden>
-        <div class="rf-bloco rf-bloco-lista" id="rf-bloco-lista">
-          <h3 id="rf-titulo-itens" tabindex="-1">Escolha o item</h3>
-          <p class="rf-dica" id="rf-dica-itens"></p>
-          <div id="rf-itens" role="radiogroup" aria-labelledby="rf-titulo-itens"></div>
-        </div>
-
-        <div class="rf-bloco rf-bloco-maos" id="rf-bloco-maos">
-          <h3 id="rf-titulo-maos" tabindex="-1">Item que não está na lista</h3>
-          <p class="rf-dica" id="rf-dica-maos"></p>
-          <div id="rf-maos"></div>
-          <div class="rf-aviso" id="rf-aviso-maos" role="status" aria-live="polite" hidden></div>
-          <button type="button" class="rf-link rf-mais" id="rf-mais">O meu item não está na lista</button>
-        </div>
-
-        <div id="rf-campos">
-          <div class="rf-bloco" role="group" aria-labelledby="rf-titulo-para">
-            <h3 id="rf-titulo-para">2. Para quem está fazendo o repasse</h3>
+          <div class="rf-cartao-item" id="rf-cartao-item" role="group" aria-labelledby="rf-titulo-item">
+            <h4 class="rf-cartao-titulo" id="rf-titulo-item">Item que você quer repassar</h4>
+            <p class="rf-dica rf-dica-item" id="rf-dica-item">Digite a CEG, o set e o item, e anexe uma foto do item. Só vale 1 item por solicitação.</p>
             <div class="rf-tres">
               <div class="field-group">
-                <label class="field-label" for="rf-pnome">Nome</label>
-                <input class="field-input" id="rf-pnome" type="text" maxlength="80" autocomplete="off">
+                <label class="field-label" for="rf-ceg">CEG</label>
+                <input class="field-input" id="rf-ceg" type="text" maxlength="80" autocomplete="off" placeholder="Nome da CEG">
               </div>
               <div class="field-group">
-                <label class="field-label" for="rf-phandle">@ (arroba)</label>
-                <input class="field-input" id="rf-phandle" type="text" maxlength="42" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@arroba">
+                <label class="field-label" for="rf-set">SET</label>
+                <input class="field-input" id="rf-set" type="text" maxlength="60" autocomplete="off" placeholder="Nome ou número do set">
               </div>
               <div class="field-group">
-                <label class="field-label" for="rf-pwa">Telefone completo</label>
-                <input class="field-input" id="rf-pwa" type="tel" inputmode="tel" maxlength="30" autocomplete="off" placeholder="(11) 91234-5678">
+                <label class="field-label" for="rf-item">ITEM</label>
+                <input class="field-input" id="rf-item" type="text" maxlength="80" autocomplete="off" placeholder="Ex.: álbum, photocard">
               </div>
             </div>
-            <p class="rf-dica rf-dica-fim">O telefone de quem vai receber o item é o WhatsApp dela, com DDD (se for de outro país, coloque o código do país).</p>
-          </div>
-
-          <div class="rf-bloco" role="group" aria-labelledby="rf-titulo-motivo">
-            <h3 id="rf-titulo-motivo">3. Motivo do repasse</h3>
             <div class="field-group">
-              <label class="field-label rf-sr" for="rf-motivo">Motivo do repasse</label>
-              <textarea class="field-textarea" id="rf-motivo" maxlength="300" rows="3" aria-required="true" placeholder="Conte em poucas palavras por que você quer repassar o item."></textarea>
-              <span class="rf-contador" id="rf-motivo-cont" aria-hidden="true">0/300</span>
+              <label class="field-label" for="rf-foto">Anexar foto do item</label>
+              <input class="rf-foto-arquivo" id="rf-foto" type="file" accept="image/jpeg,image/png,image/webp" aria-describedby="rf-foto-estado">
+              <div class="rf-foto-previa" id="rf-foto-previa" hidden>
+                <img id="rf-foto-img" alt="Foto do item">
+                <button type="button" class="rf-link" id="rf-foto-tirar">Remover foto</button>
+              </div>
+              <div class="rf-foto-estado" id="rf-foto-estado" aria-live="polite"></div>
             </div>
           </div>
-
-          <div class="rf-armadilha" aria-hidden="true">
-            <label for="rf-site">Deixe este campo vazio</label>
-            <input id="rf-site" name="website" type="text" tabindex="-1" autocomplete="off">
-          </div>
-
-          <label class="rf-aceite" for="rf-aceite">
-            <input type="checkbox" id="rf-aceite">
-            <span>Li as regras de repasse acima e confirmo que os dados estão corretos. Sei que dados incompletos ou incorretos impedem o repasse e que o pedido não será revertido.</span>
-          </label>
-
         </div>
 
+        <div class="rf-bloco" id="rf-bloco-para" role="group" aria-labelledby="rf-titulo-para">
+          <h3 id="rf-titulo-para">2. Para quem está fazendo o repasse</h3>
+          <div class="rf-tres">
+            <div class="field-group">
+              <label class="field-label" for="rf-pnome">Nome</label>
+              <input class="field-input" id="rf-pnome" type="text" maxlength="80" autocomplete="off">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="rf-phandle">@ (arroba)</label>
+              <input class="field-input" id="rf-phandle" type="text" maxlength="42" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="@arroba">
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="rf-pwa">Telefone completo</label>
+              <input class="field-input" id="rf-pwa" type="tel" inputmode="tel" maxlength="30" autocomplete="off" placeholder="(11) 91234-5678">
+            </div>
+          </div>
+          <p class="rf-dica rf-dica-fim">O telefone de quem vai receber o item é o WhatsApp dela, com DDD (se for de outro país, coloque o código do país).</p>
+        </div>
+
+        <div class="rf-bloco" id="rf-bloco-motivo" role="group" aria-labelledby="rf-titulo-motivo">
+          <h3 id="rf-titulo-motivo">3. Motivo do repasse</h3>
+          <div class="field-group">
+            <label class="field-label rf-sr" for="rf-motivo">Motivo do repasse</label>
+            <textarea class="field-textarea" id="rf-motivo" maxlength="300" rows="3" aria-required="true" placeholder="Conte em poucas palavras por que você quer repassar o item."></textarea>
+            <span class="rf-contador" id="rf-motivo-cont" aria-hidden="true">0/300</span>
+          </div>
+        </div>
+
+        <div class="rf-armadilha" aria-hidden="true">
+          <label for="rf-site">Deixe este campo vazio</label>
+          <input id="rf-site" name="website" type="text" tabindex="-1" autocomplete="off">
+        </div>
+
+        <label class="rf-aceite" for="rf-aceite">
+          <input type="checkbox" id="rf-aceite">
+          <span>Li as regras de repasse acima e confirmo que os dados estão corretos. Sei que dados incompletos ou incorretos impedem o repasse e que o pedido não será revertido.</span>
+        </label>
+
         <div class="rf-aviso" id="rf-aviso-envio" role="alert" hidden></div>
-        <button type="button" class="rf-link" id="rf-conferir" hidden>Conferir se o pedido chegou</button>
 
         <div id="rf-envio">
           <button type="submit" class="btn-submit-repasse" id="rf-enviar">
@@ -1010,44 +991,39 @@
 (function () {
   'use strict';
   // Formulário de repasse: o botão REPASSES LIBERADOS do painel decide se a página mostra o aviso de "fechado" ou o botão NOVO REPASSE.
-  // Aberto: a pessoa preenche os dados dela, digita o @, vê os itens (o servidor confere de novo na hora de gravar) e escolhe 1 item (ou informa à mão, com foto),
-  // preenche os dados de quem vai receber e o motivo. O pedido cai direto no painel das ADMs. Cada solicitação leva 1 item. Nada fica guardado no navegador.
+  // Aberto: a pessoa preenche os dados dela e o item que quer repassar (CEG, SET, ITEM e a foto do item: tudo digitado e anexado por ela, não há lista de itens),
+  // os dados de quem vai receber e o motivo. O pedido cai direto no painel das ADMs. Cada solicitação leva 1 item. Nada fica guardado no navegador.
   const API = 'https://dazedcegs-backend.onrender.com';
-  const MAX_ITENS = 1;             // cada solicitação leva 1 item (regra das ADMs; o servidor também confere)
   const AVISAR_APOS_MS = 6000;     // depois disso avisa que o servidor do site pode estar acordando
-  const DESISTIR_APOS_MS = 75000;  // depois disso desiste de esperar
+  const DESISTIR_APOS_MS = 75000;  // depois disso desiste de esperar (conferir se os repasses estão abertos)
+  const DESISTIR_ENVIO_MS = 180000;   // o pedido leva a foto: demora mais para subir
   const HANDLE_OK = /^[a-z0-9._-]{1,40}$/;
   const TEXTO_ENVIAR = 'Enviar pedido de repasse';
   const MOTIVO_MIN = 3;            // o motivo do repasse é obrigatório (o servidor também confere)
-  // itens informados à mão (o servidor e o banco conferem de novo)
-  const MAX_MAOS = 1;                               // o item informado à mão também é o único item do pedido
+  // a foto do item é reduzida aqui mesmo antes de ir (o servidor e o banco conferem de novo)
   const FOTO_LADOS = [1600, 1280, 1024, 800, 640, 480];   // maior lado da foto reduzida, do maior para o menor, até caber
   const FOTO_QUALIDADES = [0.85, 0.72, 0.6, 0.5];
-  const FOTO_ALVO_BYTES = 290000;                   // cada foto sai com até isso (10 fotos cabem nos 3 milhões do pedido)
+  const FOTO_ALVO_BYTES = 290000;                   // a foto sai com até isso
   const FOTO_ORIGINAL_MAX = 25 * 1024 * 1024;       // a foto escolhida pode ter até isso antes de ser reduzida
-  const FOTOS_TOTAL_MAX = 3000000;                  // o banco aceita até isso de fotos por pedido
   const FOTO_LIMITE_BYTES = 600000;                 // o banco não aceita uma foto maior que isso
   const FOTO_PIXELS_MAX = 150000000;                // foto com mais pixels que isso trava o navegador na hora de reduzir
   const TIPOS_FOTO = ['image/jpeg', 'image/png', 'image/webp'];
-  const DESISTIR_COM_FOTOS_MS = 180000;             // pedido com fotos demora mais para subir
   const TEM_CONTROLE = /[\u0000-\u001f\u007f-\u009f\u2028\u2029]/;
 
   const MSG = {
-    handle: 'Confira o seu @: use só letras, números, ponto, traço ou sublinhado.',
-    procurando: 'Procurando os seus itens…',
     acordando: 'O servidor do site pode levar até 1 minuto para acordar. Aguarde, por favor.',
-    semItens: 'Não encontrei itens no site para esse @. Se o seu item é de uma CEG que ainda não está no site, informe-o à mão abaixo. Se esperava ver itens, confira se digitou o @ que você usa nas CEGs.',
-    parcial: 'Algumas listas não responderam agora (ou há itens demais para mostrar). Se faltar algum item, tente de novo em instantes.',
-    nenhumDisponivel: 'Nenhum destes itens pode ser repassado agora. O motivo aparece em cada item.',
-    dicaItens: 'Escolha o item que você quer repassar (1 por solicitação). Itens que já chegaram na GOM ou que já têm pedido não podem ser escolhidos.',
-    arrobaMudou: 'O seu @ mudou. Toque em “Ver meus itens” de novo antes de enviar.',
-    semMarcados: 'Escolha o item que você quer repassar ou informe o item à mão.',
-    doisItens: 'Cada solicitação precisa ter 1 item. Escolha um item da lista ou informe um item à mão, não os dois.',
+    acordandoFotos: 'O servidor do site pode levar até 1 minuto para acordar e a foto leva um tempo para subir. Aguarde, por favor.',
     nome: 'Escreva o seu nome (de 2 a 80 caracteres).',
+    handle: 'Confira o seu @: use só letras, números, ponto, traço ou sublinhado.',
     numero: 'Confira o seu WhatsApp: DDD e número (ex.: 11 91234-5678). Se for de outro país, coloque o código do país.',
+    itemCeg: 'Escreva o nome da CEG do item (de 2 a 80 caracteres).',
+    itemSet: 'Escreva o nome ou o número do set (até 60 caracteres).',
+    itemItem: 'Escreva o nome do item (até 80 caracteres).',
+    itemFoto: 'Anexe a foto do item.',
+    fotoLendo: 'Aguarde a foto terminar de carregar e envie de novo.',
+    nomeDestino: 'Escreva o nome de quem vai receber (de 2 a 80 caracteres).',
     destino: 'Confira o @ de quem vai receber: use só letras, números, ponto, traço ou sublinhado.',
     mesmoDono: 'O @ de quem vai receber precisa ser diferente do seu.',
-    nomeDestino: 'Escreva o nome de quem vai receber (de 2 a 80 caracteres).',
     numeroDestino: 'Confira o WhatsApp de quem vai receber: DDD e número (ex.: 11 91234-5678). Se for de outro país, coloque o código do país.',
     numerosIguais: 'Os dois WhatsApps estão iguais. Cada pessoa precisa do próprio número.',
     motivo: 'O motivo está grande demais (até 300 caracteres).',
@@ -1057,62 +1033,45 @@
     demorou: 'O servidor demorou demais para responder. Tente de novo em instantes.',
     naoDisponivel: 'O formulário ainda não está disponível. Fale com as ADMs.',
     muitas: 'Muitos pedidos em pouco tempo. Espere um pouco e tente de novo.',
-    naoConsegui: 'Não consegui consultar agora. Tente de novo em instantes.',
     naoEnviou: 'Não consegui enviar agora. Seus dados continuam aqui: tente de novo em instantes.',
-    semConfirmacao: 'Não deu para confirmar o envio agora. Antes de enviar de novo, confira se o pedido chegou (botão abaixo) ou fale com as ADMs.',
-    chegou: 'O pedido chegou: o item que você escolheu já aparece com pedido de repasse. Não precisa enviar de novo. Se quiser a confirmação, fale com as ADMs.',
-    naoChegou: 'Não encontrei o pedido. Pode enviar de novo.',
-    chegouParte: 'Alguns dos itens que você escolheu já têm pedido de repasse. Fale com as ADMs para saber se o seu pedido chegou antes de enviar de novo.',
-    conferindo: 'Conferindo…',
-    dicaMaos: 'Nem todas as CEGs estão no site. Se o seu item não apareceu acima, informe a CEG, o set e o item, e anexe uma foto do item. Só vale 1 item por solicitação.',
-    dicaMaosOpcional: 'Nem todas as CEGs estão no site. Se o seu item não apareceu acima, informe a CEG, o set e o item. A foto do item é opcional, mas ajuda as ADMs. Só vale 1 item por solicitação.',
-    trocouParaMao: 'Você vai informar o item à mão, então a escolha da lista foi desfeita (cada solicitação leva 1 item).',
-    trocouParaLista: 'Você escolheu um item da lista, então o item informado à mão foi retirado (cada solicitação leva 1 item).',
-    maoCeg: 'Item informado à mão: escreva o nome da CEG (de 2 a 80 caracteres).',
-    maoSet: 'Item informado à mão: escreva o nome ou o número do set (até 60 caracteres).',
-    maoItem: 'Item informado à mão: escreva o nome do item (até 80 caracteres).',
-    maoFoto: 'Item informado à mão: anexe a foto do item.',
+    semConfirmacao: 'Não deu para confirmar o envio agora. O pedido pode ter chegado: antes de enviar de novo, fale com as ADMs para saber. Se ele não tiver chegado, atualize a página e envie de novo.',
     verificando: 'Verificando se os repasses estão abertos…',
     fechado: 'No momento não estamos aceitando repasses. Aguarde a liberação das ADMs.',
     periodoNaoConsegui: 'Não consegui confirmar se os repasses estão abertos agora. Tente de novo em instantes.',
     abertoSr: 'Os repasses estão abertos. Use o botão Novo repasse para fazer o pedido.',
-    fotoLendo: 'Aguarde a foto terminar de carregar e envie de novo.',
     fotoPreparando: 'Preparando a foto…',
     fotoPronta: 'Foto pronta para enviar.',
     fotoTipo: 'Escolha uma foto JPG, PNG ou WebP.',
     fotoOriginalGrande: 'Essa foto é grande demais (até 25 MB). Escolha outra.',
     fotoNaoLi: 'Não consegui abrir essa foto. Escolha outra (JPG, PNG ou WebP).',
     fotoNaoReduziu: 'Não consegui reduzir essa foto para o tamanho do envio. Escolha outra.',
-    fotoPixels: 'Essa foto tem resolução alta demais para reduzir aqui. Escolha outra.',
-    fotoTotal: 'As fotos juntas passaram do limite do pedido (3 MB). Remova uma foto ou faça outro pedido.',
-    acordandoFotos: 'O servidor do site pode levar até 1 minuto para acordar e as fotos levam um tempo para subir. Aguarde, por favor.',
-    semConferenciaMaos: 'Um pedido só com itens informados à mão não dá para conferir por aqui. Fale com as ADMs para saber se ele chegou antes de enviar de novo.'
+    fotoPixels: 'Essa foto tem resolução alta demais para reduzir aqui. Escolha outra.'
   };
 
   // código de erro do servidor -> campo que precisa de atenção
   const CAMPO_DO_ERRO = {
-    handle_invalido: 'at', destino_invalido: 'pHandle', mesmo_dono: 'pHandle', nome_invalido: 'nome', nome_destino_invalido: 'pNome',
-    numero_invalido: 'wa', numero_destino_invalido: 'pWa', numeros_iguais: 'pWa', motivo_longo: 'motivo', motivo_obrigatorio: 'motivo', regras: 'aceite', item_unico: 'titulo', sem_itens: 'titulo'
+    handle_invalido: 'at', fechado: 'at', destino_invalido: 'pHandle', mesmo_dono: 'pHandle', nome_invalido: 'nome', nome_destino_invalido: 'pNome',
+    numero_invalido: 'wa', numero_destino_invalido: 'pWa', numeros_iguais: 'pWa', motivo_longo: 'motivo', motivo_obrigatorio: 'motivo', regras: 'aceite',
+    item_unico: 'ceg', sem_itens: 'ceg', manual_invalido: 'ceg',
+    foto_obrigatoria: 'arquivo', foto_invalida: 'arquivo', foto_grande: 'arquivo', fotos_grandes: 'arquivo'
   };
-  const ERROS_DE_ITEM = ['item_invalido', 'ja_chegou', 'ja_tem_pedido'];   // a lista mudou: o formulário atualiza os itens sozinho
 
   const $ = (id) => document.getElementById(id);
   const E = {
     card: $('rf'), intro: $('rf-intro'), sr: $('rf-sr'), gate: $('rf-gate'), estado: $('rf-estado'), dicaGate: $('rf-dica-gate'), tentar: $('rf-tentar'),
-    aberto: $('rf-aberto'), novo: $('rf-novo'), formulario: $('rf-formulario'), tituloQuem: $('rf-titulo-quem'),
-    busca: $('rf-busca'), at: $('rf-at'), ver: $('rf-ver'), avisoBusca: $('rf-aviso-busca'),
-    pedido: $('rf-pedido'), blocoLista: $('rf-bloco-lista'), titulo: $('rf-titulo-itens'), dicaItens: $('rf-dica-itens'), itens: $('rf-itens'),
-    blocoMaos: $('rf-bloco-maos'), tituloMaos: $('rf-titulo-maos'), dicaMaos: $('rf-dica-maos'), maos: $('rf-maos'), avisoMaos: $('rf-aviso-maos'), mais: $('rf-mais'),
-    campos: $('rf-campos'), envio: $('rf-envio'), nome: $('rf-nome'), wa: $('rf-wa'), pHandle: $('rf-phandle'), pNome: $('rf-pnome'), pWa: $('rf-pwa'),
-    motivo: $('rf-motivo'), motivoCont: $('rf-motivo-cont'), site: $('rf-site'), aceite: $('rf-aceite'),
-    avisoEnvio: $('rf-aviso-envio'), conferir: $('rf-conferir'), enviar: $('rf-enviar'), enviarTexto: $('rf-enviar-texto'),
+    aberto: $('rf-aberto'), novo: $('rf-novo'), formulario: $('rf-formulario'), tituloQuem: $('rf-titulo-quem'), pedido: $('rf-pedido'),
+    nome: $('rf-nome'), at: $('rf-at'), wa: $('rf-wa'), ceg: $('rf-ceg'), set: $('rf-set'), item: $('rf-item'),
+    arquivo: $('rf-foto'), previa: $('rf-foto-previa'), imagem: $('rf-foto-img'), tirarFoto: $('rf-foto-tirar'), fotoEstado: $('rf-foto-estado'),
+    pHandle: $('rf-phandle'), pNome: $('rf-pnome'), pWa: $('rf-pwa'), motivo: $('rf-motivo'), motivoCont: $('rf-motivo-cont'), site: $('rf-site'), aceite: $('rf-aceite'),
+    avisoEnvio: $('rf-aviso-envio'), enviar: $('rf-enviar'), enviarTexto: $('rf-enviar-texto'),
     ok: $('rf-ok'), okTitulo: $('rf-ok-titulo'), okTexto: $('rf-ok-texto'), okConfirma: $('rf-ok-confirma'), okDica: $('rf-ok-dica'), outro: $('rf-outro')
   };
   for (const k of Object.keys(E)) if (!E[k]) return;   // página sem o formulário inteiro: não faz nada
   E.aceiteCaixa = E.aceite.closest('.rf-aceite');
 
-  const S = { handle: '', itens: [], marcados: {}, buscando: false, enviando: false, travado: false, tentativa: null, tentativaMaos: 0, disponiveis: 0, fotoObrigatoria: true, maos: [], seqMao: 0,
-    gate: 'verificando', verificando: false, formAberto: false, concluido: false };
+  // F: a foto do item (token muda a cada escolha ou limpeza, para descartar um preparo que terminou depois); S: o resto da tela
+  const F = { token: 0, lendo: false, foto: null };
+  const S = { enviando: false, travado: false, gate: 'verificando', verificando: false, formAberto: false, concluido: false };
 
   // ---------- textos e números (as mesmas regras do banco) ----------
   const limpaHandle = (v) => String(v == null ? '' : v).trim().replace(/^@+/, '').trim().toLowerCase();
@@ -1121,15 +1080,13 @@
   const digitos = (v) => String(v == null ? '' : v).replace(/\D/g, '').replace(/^0+/, '');
   const numeroOk = (d) => /^[0-9]{10,15}$/.test(d);
   const numeroNorm = (d) => (/^[0-9]{10,11}$/.test(d) ? '55' + d : d);
-  const BRL = typeof Intl === 'object' && Intl.NumberFormat ? new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' }) : null;
-  const dinheiro = (v) => (BRL ? BRL.format(v) : 'R$ ' + v.toFixed(2).replace('.', ','));
 
   // ---------- avisos e campos com problema ----------
   function mostra(caixa, tipo, texto) { caixa.className = 'rf-aviso rf-aviso-' + tipo; caixa.textContent = texto; caixa.hidden = false; }
   function esconde(caixa) { caixa.hidden = true; caixa.textContent = ''; caixa.className = 'rf-aviso'; }
   function marca(campo) {
     if (campo === E.aceite) { E.aceiteCaixa.classList.add('is-invalid'); return; }
-    if (!/^(INPUT|TEXTAREA)$/.test(campo.tagName)) return;   // (o título da lista só recebe o foco)
+    if (!/^(INPUT|TEXTAREA)$/.test(campo.tagName)) return;
     campo.classList.add('is-invalid'); campo.setAttribute('aria-invalid', 'true');
   }
   function limpaMarcas() {
@@ -1168,12 +1125,12 @@
     if (r && r.abortou) return MSG.demorou;
     if (r && r.status === 404) return MSG.naoDisponivel;
     if (r && r.status === 429) return MSG.muitas;
-    return quando === 'envio' ? MSG.naoEnviou : quando === 'periodo' ? MSG.periodoNaoConsegui : MSG.naoConsegui;
+    return quando === 'periodo' ? MSG.periodoNaoConsegui : MSG.naoEnviou;
   }
 
   // ---------- o botão REPASSES LIBERADOS do painel: fechado, aberto ou sem resposta ----------
   // FECHADO: só o aviso (nenhum botão de pedido). ABERTO: as regras e o botão NOVO REPASSE; o formulário só aparece depois do clique.
-  // O servidor confere o botão de novo a cada busca e a cada pedido: se as ADMs fecharem no meio do preenchimento, a página volta ao aviso (os dados digitados ficam).
+  // O servidor confere o botão de novo a cada pedido: se as ADMs fecharem no meio do preenchimento, a página volta ao aviso (os dados digitados ficam).
   function render() {
     const g = S.gate;
     E.intro.hidden = S.concluido;
@@ -1214,87 +1171,12 @@
     });
   }
   function fecharPeloServidor() {   // o servidor disse "periodo_fechado": as ADMs fecharam o botão enquanto a pessoa preenchia
-    esconde(E.avisoBusca); esconde(E.avisoEnvio);
     mostrarGate('fechado');
   }
   E.tentar.addEventListener('click', () => { if (!S.verificando) verificarPeriodo(); });
   E.novo.addEventListener('click', () => { S.formAberto = true; render(); E.tituloQuem.focus(); });
 
-  // ---------- os itens ----------
-  function itemDaResposta(it) {
-    if (!it || typeof it !== 'object' || typeof it.ref !== 'string' || !it.ref) return null;
-    const txt = (v) => (typeof v === 'string' ? v : '');
-    return {
-      ref: it.ref, ceg: txt(it.ceg), pob: txt(it.pob), membro: txt(it.membro), status: txt(it.status), prazo: txt(it.prazo),
-      valor: typeof it.valor === 'number' && Number.isFinite(it.valor) ? it.valor : null,
-      pago: it.pago === true, pode: it.pode === true, motivo: txt(it.motivo), motivoTexto: txt(it.motivoTexto)
-    };
-  }
-  function elemento(tag, classe, texto) {
-    const e = document.createElement(tag);
-    if (classe) e.className = classe;
-    if (texto !== undefined) e.textContent = texto;
-    return e;
-  }
-  function cartao(it, n) {
-    const rotulo = elemento('label', 'rf-item' + (it.pode ? '' : ' is-bloqueado'));
-    const caixa = document.createElement('input');
-    caixa.type = 'radio'; caixa.name = 'rf-item'; caixa.setAttribute('data-ref', it.ref); caixa.disabled = !it.pode;
-    if (it.pode && S.marcados[it.ref] === true) { caixa.checked = true; rotulo.classList.add('is-marcado'); }
-    const corpo = elemento('div', 'rf-item-corpo');
-    corpo.appendChild(elemento('div', 'rf-item-pob', it.pob || 'Item sem nome'));
-    if (it.membro) corpo.appendChild(elemento('div', 'rf-item-membro', it.membro));
-    const meta = elemento('div', 'rf-item-meta');
-    if (it.valor !== null) meta.appendChild(elemento('span', 'rf-chip rf-chip-valor', dinheiro(it.valor)));
-    if (it.prazo) meta.appendChild(elemento('span', 'rf-chip', 'Prazo ' + it.prazo));
-    meta.appendChild(it.pago ? elemento('span', 'rf-chip rf-chip-pago', 'Pago') : elemento('span', 'rf-chip', 'Pendente'));
-    if (it.status) meta.appendChild(elemento('span', 'rf-chip', it.status));
-    corpo.appendChild(meta);
-    if (!it.pode) {
-      const motivo = elemento('div', 'rf-item-motivo', it.motivoTexto || 'Não dá para repassar este item agora.');
-      motivo.id = 'rf-m-' + n;
-      caixa.setAttribute('aria-describedby', motivo.id);
-      corpo.appendChild(motivo);
-    }
-    rotulo.appendChild(caixa); rotulo.appendChild(corpo);
-    return rotulo;
-  }
-  function desenhaItens() {
-    E.itens.textContent = '';
-    const grupos = new Map();
-    for (const it of S.itens) {
-      const nome = it.ceg || 'Outros';
-      if (!grupos.has(nome)) grupos.set(nome, []);
-      grupos.get(nome).push(it);
-    }
-    let n = 0;
-    for (const [nome, lista] of grupos) {
-      const secao = elemento('section', 'rf-grupo');
-      secao.appendChild(elemento('h4', 'rf-grupo-titulo', nome));
-      const grade = elemento('div', 'rf-grade');
-      for (const it of lista) { n += 1; grade.appendChild(cartao(it, n)); }
-      secao.appendChild(grade);
-      E.itens.appendChild(secao);
-    }
-  }
-  const caixasLivres = () => Array.from(E.itens.querySelectorAll('input[type="radio"]')).filter((c) => !c.disabled);
-  const marcadosAgora = () => caixasLivres().filter((c) => c.checked).map((c) => c.getAttribute('data-ref'));
-  function atualizaMarcas() {
-    S.marcados = {};
-    for (const c of caixasLivres()) {
-      if (c.checked) S.marcados[c.getAttribute('data-ref')] = true;
-      c.parentNode.classList.toggle('is-marcado', c.checked);
-    }
-  }
-  E.itens.addEventListener('change', (ev) => {
-    const c = ev.target;
-    if (!c || c.type !== 'radio' || !c.checked) return;
-    if (S.maos.length) { removerMao(S.maos[0], true); mostra(E.avisoMaos, 'info', MSG.trocouParaLista); }   // cada solicitação leva 1 item: escolher da lista desfaz o item à mão
-    if (!S.travado) esconde(E.avisoEnvio);
-    atualizaMarcas();
-  });
-
-  // ---------- itens informados à mão (CEG, set e foto) ----------
+  // ---------- a foto do item ----------
   // A foto é reduzida aqui mesmo (JPEG, lado maior de até 1600 px) antes de ir; nada fica guardado no navegador.
   function canvasParaJpeg(canvas, qualidade) {
     return new Promise((resolve) => {
@@ -1367,231 +1249,58 @@
       img.src = endereco;
     });
   }
-  const somaDasFotos = (menos) => S.maos.reduce((soma, x) => soma + (x !== menos && x.foto ? x.foto.bytes : 0), 0);
 
-  function soltarFoto(m) {   // esquece a foto (e qualquer preparo em andamento); não mexe no campo de arquivo
-    m.token += 1; m.lendo = false; m.foto = null;
-    m.imagem.removeAttribute('src'); m.previa.hidden = true;
-    m.estado.textContent = ''; m.estado.classList.remove('is-erro');
-    m.arquivo.classList.remove('is-invalid'); m.arquivo.removeAttribute('aria-invalid');
+  function soltarFoto() {   // esquece a foto (e qualquer preparo em andamento); não mexe no campo de arquivo
+    F.token += 1; F.lendo = false; F.foto = null;
+    E.imagem.removeAttribute('src'); E.previa.hidden = true;
+    E.fotoEstado.textContent = ''; E.fotoEstado.classList.remove('is-erro');
+    E.arquivo.classList.remove('is-invalid'); E.arquivo.removeAttribute('aria-invalid');
   }
-  function tirarFoto(m) { soltarFoto(m); m.arquivo.value = ''; }
-  function erroDaFoto(m, texto) {
-    m.estado.textContent = texto; m.estado.classList.add('is-erro');
-    m.arquivo.value = '';   // a escolha não vale: o campo volta para "nenhum arquivo"
+  function tirarFoto() { soltarFoto(); E.arquivo.value = ''; }
+  function erroDaFoto(texto) {
+    E.fotoEstado.textContent = texto; E.fotoEstado.classList.add('is-erro');
+    E.arquivo.value = '';   // a escolha não vale: o campo volta para "nenhum arquivo"
   }
-  function escolherFoto(m) {
-    const f = m.arquivo.files && m.arquivo.files[0];
-    soltarFoto(m);
+  function escolherFoto() {
+    const f = E.arquivo.files && E.arquivo.files[0];
+    soltarFoto();
     if (!f) return;   // a pessoa cancelou: o navegador limpa o campo
-    if (f.type && !TIPOS_FOTO.includes(f.type)) { erroDaFoto(m, MSG.fotoTipo); return; }
-    if (f.size > FOTO_ORIGINAL_MAX) { erroDaFoto(m, MSG.fotoOriginalGrande); return; }
-    if (f.size === 0) { erroDaFoto(m, MSG.fotoNaoLi); return; }
-    const meu = m.token;
-    m.lendo = true; m.estado.textContent = MSG.fotoPreparando;
+    if (f.type && !TIPOS_FOTO.includes(f.type)) { erroDaFoto(MSG.fotoTipo); return; }
+    if (f.size > FOTO_ORIGINAL_MAX) { erroDaFoto(MSG.fotoOriginalGrande); return; }
+    if (f.size === 0) { erroDaFoto(MSG.fotoNaoLi); return; }
+    const meu = F.token;
+    F.lendo = true; E.fotoEstado.textContent = MSG.fotoPreparando;
     prepararFoto(f).then((r) => {
-      if (m.token !== meu || !S.maos.includes(m)) return;   // escolheu outra foto, ou tirou o item, enquanto preparava
-      m.lendo = false;
-      if (!r.ok) { erroDaFoto(m, r.msg); return; }
-      if (somaDasFotos(m) + r.bytes > FOTOS_TOTAL_MAX) { erroDaFoto(m, MSG.fotoTotal); return; }
-      m.foto = { b64: r.b64, bytes: r.bytes };
-      m.imagem.src = r.url; m.previa.hidden = false;
-      m.estado.textContent = MSG.fotoPronta; m.estado.classList.remove('is-erro');
+      if (F.token !== meu) return;   // escolheu outra foto (ou a tela foi limpa) enquanto preparava
+      F.lendo = false;
+      if (!r.ok) { erroDaFoto(r.msg); return; }
+      F.foto = { b64: r.b64, bytes: r.bytes };
+      E.imagem.src = r.url; E.previa.hidden = false;
+      E.fotoEstado.textContent = MSG.fotoPronta; E.fotoEstado.classList.remove('is-erro');
     });
   }
-
-  function atualizaMaos() {
-    const podeEnviar = S.disponiveis > 0 || S.maos.length > 0;   // sem item livre na lista e sem item à mão não há o que enviar
-    E.campos.hidden = !podeEnviar; E.envio.hidden = !podeEnviar;
-    E.dicaMaos.textContent = S.fotoObrigatoria ? MSG.dicaMaos : MSG.dicaMaosOpcional;
-    E.mais.hidden = S.maos.length >= MAX_MAOS;   // 1 item por solicitação: com o bloco aberto não há outro para adicionar
-    S.maos.forEach((m) => {
-      m.titulo.textContent = 'Item informado à mão';
-      m.tirar.textContent = S.disponiveis > 0 ? 'Voltar para a lista' : 'Remover este item';
-      m.tirar.setAttribute('aria-label', S.disponiveis > 0 ? 'Voltar para a lista de itens' : 'Remover o item informado à mão');
-      m.imagem.alt = 'Foto do item informado à mão';
-      m.opcional.hidden = S.fotoObrigatoria;
-    });
-  }
-  function campoDaMao(m, chave, rotulo, max, dica) {
-    const grupo = elemento('div', 'field-group');
-    const id = 'rf-m' + m.id + '-' + chave;
-    const l = elemento('label', 'field-label', rotulo); l.setAttribute('for', id);
-    const i = document.createElement('input');
-    i.className = 'field-input'; i.id = id; i.type = 'text'; i.maxLength = max; i.autocomplete = 'off';
-    if (dica) i.placeholder = dica;
-    grupo.appendChild(l); grupo.appendChild(i);
-    return { grupo: grupo, campo: i };
-  }
-  function adicionarMao(focar) {
-    if (S.maos.length >= MAX_MAOS) return null;
-    S.seqMao += 1;
-    const m = { id: S.seqMao, token: 0, lendo: false, foto: null };
-    m.cartao = elemento('div', 'rf-mao');
-    m.cartao.setAttribute('role', 'group'); m.cartao.setAttribute('aria-labelledby', 'rf-m' + m.id + '-titulo');
-    const topo = elemento('div', 'rf-mao-topo');
-    m.titulo = elemento('h4', 'rf-mao-titulo', ''); m.titulo.id = 'rf-m' + m.id + '-titulo';
-    topo.appendChild(m.titulo);
-    const rodape = elemento('div', 'rf-mao-rodape');   // (o botão de remover fica por último: quem usa o teclado passa pelos campos antes)
-    m.tirar = elemento('button', 'rf-link', 'Remover este item'); m.tirar.type = 'button';
-    rodape.appendChild(m.tirar);
-    const tres = elemento('div', 'rf-tres');
-    const c1 = campoDaMao(m, 'ceg', 'CEG', 80, 'Nome da CEG'); const c2 = campoDaMao(m, 'set', 'SET', 60, 'Nome ou número do set');
-    const c3 = campoDaMao(m, 'item', 'ITEM', 80, 'Ex.: álbum, photocard');
-    m.ceg = c1.campo; m.set = c2.campo; m.item = c3.campo;
-    tres.appendChild(c1.grupo); tres.appendChild(c2.grupo); tres.appendChild(c3.grupo);
-    const grupoFoto = elemento('div', 'field-group');
-    const idFoto = 'rf-m' + m.id + '-foto';
-    const rotuloFoto = elemento('label', 'field-label', 'Anexar foto do item '); rotuloFoto.setAttribute('for', idFoto);
-    m.opcional = elemento('span', 'field-optional', '(opcional)'); m.opcional.hidden = true;
-    rotuloFoto.appendChild(m.opcional);
-    m.arquivo = document.createElement('input');
-    m.arquivo.type = 'file'; m.arquivo.id = idFoto; m.arquivo.className = 'rf-foto-arquivo'; m.arquivo.accept = TIPOS_FOTO.join(',');
-    m.previa = elemento('div', 'rf-foto-previa'); m.previa.hidden = true;
-    m.imagem = document.createElement('img');
-    m.tirarFoto = elemento('button', 'rf-link', 'Remover foto'); m.tirarFoto.type = 'button';
-    m.previa.appendChild(m.imagem); m.previa.appendChild(m.tirarFoto);
-    m.estado = elemento('div', 'rf-foto-estado'); m.estado.setAttribute('aria-live', 'polite');
-    grupoFoto.appendChild(rotuloFoto); grupoFoto.appendChild(m.arquivo); grupoFoto.appendChild(m.previa); grupoFoto.appendChild(m.estado);
-    m.cartao.appendChild(topo); m.cartao.appendChild(tres); m.cartao.appendChild(grupoFoto); m.cartao.appendChild(rodape);
-    m.arquivo.addEventListener('change', () => escolherFoto(m));
-    m.tirarFoto.addEventListener('click', () => { tirarFoto(m); m.arquivo.focus(); });
-    m.tirar.addEventListener('click', () => removerMao(m, false));
-    S.maos.push(m);
-    E.maos.appendChild(m.cartao);
-    esconde(E.avisoMaos);
-    atualizaMaos();
-    atualizaMarcas();   // (os itens à mão ocupam vagas do pedido: o "Marcar todos" muda)
-    if (focar) m.ceg.focus();
-    return m;
-  }
-  function removerMao(m, semFoco) {
-    const i = S.maos.indexOf(m);
-    if (i === -1) return;
-    m.token += 1; m.lendo = false;
-    S.maos.splice(i, 1);
-    m.cartao.remove();
-    esconde(E.avisoMaos);
-    atualizaMaos();
-    atualizaMarcas();
-    if (semFoco) return;   // (quem escolheu um item da lista fica onde estava)
-    const primeiro = caixasLivres()[0];
-    if (S.disponiveis > 0 && primeiro) primeiro.focus(); else E.mais.focus();   // voltou para a lista: o foco vai para o primeiro item livre
-  }
-  function limparMaos() {
-    for (const m of S.maos) { m.token += 1; m.lendo = false; }
-    S.maos = [];
-    E.maos.textContent = '';
-    esconde(E.avisoMaos);
-    atualizaMaos();
-  }
-  E.mais.addEventListener('click', () => {
-    if (S.maos.length >= MAX_MAOS) return;
-    const tinha = marcadosAgora().length > 0;
-    for (const c of caixasLivres()) c.checked = false;   // cada solicitação leva 1 item: informar à mão desfaz a escolha da lista
-    adicionarMao(true);
-    if (tinha) mostra(E.avisoMaos, 'info', MSG.trocouParaMao);
-  });
-
-  // ---------- buscar os itens do @ ----------
-  function esquecerLista() {
-    S.handle = ''; S.itens = []; S.marcados = {}; S.travado = false; S.tentativa = null; S.tentativaMaos = 0; S.disponiveis = 0;
-    E.itens.textContent = '';
-    E.pedido.hidden = true;
-    E.conferir.hidden = true; E.enviar.disabled = false;
-    esconde(E.avisoEnvio);
-  }
-  E.at.addEventListener('input', () => { if (S.handle && limpaHandle(E.at.value) !== S.handle) esquecerLista(); });
-
-  function mostrarLista(h, d, primeira) {
-    const itens = d.itens.map(itemDaResposta).filter(Boolean);
-    S.handle = h; S.itens = itens; S.fotoObrigatoria = d.fotoObrigatoria !== false;
-    S.disponiveis = itens.filter((i) => i.pode).length;
-    desenhaItens();
-    atualizaMarcas();
-    E.titulo.textContent = 'Itens de @' + h;
-    E.dicaItens.textContent = S.disponiveis > 0 ? MSG.dicaItens : MSG.nenhumDisponivel;
-    E.blocoLista.hidden = itens.length === 0;
-    if (!itens.length && !S.maos.length) adicionarMao(false);   // sem nada na lista: já abre o primeiro item à mão
-    atualizaMaos();
-    E.pedido.hidden = false;
-    if (!itens.length) mostra(E.avisoBusca, 'aviso', MSG.semItens);
-    else if (d.parcial === true) mostra(E.avisoBusca, 'aviso', MSG.parcial); else esconde(E.avisoBusca);
-    if (primeira) { if (itens.length) E.titulo.focus(); else if (S.maos.length) S.maos[0].ceg.focus(); else E.tituloMaos.focus(); }
-  }
-
-  function buscar(opcoes) {
-    const manter = !!(opcoes && opcoes.manter);
-    if (S.buscando) return Promise.resolve();
-    const h = limpaHandle(E.at.value);
-    limpaMarcas();
-    if (!HANDLE_OK.test(h)) {
-      marca(E.at); mostra(E.avisoBusca, 'erro', MSG.handle); E.at.focus();
-      return Promise.resolve();
-    }
-    const primeira = h !== S.handle || E.pedido.hidden;
-    if (h !== S.handle) esquecerLista();
-    S.buscando = true; E.ver.disabled = true;
-    mostra(E.avisoBusca, 'info', MSG.procurando);
-    return chamar('GET', '/repasses/itens?at=' + encodeURIComponent(h), undefined, () => {
-      if (S.buscando) mostra(E.avisoBusca, 'info', MSG.procurando + ' ' + MSG.acordando);
-    }).then((r) => {
-      S.buscando = false; E.ver.disabled = false;
-      if (r.status === 200 && r.json && r.json.ok === true && Array.isArray(r.json.itens)) {
-        S.travado = false; E.conferir.hidden = true; E.enviar.disabled = false;
-        mostrarLista(h, r.json, primeira && !manter);
-        if (S.tentativa) conferirTentativa();
-        return;
-      }
-      if (r.status === 403 && r.json && r.json.codigo === 'periodo_fechado') { fecharPeloServidor(); return; }
-      mostra(E.avisoBusca, 'erro', textoDoErro(r, 'busca'));
-      if (!manter) { E.pedido.hidden = true; S.handle = ''; }
-    });
-  }
-  E.busca.addEventListener('submit', (ev) => { ev.preventDefault(); buscar(); });
-
-  // ---------- conferir se um pedido sem resposta chegou ----------
-  function conferirTentativa() {
-    const refs = S.tentativa || [];
-    const soMaos = S.tentativaMaos > 0;
-    S.tentativa = null; S.tentativaMaos = 0;
-    if (!refs.length) { if (soMaos) mostra(E.avisoEnvio, 'aviso', MSG.semConferenciaMaos); return; }
-    const porRef = new Map(S.itens.map((i) => [i.ref, i]));
-    const comPedido = refs.filter((ref) => porRef.has(ref) && porRef.get(ref).motivo === 'ja_tem_pedido').length;
-    if (comPedido === refs.length) mostra(E.avisoEnvio, 'info', MSG.chegou);
-    else if (comPedido === 0) mostra(E.avisoEnvio, 'info', MSG.naoChegou);
-    else mostra(E.avisoEnvio, 'aviso', MSG.chegouParte);
-  }
-  E.conferir.addEventListener('click', () => {
-    if (S.buscando || S.enviando) return;
-    mostra(E.avisoEnvio, 'info', MSG.conferindo);
-    buscar({ manter: true }).then(() => { if (S.travado) mostra(E.avisoEnvio, 'erro', MSG.semConfirmacao); });   // (deu certo: a conferência já escreveu o resultado)
-  });
+  E.arquivo.addEventListener('change', escolherFoto);
+  E.tirarFoto.addEventListener('click', () => { tirarFoto(); E.arquivo.focus(); });
 
   // ---------- enviar o pedido ----------
   function validar() {
-    if (!S.handle || limpaHandle(E.at.value) !== S.handle) return { campo: E.at, msg: MSG.arrobaMudou };
     const nome = limpaTexto(E.nome.value);
     if (contaChars(nome) < 2 || contaChars(nome) > 80) return { campo: E.nome, msg: MSG.nome };
+    const meuHandle = limpaHandle(E.at.value);
+    if (!HANDLE_OK.test(meuHandle)) return { campo: E.at, msg: MSG.handle };
     const meu = digitos(E.wa.value);
     if (!numeroOk(meu)) return { campo: E.wa, msg: MSG.numero };
-    const marcados = marcadosAgora().length;
-    if (!marcados && !S.maos.length) return { campo: S.itens.length ? E.titulo : E.tituloMaos, msg: MSG.semMarcados };
-    if (marcados + S.maos.length > MAX_ITENS) return { campo: E.titulo, msg: MSG.doisItens };   // (a tela não deixa chegar aqui; o servidor também confere)
-    for (const m of S.maos) {
-      const ceg = limpaTexto(m.ceg.value); const set = limpaTexto(m.set.value); const item = limpaTexto(m.item.value);
-      if (contaChars(ceg) < 2 || contaChars(ceg) > 80 || TEM_CONTROLE.test(ceg)) return { campo: m.ceg, msg: MSG.maoCeg };
-      if (contaChars(set) < 1 || contaChars(set) > 60 || TEM_CONTROLE.test(set)) return { campo: m.set, msg: MSG.maoSet };
-      if (contaChars(item) < 1 || contaChars(item) > 80 || TEM_CONTROLE.test(item)) return { campo: m.item, msg: MSG.maoItem };
-      if (m.lendo) return { campo: m.arquivo, msg: MSG.fotoLendo };
-      if (!m.foto && S.fotoObrigatoria) return { campo: m.arquivo, msg: MSG.maoFoto };
-    }
-    if (somaDasFotos(null) > FOTOS_TOTAL_MAX) return { campo: S.maos[0].arquivo, msg: MSG.fotoTotal };
+    const ceg = limpaTexto(E.ceg.value); const set = limpaTexto(E.set.value); const item = limpaTexto(E.item.value);
+    if (contaChars(ceg) < 2 || contaChars(ceg) > 80 || TEM_CONTROLE.test(ceg)) return { campo: E.ceg, msg: MSG.itemCeg };
+    if (contaChars(set) < 1 || contaChars(set) > 60 || TEM_CONTROLE.test(set)) return { campo: E.set, msg: MSG.itemSet };
+    if (contaChars(item) < 1 || contaChars(item) > 80 || TEM_CONTROLE.test(item)) return { campo: E.item, msg: MSG.itemItem };
+    if (F.lendo) return { campo: E.arquivo, msg: MSG.fotoLendo };
+    if (!F.foto) return { campo: E.arquivo, msg: MSG.itemFoto };
     const nomeDestino = limpaTexto(E.pNome.value);
     if (contaChars(nomeDestino) < 2 || contaChars(nomeDestino) > 80) return { campo: E.pNome, msg: MSG.nomeDestino };
     const destino = limpaHandle(E.pHandle.value);
     if (!HANDLE_OK.test(destino)) return { campo: E.pHandle, msg: MSG.destino };
-    if (destino === S.handle) return { campo: E.pHandle, msg: MSG.mesmoDono };
+    if (destino === meuHandle) return { campo: E.pHandle, msg: MSG.mesmoDono };
     const deles = digitos(E.pWa.value);
     if (!numeroOk(deles)) return { campo: E.pWa, msg: MSG.numeroDestino };
     if (numeroNorm(meu) === numeroNorm(deles)) return { campo: E.pWa, msg: MSG.numerosIguais };
@@ -1601,25 +1310,21 @@
     return null;
   }
   function corpoDoPedido() {
-    const corpo = {
-      de_handle: S.handle, de_nome: limpaTexto(E.nome.value), de_whatsapp: E.wa.value.trim(),
+    return {
+      de_handle: limpaHandle(E.at.value), de_nome: limpaTexto(E.nome.value), de_whatsapp: E.wa.value.trim(),
       para_handle: limpaHandle(E.pHandle.value), para_nome: limpaTexto(E.pNome.value), para_whatsapp: E.pWa.value.trim(),
-      motivo: limpaTexto(E.motivo.value), itens: marcadosAgora(), aceite: true, website: E.site.value
+      motivo: limpaTexto(E.motivo.value), itens: [], manuais: [{ ceg: limpaTexto(E.ceg.value), set: limpaTexto(E.set.value), item: limpaTexto(E.item.value), foto: F.foto.b64 }],
+      aceite: true, website: E.site.value
     };
-    if (S.maos.length) corpo.manuais = S.maos.map((m) => { const o = { ceg: limpaTexto(m.ceg.value), set: limpaTexto(m.set.value), item: limpaTexto(m.item.value) }; if (m.foto) o.foto = m.foto.b64; return o; });
-    return corpo;
   }
   function mostraProblema(campo, msg) {
     mostra(E.avisoEnvio, 'erro', msg);
     if (campo) { marca(campo); campo.focus(); }
   }
-  function travar(corpo, opcoes) {
-    const refs = corpo.itens;
-    const semConferencia = !!(opcoes && opcoes.semBotao);   // (o servidor já disse o que aconteceu: não há o que conferir por aqui)
-    S.travado = true; S.tentativa = semConferencia ? null : refs; S.tentativaMaos = semConferencia || !corpo.manuais ? 0 : corpo.manuais.length;
+  function travar(texto) {   // não deu para saber se o pedido chegou: nunca manda de novo às cegas
+    S.travado = true;
     E.enviar.disabled = true;
-    mostra(E.avisoEnvio, 'erro', opcoes && opcoes.texto ? opcoes.texto : (refs.length ? MSG.semConfirmacao : MSG.semConferenciaMaos));
-    E.conferir.hidden = !refs.length || semConferencia;   // (sem item da lista não há o que conferir por aqui)
+    mostra(E.avisoEnvio, 'erro', texto || MSG.semConfirmacao);
   }
   function sucesso(d) {
     const dias = Number.isInteger(d.prazoDias) && d.prazoDias > 0 ? d.prazoDias : 5;
@@ -1631,51 +1336,48 @@
     E.okDica.textContent = numero !== null ? 'Guarde o número do pedido: se precisar falar com as ADMs, é por ele que elas encontram o seu repasse.' : '';
     E.okTitulo.focus();
   }
-  function tratarResposta(r, corpo) {
+  function tratarResposta(r) {
     if (r.status === 200 && r.json && r.json.ok === true) { sucesso(r.json); return; }
     const codigo = r.json && typeof r.json.codigo === 'string' ? r.json.codigo : '';
     if (r.status === 403 && codigo === 'periodo_fechado') { fecharPeloServidor(); return; }   // as ADMs fecharam o botão: nada foi gravado
     // sem resposta, ou resposta que não é do servidor dos repasses (erro 5xx do meio do caminho): o pedido pode ter sido gravado
-    if (r.status === 0 || r.status === 504 || codigo === 'sem_confirmacao' || (!codigo && r.status >= 500)) { travar(corpo); return; }
-    // o servidor gravou o pedido, mas não por inteiro (itens à mão ou fotos): não enviar de novo sem falar com as ADMs
-    if (codigo === 'incompleto') { travar(corpo, { texto: textoDoErro(r, 'envio'), semBotao: true }); return; }
+    if (r.status === 0 || r.status === 504 || codigo === 'sem_confirmacao' || (!codigo && r.status >= 500)) { travar(); return; }
+    // o servidor gravou o pedido, mas não por inteiro (item ou foto): não enviar de novo sem falar com as ADMs
+    if (codigo === 'incompleto') { travar(textoDoErro(r, 'envio')); return; }
     mostra(E.avisoEnvio, 'erro', textoDoErro(r, 'envio'));
-    if (ERROS_DE_ITEM.includes(codigo)) { buscar({ manter: true }); return; }
     if (Object.prototype.hasOwnProperty.call(CAMPO_DO_ERRO, codigo)) {
       const campo = E[CAMPO_DO_ERRO[codigo]];
       if (campo) { marca(campo); campo.focus(); }
-    } else if (S.maos.length && codigo === 'manual_invalido') { marca(S.maos[0].ceg); S.maos[0].ceg.focus(); }
-    else if (S.maos.length && ['foto_obrigatoria', 'foto_invalida', 'foto_grande', 'fotos_grandes'].includes(codigo)) { marca(S.maos[0].arquivo); S.maos[0].arquivo.focus(); }
+    }
   }
   E.pedido.addEventListener('submit', (ev) => {
     ev.preventDefault();
-    if (S.enviando || S.travado || S.buscando) return;
+    if (S.enviando || S.travado) return;
     esconde(E.avisoEnvio); limpaMarcas();
     const problema = validar();
     if (problema) { mostraProblema(problema.campo, problema.msg); return; }
     const corpo = corpoDoPedido();
     S.enviando = true; E.enviar.disabled = true; E.enviarTexto.textContent = 'Enviando…';
     mostra(E.avisoEnvio, 'info', MSG.enviando);
-    const comFotos = !!(corpo.manuais && corpo.manuais.some((m) => m.foto));
     chamar('POST', '/repasses/solicitar', corpo, () => {
-      if (S.enviando) mostra(E.avisoEnvio, 'info', MSG.enviando + ' ' + (comFotos ? MSG.acordandoFotos : MSG.acordando));
-    }, comFotos ? DESISTIR_COM_FOTOS_MS : DESISTIR_APOS_MS).then((r) => {
+      if (S.enviando) mostra(E.avisoEnvio, 'info', MSG.enviando + ' ' + MSG.acordandoFotos);
+    }, DESISTIR_ENVIO_MS).then((r) => {
       S.enviando = false; E.enviarTexto.textContent = TEXTO_ENVIAR; E.enviar.disabled = false;
       esconde(E.avisoEnvio);
-      tratarResposta(r, corpo);
+      tratarResposta(r);
     });
   });
 
   // ---------- recomeçar ----------
   E.motivo.addEventListener('input', () => { E.motivoCont.textContent = contaChars(E.motivo.value) + '/300'; });
   function limpaTudo() {
-    for (const c of [E.at, E.nome, E.wa, E.pHandle, E.pNome, E.pWa, E.motivo, E.site]) c.value = '';
+    for (const c of [E.nome, E.at, E.wa, E.ceg, E.set, E.item, E.pHandle, E.pNome, E.pWa, E.motivo, E.site]) c.value = '';
     E.aceite.checked = false;
     E.motivoCont.textContent = '0/300';
     limpaMarcas();
-    limparMaos();
-    esquecerLista();
-    esconde(E.avisoBusca);
+    tirarFoto();
+    S.travado = false; E.enviar.disabled = false;
+    esconde(E.avisoEnvio);
   }
   E.outro.addEventListener('click', () => {
     limpaTudo();
