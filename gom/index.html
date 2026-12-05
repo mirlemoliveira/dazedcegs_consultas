@@ -559,6 +559,51 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
   .ip-mais .sc-mini{min-height:44px}
   .ip-grupo>summary{min-height:48px}
 }
+/* ───── Mercari (SQL 36): sets, itens e donos, link, fotos e status ───── */
+.mc-cab-bts{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.mc-set{gap:16px}
+.mc-set.mc-cancelado{background:var(--band)}
+.mc-set-cab{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 16px}
+.mc-set-cab h2{margin:0}
+.mc-set-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.mc-set-chips .g-chip{white-space:normal}
+.mc-ocupado{margin:0;padding:8px 12px;border-radius:10px;background:var(--tint);color:var(--primary-ink);font-weight:600}
+.mc-passos{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mc-passo{min-width:0;white-space:normal;text-align:left}
+.mc-passo.feita{background:var(--ok-bg);border-color:transparent;color:var(--ok-ink)}
+.mc-passo[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.mc-passo:disabled{opacity:.6;cursor:default}
+.mc-rot{font-size:13px;font-weight:600;color:var(--muted)}
+.mc-link{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.mc-link-txt{flex:1 1 260px;min-width:0;overflow-wrap:anywhere;font-size:13.5px}
+.mc-link-txt .g-link{font-size:13.5px;font-weight:500}
+.mc-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.mc-acoes-set{padding-top:4px;border-top:1px solid var(--line)}
+.mc-acoes .sc-mini:disabled{opacity:.55;cursor:default}
+.mc-fotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:14px}
+.mc-foto{display:flex;flex-wrap:wrap;gap:14px;min-width:0;padding:12px;border:1px solid var(--line);border-radius:12px}
+.mc-foto-img{flex:0 0 auto;display:flex;align-items:center;justify-content:center;width:120px;height:120px;background:var(--band);border:1px solid var(--line);border-radius:10px;overflow:hidden;color:var(--muted);font-size:12.5px;text-align:center;box-sizing:border-box}
+.mc-foto-img a{display:block;width:100%;height:100%}
+.mc-foto-img img{display:block;width:100%;height:100%;object-fit:contain}
+.mc-foto-info{flex:1 1 150px;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px}
+.mc-itens{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px}
+.mc-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.mc-n{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:var(--tint);color:var(--primary-ink);font-weight:700;font-size:13px}
+.mc-dono{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;overflow-wrap:anywhere}
+.mc-ed{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%}
+.mc-ed input{height:38px}
+.mc-ok{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
+.mc-ok:hover{background:var(--primary);filter:brightness(1.08)}
+.mc-ed .g-erro{margin:0;color:var(--coral-dark);font-size:13px;font-weight:600}
+/* cartão "Calculadora no site" (liga/desliga a calculadora da Mercari na página Calculadoras do site): o nome de quem mudou pode ser comprido e sem espaço, então o texto quebra em vez de empurrar a tela para o lado */
+.mc-calc .ml-meta{overflow-wrap:anywhere}
+@media(max-width:680px){
+  .mc-acoes .sc-mini{min-height:44px}
+  .mc-passo{flex:1 1 100%}
+  .mc-foto-img{width:104px;height:104px}
+  .mc-cab-bts{width:100%}
+  .mc-cab-bts .g-btn{flex:1 1 140px}
+}
 .g-sem-perm{max-width:620px;margin:60px auto;text-align:center}
 @media (max-width:900px){
   .g-shell{flex-direction:column;align-items:stretch;gap:16px}
@@ -808,7 +853,7 @@ button.ml-fch[aria-pressed=true]{box-shadow:0 0 0 2px var(--acento)}
 <script>
 (function () {
   'use strict';
-  const FRAG = {"inicio": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "fotos": "<main style=\"flex:999 1 560px;min-width:0;padding:36px 44px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px\"><header style=\"display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px\"><div><h1 style=\"margin:0;font-size:30px;line-height:1.15;letter-spacing:-0.02em\">Fotos Pobs<\/h1><\/div><span style=\"padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);background:var(--surface)\">Dados de exemplo<\/span><\/header><section aria-label=\"Escolher a POB\" style=\"background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:20px\"><div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px\"><div style=\"display:flex;flex-direction:column;gap:6px\"><label for=\"f-ceg\" style=\"font-size:13px;font-weight:600;color:var(--muted)\">CEG<\/label><select id=\"f-ceg\" style=\"box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--field-line);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)\"><option value=\"\">—<\/option><\/select><\/div><div style=\"display:flex;flex-direction:column;gap:6px\"><label for=\"f-pob\" style=\"font-size:13px;font-weight:600;color:var(--muted)\">POB<\/label><select id=\"f-pob\" disabled style=\"box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--field-line);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)\"><option value=\"\">—<\/option><\/select><\/div><\/div><p id=\"f-dica\" style=\"margin:0;font-size:14px;color:var(--muted)\">Escolha a CEG e a POB para ver e trocar as fotos.<\/p><\/section><div id=\"f-conteudo\" hidden style=\"display:flex;flex-direction:column;gap:28px\"><h2 id=\"f-titulo\" style=\"margin:0;font-size:22px;line-height:1.2;letter-spacing:-0.01em\"><\/h2>\n\n    <section aria-label=\"Como as fotos valem\" style=\"display:flex;align-items:flex-start;gap:14px;padding:18px 20px;border-radius:10px;background:var(--tint);color:var(--tint-ink)\">\n      <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"flex:0 0 auto;margin-top:1px\"><circle cx=\"12\" cy=\"12\" r=\"9\"><\/circle><path d=\"M12 11v5\"><\/path><path d=\"M12 8h.01\"><\/path><\/svg>\n      <div style=\"font-size:14px;line-height:1.6\">\n        <strong style=\"font-weight:700\">As fotos ficam na POB e valem para todos os sets dela<\/strong>, os 12 que já existem e os próximos que você criar. Você sobe uma vez, e nada é copiado: ao trocar uma foto aqui, todos os sets passam a mostrar a nova.\n      <\/div>\n    <\/section>\n\n    <section aria-label=\"Foto principal da POB\" style=\"background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-wrap:wrap;gap:24px;align-items:center\">\n      <div role=\"img\" aria-label=\"Espaço da foto principal da POB\" style=\"flex:0 0 180px;width:180px;height:180px;border-radius:10px;background:var(--track);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px\">\n        <svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"><\/rect><circle cx=\"9\" cy=\"10\" r=\"1.8\"><\/circle><path d=\"M21 16l-5-5-8 9\"><\/path><\/svg>\n        foto da POB\n      <\/div>\n      <div style=\"flex:1 1 320px;display:flex;flex-direction:column;gap:12px\">\n        <h2 style=\"margin:0;font-size:20px;letter-spacing:-0.01em\">Foto principal<\/h2>\n        <p style=\"margin:0;color:var(--muted);font-size:14px;line-height:1.6\">Aparece em todo item desta POB que ainda não tem foto de membro. Arraste uma imagem para cá, clique para escolher ou cole com Ctrl+V.<\/p>\n        <div style=\"font-size:13px;color:var(--muted)\">Arquivo atual: ktown4u-ld-r2.webp, 84 KB. O painel reduz o tamanho sozinho ao enviar.<\/div>\n        <div style=\"display:flex;flex-wrap:wrap;gap:12px\">\n          <button type=\"button\" style=\"min-height:44px;padding:0 20px;border-radius:8px;border:0;background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700\">Trocar foto<\/button>\n        <\/div>\n      <\/div>\n    <\/section>\n\n    <section aria-label=\"Fotos por membro\" style=\"background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px\">\n      <div style=\"display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px\">\n        <div>\n          <h2 style=\"margin:0;font-size:20px;letter-spacing:-0.01em\">Fotos por membro<\/h2>\n          <p style=\"margin:4px 0 0;color:var(--muted);font-size:14px\">Quando as fotos de cada membro saírem, suba aqui. Quem não tem foto própria usa a da POB.<\/p>\n        <\/div>\n        <span style=\"padding:6px 12px;border-radius:999px;background:var(--tint);color:var(--primary-ink);font-weight:600;font-size:13px\">4 de 6 com foto<\/span>\n      <\/div>\n      <div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px\">\n        \n          <div style=\"border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--surface)\">\n            <div role=\"img\" aria-label=\"Espaço da foto de Membro 1\" style=\"height:150px;border-radius:8px;background:var(--track);border:1px solid var(--track);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;box-sizing:border-box\">\n              <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"><\/rect><circle cx=\"9\" cy=\"10\" r=\"1.8\"><\/circle><path d=\"M21 16l-5-5-8 9\"><\/path><\/svg>\n              foto do membro\n            <\/div>\n            <div>\n              <div style=\"font-weight:600\">Membro 1<\/div>\n              <span style=\"display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--ok-bg);color:var(--ok-ink)\">Com foto<\/span>\n            <\/div>\n            <button type=\"button\" style=\"min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600\">Trocar foto<\/button>\n          <\/div>\n        \n          <div style=\"border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--surface)\">\n            <div role=\"img\" aria-label=\"Espaço da foto de Membro 2\" style=\"height:150px;border-radius:8px;background:var(--track);border:1px solid var(--track);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;box-sizing:border-box\">\n              <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"><\/rect><circle cx=\"9\" cy=\"10\" r=\"1.8\"><\/circle><path d=\"M21 16l-5-5-8 9\"><\/path><\/svg>\n              foto do membro\n            <\/div>\n            <div>\n              <div style=\"font-weight:600\">Membro 2<\/div>\n              <span style=\"display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--ok-bg);color:var(--ok-ink)\">Com foto<\/span>\n            <\/div>\n            <button type=\"button\" style=\"min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600\">Trocar foto<\/button>\n          <\/div>\n        \n          <div style=\"border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--surface)\">\n            <div role=\"img\" aria-label=\"Espaço da foto de Membro 3\" style=\"height:150px;border-radius:8px;background:var(--track);border:1px solid var(--track);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;box-sizing:border-box\">\n              <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"><\/rect><circle cx=\"9\" cy=\"10\" r=\"1.8\"><\/circle><path d=\"M21 16l-5-5-8 9\"><\/path><\/svg>\n              foto do membro\n            <\/div>\n            <div>\n              <div style=\"font-weight:600\">Membro 3<\/div>\n              <span style=\"display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--ok-bg);color:var(--ok-ink)\">Com foto<\/span>\n            <\/div>\n            <button type=\"button\" style=\"min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600\">Trocar foto<\/button>\n          <\/div>\n        \n          <div style=\"border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--surface)\">\n            <div role=\"img\" aria-label=\"Espaço da foto de Membro 4\" style=\"height:150px;border-radius:8px;background:var(--track);border:1px solid var(--track);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;box-sizing:border-box\">\n              <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"><\/rect><circle cx=\"9\" cy=\"10\" r=\"1.8\"><\/circle><path d=\"M21 16l-5-5-8 9\"><\/path><\/svg>\n              foto do membro\n            <\/div>\n            <div>\n              <div style=\"font-weight:600\">Membro 4<\/div>\n              <span style=\"display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--ok-bg);color:var(--ok-ink)\">Com foto<\/span>\n            <\/div>\n            <button type=\"button\" style=\"min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600\">Trocar foto<\/button>\n          <\/div>\n        \n          <div style=\"border:2px dashed var(--primary);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--surface)\">\n            <div role=\"img\" aria-label=\"Espaço da foto de Membro 5\" style=\"height:150px;border-radius:8px;background:var(--tint);border:2px dashed var(--primary);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;box-sizing:border-box\">\n              <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"><\/rect><circle cx=\"9\" cy=\"10\" r=\"1.8\"><\/circle><path d=\"M21 16l-5-5-8 9\"><\/path><\/svg>\n              solte para enviar\n            <\/div>\n            <div>\n              <div style=\"font-weight:600\">Membro 5<\/div>\n              <span style=\"display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--gray-bg);color:var(--gray-ink)\">Usa a foto da POB<\/span>\n            <\/div>\n            <button type=\"button\" style=\"min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600\">Subir foto<\/button>\n          <\/div>\n        \n          <div style=\"border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--surface)\">\n            <div role=\"img\" aria-label=\"Espaço da foto de Membro 6\" style=\"height:150px;border-radius:8px;background:var(--band);border:2px dashed var(--disabled-bg);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;box-sizing:border-box\">\n              <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"><\/rect><circle cx=\"9\" cy=\"10\" r=\"1.8\"><\/circle><path d=\"M21 16l-5-5-8 9\"><\/path><\/svg>\n              sem foto, usa a da POB\n            <\/div>\n            <div>\n              <div style=\"font-weight:600\">Membro 6<\/div>\n              <span style=\"display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--gray-bg);color:var(--gray-ink)\">Usa a foto da POB<\/span>\n            <\/div>\n            <button type=\"button\" style=\"min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600\">Subir foto<\/button>\n          <\/div>\n        \n      <\/div>\n    <\/section>\n\n    <section aria-label=\"Enviar várias fotos\" style=\"background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:18px\">\n      <div>\n        <h2 style=\"margin:0;font-size:20px;letter-spacing:-0.01em\">Enviar várias fotos de uma vez<\/h2>\n        <p style=\"margin:4px 0 0;color:var(--muted);font-size:14px\">Selecione as 6 fotos e o painel mostra qual foto vai para qual membro antes de você confirmar.<\/p>\n      <\/div>\n      <div style=\"display:flex;flex-wrap:wrap;gap:20px;align-items:stretch\">\n        <div style=\"flex:1 1 320px;min-height:150px;border:2px dashed var(--field-line);border-radius:10px;background:var(--band);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center\">\n          <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" style=\"stroke:var(--primary-ink)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 16V4\"><\/path><path d=\"M7 9l5-5 5 5\"><\/path><path d=\"M4 20h16\"><\/path><\/svg>\n          <div style=\"font-weight:600\">Solte as fotos aqui<\/div>\n          <button type=\"button\" style=\"min-height:44px;padding:0 20px;border-radius:8px;border:0;background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700\">Escolher arquivos<\/button>\n        <\/div>\n        <fieldset style=\"flex:1 1 320px;margin:0;padding:16px 18px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:4px\">\n          <legend style=\"padding:0 6px;font-size:14px;font-weight:600\">Como distribuir<\/legend>\n          <label style=\"display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px\">\n            <input type=\"radio\" name=\"distribuir\" style=\"width:20px;height:20px;accent-color:var(--primary)\" checked=\"\">\n            Pela ordem dos membros (primeira foto no Membro 1, e assim por diante)\n          <\/label>\n          <label style=\"display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px\">\n            <input type=\"radio\" name=\"distribuir\" style=\"width:20px;height:20px;accent-color:var(--primary)\">\n            Pelo nome do arquivo (por exemplo, membro1.jpg, membro2.jpg)\n          <\/label>\n        <\/fieldset>\n      <\/div>\n    <\/section>\n\n    <section aria-label=\"Onde as fotos valem\" style=\"background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden\">\n      <div style=\"padding:20px 24px 14px\">\n        <h2 style=\"margin:0;font-size:20px;letter-spacing:-0.01em\">Onde estas fotos valem<\/h2>\n        <p style=\"margin:4px 0 0;color:var(--muted);font-size:14px\">Se um set precisar de outra foto, troque só nele. Os outros continuam com a da POB.<\/p>\n      <\/div>\n      \n        <div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-top:1px solid var(--line)\">\n          <div style=\"flex:1 1 280px\">\n            <div style=\"font-weight:600\">Set 1 ao Set 12, menos o Set 7<\/div>\n            <div style=\"font-size:13px;color:var(--muted)\">Usam as fotos da POB.<\/div>\n          <\/div>\n          <span style=\"padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--tint);color:var(--primary-ink)\">Herdam da POB<\/span>\n        <\/div>\n      \n        <div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-top:1px solid var(--line)\">\n          <div style=\"flex:1 1 280px\">\n            <div style=\"font-weight:600\">Set 7<\/div>\n            <div style=\"font-size:13px;color:var(--muted)\">Tem foto própria no Membro 3. Os demais membros usam as da POB.<\/div>\n          <\/div>\n          <span style=\"padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--warn-bg);color:var(--warn-ink)\">Foto própria<\/span>\n        <\/div>\n      \n        <div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-top:1px solid var(--line)\">\n          <div style=\"flex:1 1 280px\">\n            <div style=\"font-weight:600\">Próximos sets criados nesta POB<\/div>\n            <div style=\"font-size:13px;color:var(--muted)\">Usam as fotos da POB automaticamente, sem você fazer nada.<\/div>\n          <\/div>\n          <span style=\"padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--tint);color:var(--primary-ink)\">Herdam da POB<\/span>\n        <\/div>\n      \n    <\/section>\n\n  <\/div><\/main>", "pessoas": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "atrasos": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "repasses": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "liberar": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "frete": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "usuarios": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "permissoes": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "_dialogo_cadastro": "<div><h2 id=\"dlg-titulo\" style=\"margin:0;font-size:22px;letter-spacing:-0.01em\">Criar cadastro<\/h2><p style=\"margin:4px 0 0;color:var(--muted);font-size:14px\">Para @exemplo_11, anotada no Membro 3 do Set 13. O que você digitou na linha continua lá.<\/p><\/div><div style=\"display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:8px;background:var(--warn-bg);color:var(--warn-ink);font-size:14px;line-height:1.5\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"flex:0 0 auto;margin-top:2px\"><path d=\"M12 3l10 18H2L12 3z\"><\/path><path d=\"M12 10v5\"><\/path><path d=\"M12 18h.01\"><\/path><\/svg><div>Existe um @ parecido: <strong>@exemplo_01<\/strong>. Você quis dizer esse?<div style=\"margin-top:8px\"><button type=\"button\" style=\"min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px\">Usar @exemplo_01<\/button><\/div><\/div><\/div><div style=\"display:flex;flex-direction:column;gap:6px\"><label for=\"n-handle\" style=\"font-size:13px;font-weight:600;color:var(--muted)\">@<\/label><input id=\"n-handle\" type=\"text\" style=\"box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--field-line);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)\" value=\"@exemplo_11\"><\/div><div style=\"display:flex;flex-direction:column;gap:6px\"><label for=\"n-nome\" style=\"font-size:13px;font-weight:600;color:var(--muted)\">Nome<\/label><input id=\"n-nome\" type=\"text\" style=\"box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--field-line);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)\" value=\"Pessoa F\"><\/div><div style=\"display:flex;flex-direction:column;gap:6px\"><label for=\"n-tel\" style=\"font-size:13px;font-weight:600;color:var(--muted)\">Número completo com DDD<\/label><input id=\"n-tel\" type=\"text\" inputmode=\"numeric\" style=\"box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--field-line);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)\" value=\"(11) 98765-5678\"><p style=\"margin:0;font-size:13px;color:var(--muted);line-height:1.5\">O número aparece só no painel das ADMs e serve para contato sobre os pedidos.<\/p><\/div><div><span style=\"display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--ok-bg);color:var(--ok-ink)\">Termina em 5678, confere com a linha<\/span><\/div><div style=\"display:flex;flex-wrap:wrap;gap:12px\"><button type=\"button\" style=\"min-height:44px;padding:0 20px;border-radius:8px;border:0;background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px\">Criar cadastro e vincular<\/button><button type=\"button\" style=\"min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px\">Cancelar<\/button><\/div>", "sets": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "importar": "<main style=\"flex:999 1 560px;min-width:0;padding:36px 44px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px\"><header style=\"display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px\"><div><h1 style=\"margin:0;font-size:30px;line-height:1.15;letter-spacing:-0.02em\">Importar CEGs<\/h1><p style=\"margin:6px 0 0;color:var(--muted)\">Traga uma CEG inteira da planilha: POBs, sets e quem pegou cada vaga. Você confere a prévia antes de carregar.<\/p><\/div><span style=\"padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);background:var(--surface)\">Prévia local<\/span><\/header><section class=\"ml-card\" aria-label=\"Planilha da CEG\"><div><h2 class=\"imp-h2\">Planilha da CEG<\/h2><p class=\"imp-p\">No Google Sheets, abra a aba da CEG e use Arquivo, Baixar, Valores separados por vírgula (.csv). Depois escolha o arquivo aqui. Ele é lido só neste navegador: nada é enviado nem gravado.<\/p><\/div><div class=\"ml-campos\"><div class=\"ml-campo\"><label for=\"imp-nome\">Nome da CEG<\/label><input id=\"imp-nome\" type=\"text\" placeholder=\"Aparece depois de escolher o arquivo\" autocomplete=\"off\"><\/div><div class=\"ml-campo\"><label for=\"imp-hora\">Horário limite dos prazos<\/label><input id=\"imp-hora\" type=\"text\" value=\"23:59\" inputmode=\"numeric\"><\/div><div class=\"ml-campo\"><label for=\"imp-multa\">Multa por dia (R$)<\/label><input id=\"imp-multa\" type=\"text\" value=\"1,00\" inputmode=\"decimal\"><\/div><\/div><div class=\"ml-btns\"><button type=\"button\" class=\"g-btn primario\" data-acao=\"imp-escolher\">Escolher a planilha (.csv)<\/button><button type=\"button\" class=\"g-btn\" data-acao=\"imp-modelo\">Baixar modelo<\/button><input id=\"imp-arquivo\" type=\"file\" accept=\".csv,.txt,text/csv,text/plain\" hidden><\/div><p id=\"imp-estado\" class=\"ml-meta\" role=\"status\">Nenhum arquivo escolhido.<\/p><div id=\"imp-previa\"><\/div><\/section><\/main>", "masterlist": "<main style=\"flex:999 1 560px;min-width:0;padding:36px 44px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px\"><header style=\"display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px\"><div><h1 style=\"margin:0;font-size:30px;line-height:1.15;letter-spacing:-0.02em\">Masterlist<\/h1><\/div><span id=\"ml-selo\" style=\"padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);background:var(--surface)\">Dados de exemplo<\/span><\/header><div id=\"ml-resumo\" class=\"ml-resumo\"><\/div><section class=\"ml-card ml-filtros\" aria-label=\"Filtros\"><div class=\"ml-campos\"><div class=\"ml-campo\"><label for=\"ml-busca\">Buscar por @ ou nome<\/label><input id=\"ml-busca\" type=\"text\" placeholder=\"Ex.: @exemplo_03\" autocomplete=\"off\"><\/div><div class=\"ml-campo\"><label for=\"ml-ceg\">CEG<\/label><select id=\"ml-ceg\"><option value=\"\">Todas as CEGs<\/option><\/select><\/div><div class=\"ml-campo\"><label for=\"ml-pob\">POB<\/label><select id=\"ml-pob\"><option value=\"\">Todas as POBs<\/option><\/select><\/div><div class=\"ml-campo\"><label for=\"ml-status\">Status<\/label><select id=\"ml-status\"><option value=\"\">Todos os status<\/option><\/select><\/div><\/div><div class=\"ml-btns\"><button type=\"button\" class=\"g-btn\" data-acao=\"ml-limpar\">Limpar filtros<\/button><button type=\"button\" class=\"g-btn\" data-acao=\"ml-baixar\">Baixar planilha<\/button><\/div><\/section><div id=\"ml-lista\" class=\"ml-lista\"><\/div><p id=\"ml-vazio\" hidden style=\"margin:0;padding:24px;text-align:center;color:var(--muted)\">Nenhuma vaga encontrada com esses filtros.<\/p><div id=\"ml-barra\" class=\"ml-barra ml-barra-fixa\" hidden><strong id=\"ml-qtd\"><\/strong><span id=\"ml-grp-status\" class=\"ml-grp\"><label for=\"ml-novo\">Mudar o status para<\/label><select id=\"ml-novo\" class=\"mlp-sel\" style=\"width:auto;min-width:220px\"><\/select><button type=\"button\" class=\"g-btn primario\" data-acao=\"ml-aplicar\">Aplicar<\/button><span id=\"ml-n-status\" class=\"ml-meta\"><\/span><\/span><span id=\"ml-grp-prazo\" class=\"ml-grp\" hidden><label for=\"ml-prazo\">Mudar o prazo para<\/label><input id=\"ml-prazo\" class=\"mlp-in\" type=\"text\" inputmode=\"numeric\" placeholder=\"dd/mm/aaaa\" autocomplete=\"off\"><button type=\"button\" class=\"g-btn primario\" data-acao=\"ml-prazo-aplicar\">Aplicar prazo<\/button><button type=\"button\" class=\"g-btn\" data-acao=\"ml-prazo-voltar\" hidden>Voltar ao prazo do set<\/button><span id=\"ml-n-prazo\" class=\"ml-meta\"><\/span><\/span><span id=\"ml-grp-pago\" class=\"ml-grp\" hidden><label for=\"ml-motivo\">Marcar como pago na mão<\/label><input id=\"ml-motivo\" class=\"mlp-in mlp-motivo\" type=\"text\" placeholder=\"Motivo, ex.: PIX direto\" maxlength=\"200\" autocomplete=\"off\"><button type=\"button\" class=\"g-btn primario\" data-acao=\"ml-pago-aplicar\">Marcar como pago<\/button><span id=\"ml-n-pago\" class=\"ml-meta\"><\/span><\/span><span id=\"ml-grp-voltar\" class=\"ml-grp\" hidden><label for=\"ml-motivo-volta\">Voltar para pagamento pendente<\/label><input id=\"ml-motivo-volta\" class=\"mlp-in mlp-motivo\" type=\"text\" placeholder=\"Motivo, ex.: estornado no InfinitePay\" maxlength=\"200\" autocomplete=\"off\"><button type=\"button\" class=\"g-btn\" data-acao=\"ml-volta-aplicar\">Voltar para pendente<\/button><span id=\"ml-n-volta\" class=\"ml-meta\"><\/span><\/span><button type=\"button\" class=\"g-btn\" data-acao=\"ml-limpar-sel\">Limpar seleção<\/button><\/div><\/main>", "envios": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "comprovantes": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>"};
+  const FRAG = {"inicio": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "fotos": "<main style=\"flex:999 1 560px;min-width:0;padding:36px 44px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px\"><header style=\"display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px\"><div><h1 style=\"margin:0;font-size:30px;line-height:1.15;letter-spacing:-0.02em\">Fotos Pobs<\/h1><\/div><span style=\"padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);background:var(--surface)\">Dados de exemplo<\/span><\/header><section aria-label=\"Escolher a POB\" style=\"background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:20px\"><div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px\"><div style=\"display:flex;flex-direction:column;gap:6px\"><label for=\"f-ceg\" style=\"font-size:13px;font-weight:600;color:var(--muted)\">CEG<\/label><select id=\"f-ceg\" style=\"box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--field-line);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)\"><option value=\"\">—<\/option><\/select><\/div><div style=\"display:flex;flex-direction:column;gap:6px\"><label for=\"f-pob\" style=\"font-size:13px;font-weight:600;color:var(--muted)\">POB<\/label><select id=\"f-pob\" disabled style=\"box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--field-line);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)\"><option value=\"\">—<\/option><\/select><\/div><\/div><p id=\"f-dica\" style=\"margin:0;font-size:14px;color:var(--muted)\">Escolha a CEG e a POB para ver e trocar as fotos.<\/p><\/section><div id=\"f-conteudo\" hidden style=\"display:flex;flex-direction:column;gap:28px\"><h2 id=\"f-titulo\" style=\"margin:0;font-size:22px;line-height:1.2;letter-spacing:-0.01em\"><\/h2>\n\n    <section aria-label=\"Como as fotos valem\" style=\"display:flex;align-items:flex-start;gap:14px;padding:18px 20px;border-radius:10px;background:var(--tint);color:var(--tint-ink)\">\n      <svg width=\"22\" height=\"22\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"flex:0 0 auto;margin-top:1px\"><circle cx=\"12\" cy=\"12\" r=\"9\"><\/circle><path d=\"M12 11v5\"><\/path><path d=\"M12 8h.01\"><\/path><\/svg>\n      <div style=\"font-size:14px;line-height:1.6\">\n        <strong style=\"font-weight:700\">As fotos ficam na POB e valem para todos os sets dela<\/strong>, os 12 que já existem e os próximos que você criar. Você sobe uma vez, e nada é copiado: ao trocar uma foto aqui, todos os sets passam a mostrar a nova.\n      <\/div>\n    <\/section>\n\n    <section aria-label=\"Foto principal da POB\" style=\"background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-wrap:wrap;gap:24px;align-items:center\">\n      <div role=\"img\" aria-label=\"Espaço da foto principal da POB\" style=\"flex:0 0 180px;width:180px;height:180px;border-radius:10px;background:var(--track);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px\">\n        <svg width=\"32\" height=\"32\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"><\/rect><circle cx=\"9\" cy=\"10\" r=\"1.8\"><\/circle><path d=\"M21 16l-5-5-8 9\"><\/path><\/svg>\n        foto da POB\n      <\/div>\n      <div style=\"flex:1 1 320px;display:flex;flex-direction:column;gap:12px\">\n        <h2 style=\"margin:0;font-size:20px;letter-spacing:-0.01em\">Foto principal<\/h2>\n        <p style=\"margin:0;color:var(--muted);font-size:14px;line-height:1.6\">Aparece em todo item desta POB que ainda não tem foto de membro. Arraste uma imagem para cá, clique para escolher ou cole com Ctrl+V.<\/p>\n        <div style=\"font-size:13px;color:var(--muted)\">Arquivo atual: ktown4u-ld-r2.webp, 84 KB. O painel reduz o tamanho sozinho ao enviar.<\/div>\n        <div style=\"display:flex;flex-wrap:wrap;gap:12px\">\n          <button type=\"button\" style=\"min-height:44px;padding:0 20px;border-radius:8px;border:0;background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700\">Trocar foto<\/button>\n        <\/div>\n      <\/div>\n    <\/section>\n\n    <section aria-label=\"Fotos por membro\" style=\"background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px\">\n      <div style=\"display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:18px\">\n        <div>\n          <h2 style=\"margin:0;font-size:20px;letter-spacing:-0.01em\">Fotos por membro<\/h2>\n          <p style=\"margin:4px 0 0;color:var(--muted);font-size:14px\">Quando as fotos de cada membro saírem, suba aqui. Quem não tem foto própria usa a da POB.<\/p>\n        <\/div>\n        <span style=\"padding:6px 12px;border-radius:999px;background:var(--tint);color:var(--primary-ink);font-weight:600;font-size:13px\">4 de 6 com foto<\/span>\n      <\/div>\n      <div style=\"display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px\">\n        \n          <div style=\"border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--surface)\">\n            <div role=\"img\" aria-label=\"Espaço da foto de Membro 1\" style=\"height:150px;border-radius:8px;background:var(--track);border:1px solid var(--track);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;box-sizing:border-box\">\n              <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"><\/rect><circle cx=\"9\" cy=\"10\" r=\"1.8\"><\/circle><path d=\"M21 16l-5-5-8 9\"><\/path><\/svg>\n              foto do membro\n            <\/div>\n            <div>\n              <div style=\"font-weight:600\">Membro 1<\/div>\n              <span style=\"display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--ok-bg);color:var(--ok-ink)\">Com foto<\/span>\n            <\/div>\n            <button type=\"button\" style=\"min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600\">Trocar foto<\/button>\n          <\/div>\n        \n          <div style=\"border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--surface)\">\n            <div role=\"img\" aria-label=\"Espaço da foto de Membro 2\" style=\"height:150px;border-radius:8px;background:var(--track);border:1px solid var(--track);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;box-sizing:border-box\">\n              <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"><\/rect><circle cx=\"9\" cy=\"10\" r=\"1.8\"><\/circle><path d=\"M21 16l-5-5-8 9\"><\/path><\/svg>\n              foto do membro\n            <\/div>\n            <div>\n              <div style=\"font-weight:600\">Membro 2<\/div>\n              <span style=\"display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--ok-bg);color:var(--ok-ink)\">Com foto<\/span>\n            <\/div>\n            <button type=\"button\" style=\"min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600\">Trocar foto<\/button>\n          <\/div>\n        \n          <div style=\"border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--surface)\">\n            <div role=\"img\" aria-label=\"Espaço da foto de Membro 3\" style=\"height:150px;border-radius:8px;background:var(--track);border:1px solid var(--track);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;box-sizing:border-box\">\n              <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"><\/rect><circle cx=\"9\" cy=\"10\" r=\"1.8\"><\/circle><path d=\"M21 16l-5-5-8 9\"><\/path><\/svg>\n              foto do membro\n            <\/div>\n            <div>\n              <div style=\"font-weight:600\">Membro 3<\/div>\n              <span style=\"display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--ok-bg);color:var(--ok-ink)\">Com foto<\/span>\n            <\/div>\n            <button type=\"button\" style=\"min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600\">Trocar foto<\/button>\n          <\/div>\n        \n          <div style=\"border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--surface)\">\n            <div role=\"img\" aria-label=\"Espaço da foto de Membro 4\" style=\"height:150px;border-radius:8px;background:var(--track);border:1px solid var(--track);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;box-sizing:border-box\">\n              <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"><\/rect><circle cx=\"9\" cy=\"10\" r=\"1.8\"><\/circle><path d=\"M21 16l-5-5-8 9\"><\/path><\/svg>\n              foto do membro\n            <\/div>\n            <div>\n              <div style=\"font-weight:600\">Membro 4<\/div>\n              <span style=\"display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--ok-bg);color:var(--ok-ink)\">Com foto<\/span>\n            <\/div>\n            <button type=\"button\" style=\"min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600\">Trocar foto<\/button>\n          <\/div>\n        \n          <div style=\"border:2px dashed var(--primary);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--surface)\">\n            <div role=\"img\" aria-label=\"Espaço da foto de Membro 5\" style=\"height:150px;border-radius:8px;background:var(--tint);border:2px dashed var(--primary);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;box-sizing:border-box\">\n              <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"><\/rect><circle cx=\"9\" cy=\"10\" r=\"1.8\"><\/circle><path d=\"M21 16l-5-5-8 9\"><\/path><\/svg>\n              solte para enviar\n            <\/div>\n            <div>\n              <div style=\"font-weight:600\">Membro 5<\/div>\n              <span style=\"display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--gray-bg);color:var(--gray-ink)\">Usa a foto da POB<\/span>\n            <\/div>\n            <button type=\"button\" style=\"min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600\">Subir foto<\/button>\n          <\/div>\n        \n          <div style=\"border:1px solid var(--line);border-radius:10px;padding:14px;display:flex;flex-direction:column;gap:12px;background:var(--surface)\">\n            <div role=\"img\" aria-label=\"Espaço da foto de Membro 6\" style=\"height:150px;border-radius:8px;background:var(--band);border:2px dashed var(--disabled-bg);color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:13px;box-sizing:border-box\">\n              <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.6\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><rect x=\"3\" y=\"4\" width=\"18\" height=\"16\" rx=\"2\"><\/rect><circle cx=\"9\" cy=\"10\" r=\"1.8\"><\/circle><path d=\"M21 16l-5-5-8 9\"><\/path><\/svg>\n              sem foto, usa a da POB\n            <\/div>\n            <div>\n              <div style=\"font-weight:600\">Membro 6<\/div>\n              <span style=\"display:inline-block;margin-top:4px;padding:2px 10px;border-radius:999px;font-size:12px;font-weight:600;background:var(--gray-bg);color:var(--gray-ink)\">Usa a foto da POB<\/span>\n            <\/div>\n            <button type=\"button\" style=\"min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600\">Subir foto<\/button>\n          <\/div>\n        \n      <\/div>\n    <\/section>\n\n    <section aria-label=\"Enviar várias fotos\" style=\"background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:24px;display:flex;flex-direction:column;gap:18px\">\n      <div>\n        <h2 style=\"margin:0;font-size:20px;letter-spacing:-0.01em\">Enviar várias fotos de uma vez<\/h2>\n        <p style=\"margin:4px 0 0;color:var(--muted);font-size:14px\">Selecione as 6 fotos e o painel mostra qual foto vai para qual membro antes de você confirmar.<\/p>\n      <\/div>\n      <div style=\"display:flex;flex-wrap:wrap;gap:20px;align-items:stretch\">\n        <div style=\"flex:1 1 320px;min-height:150px;border:2px dashed var(--field-line);border-radius:10px;background:var(--band);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:20px;text-align:center\">\n          <svg width=\"28\" height=\"28\" viewBox=\"0 0 24 24\" fill=\"none\" style=\"stroke:var(--primary-ink)\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\"><path d=\"M12 16V4\"><\/path><path d=\"M7 9l5-5 5 5\"><\/path><path d=\"M4 20h16\"><\/path><\/svg>\n          <div style=\"font-weight:600\">Solte as fotos aqui<\/div>\n          <button type=\"button\" style=\"min-height:44px;padding:0 20px;border-radius:8px;border:0;background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700\">Escolher arquivos<\/button>\n        <\/div>\n        <fieldset style=\"flex:1 1 320px;margin:0;padding:16px 18px;border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;gap:4px\">\n          <legend style=\"padding:0 6px;font-size:14px;font-weight:600\">Como distribuir<\/legend>\n          <label style=\"display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px\">\n            <input type=\"radio\" name=\"distribuir\" style=\"width:20px;height:20px;accent-color:var(--primary)\" checked=\"\">\n            Pela ordem dos membros (primeira foto no Membro 1, e assim por diante)\n          <\/label>\n          <label style=\"display:flex;align-items:center;gap:10px;min-height:44px;font-size:14px\">\n            <input type=\"radio\" name=\"distribuir\" style=\"width:20px;height:20px;accent-color:var(--primary)\">\n            Pelo nome do arquivo (por exemplo, membro1.jpg, membro2.jpg)\n          <\/label>\n        <\/fieldset>\n      <\/div>\n    <\/section>\n\n    <section aria-label=\"Onde as fotos valem\" style=\"background:var(--surface);border:1px solid var(--line);border-radius:10px;overflow:hidden\">\n      <div style=\"padding:20px 24px 14px\">\n        <h2 style=\"margin:0;font-size:20px;letter-spacing:-0.01em\">Onde estas fotos valem<\/h2>\n        <p style=\"margin:4px 0 0;color:var(--muted);font-size:14px\">Se um set precisar de outra foto, troque só nele. Os outros continuam com a da POB.<\/p>\n      <\/div>\n      \n        <div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-top:1px solid var(--line)\">\n          <div style=\"flex:1 1 280px\">\n            <div style=\"font-weight:600\">Set 1 ao Set 12, menos o Set 7<\/div>\n            <div style=\"font-size:13px;color:var(--muted)\">Usam as fotos da POB.<\/div>\n          <\/div>\n          <span style=\"padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--tint);color:var(--primary-ink)\">Herdam da POB<\/span>\n        <\/div>\n      \n        <div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-top:1px solid var(--line)\">\n          <div style=\"flex:1 1 280px\">\n            <div style=\"font-weight:600\">Set 7<\/div>\n            <div style=\"font-size:13px;color:var(--muted)\">Tem foto própria no Membro 3. Os demais membros usam as da POB.<\/div>\n          <\/div>\n          <span style=\"padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--warn-bg);color:var(--warn-ink)\">Foto própria<\/span>\n        <\/div>\n      \n        <div style=\"display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;padding:12px 24px;border-top:1px solid var(--line)\">\n          <div style=\"flex:1 1 280px\">\n            <div style=\"font-weight:600\">Próximos sets criados nesta POB<\/div>\n            <div style=\"font-size:13px;color:var(--muted)\">Usam as fotos da POB automaticamente, sem você fazer nada.<\/div>\n          <\/div>\n          <span style=\"padding:4px 12px;border-radius:999px;font-size:13px;font-weight:600;background:var(--tint);color:var(--primary-ink)\">Herdam da POB<\/span>\n        <\/div>\n      \n    <\/section>\n\n  <\/div><\/main>", "pessoas": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "atrasos": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "repasses": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "liberar": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "frete": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "usuarios": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "permissoes": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "_dialogo_cadastro": "<div><h2 id=\"dlg-titulo\" style=\"margin:0;font-size:22px;letter-spacing:-0.01em\">Criar cadastro<\/h2><p style=\"margin:4px 0 0;color:var(--muted);font-size:14px\">Para @exemplo_11, anotada no Membro 3 do Set 13. O que você digitou na linha continua lá.<\/p><\/div><div style=\"display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:8px;background:var(--warn-bg);color:var(--warn-ink);font-size:14px;line-height:1.5\"><svg width=\"18\" height=\"18\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\" aria-hidden=\"true\" style=\"flex:0 0 auto;margin-top:2px\"><path d=\"M12 3l10 18H2L12 3z\"><\/path><path d=\"M12 10v5\"><\/path><path d=\"M12 18h.01\"><\/path><\/svg><div>Existe um @ parecido: <strong>@exemplo_01<\/strong>. Você quis dizer esse?<div style=\"margin-top:8px\"><button type=\"button\" style=\"min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px\">Usar @exemplo_01<\/button><\/div><\/div><\/div><div style=\"display:flex;flex-direction:column;gap:6px\"><label for=\"n-handle\" style=\"font-size:13px;font-weight:600;color:var(--muted)\">@<\/label><input id=\"n-handle\" type=\"text\" style=\"box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--field-line);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)\" value=\"@exemplo_11\"><\/div><div style=\"display:flex;flex-direction:column;gap:6px\"><label for=\"n-nome\" style=\"font-size:13px;font-weight:600;color:var(--muted)\">Nome<\/label><input id=\"n-nome\" type=\"text\" style=\"box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--field-line);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)\" value=\"Pessoa F\"><\/div><div style=\"display:flex;flex-direction:column;gap:6px\"><label for=\"n-tel\" style=\"font-size:13px;font-weight:600;color:var(--muted)\">Número completo com DDD<\/label><input id=\"n-tel\" type=\"text\" inputmode=\"numeric\" style=\"box-sizing:border-box;width:100%;min-height:44px;padding:0 12px;border:1px solid var(--field-line);border-radius:8px;font:inherit;background:var(--surface);color:var(--ink)\" value=\"(11) 98765-5678\"><p style=\"margin:0;font-size:13px;color:var(--muted);line-height:1.5\">O número aparece só no painel das ADMs e serve para contato sobre os pedidos.<\/p><\/div><div><span style=\"display:inline-block;padding:4px 10px;border-radius:999px;font-size:13px;font-weight:600;background:var(--ok-bg);color:var(--ok-ink)\">Termina em 5678, confere com a linha<\/span><\/div><div style=\"display:flex;flex-wrap:wrap;gap:12px\"><button type=\"button\" style=\"min-height:44px;padding:0 20px;border-radius:8px;border:0;background:var(--primary);color:var(--on-primary);font:inherit;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px\">Criar cadastro e vincular<\/button><button type=\"button\" style=\"min-height:44px;padding:0 20px;border-radius:8px;border:1px solid var(--primary);background:var(--surface);color:var(--primary-ink);font:inherit;font-weight:600;display:inline-flex;align-items:center;justify-content:center;gap:8px\">Cancelar<\/button><\/div>", "sets": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "importar": "<main style=\"flex:999 1 560px;min-width:0;padding:36px 44px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px\"><header style=\"display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px\"><div><h1 style=\"margin:0;font-size:30px;line-height:1.15;letter-spacing:-0.02em\">Importar CEGs<\/h1><p style=\"margin:6px 0 0;color:var(--muted)\">Traga uma CEG inteira da planilha: POBs, sets e quem pegou cada vaga. Você confere a prévia antes de carregar.<\/p><\/div><span style=\"padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);background:var(--surface)\">Prévia local<\/span><\/header><section class=\"ml-card\" aria-label=\"Planilha da CEG\"><div><h2 class=\"imp-h2\">Planilha da CEG<\/h2><p class=\"imp-p\">No Google Sheets, abra a aba da CEG e use Arquivo, Baixar, Valores separados por vírgula (.csv). Depois escolha o arquivo aqui. Ele é lido só neste navegador: nada é enviado nem gravado.<\/p><\/div><div class=\"ml-campos\"><div class=\"ml-campo\"><label for=\"imp-nome\">Nome da CEG<\/label><input id=\"imp-nome\" type=\"text\" placeholder=\"Aparece depois de escolher o arquivo\" autocomplete=\"off\"><\/div><div class=\"ml-campo\"><label for=\"imp-hora\">Horário limite dos prazos<\/label><input id=\"imp-hora\" type=\"text\" value=\"23:59\" inputmode=\"numeric\"><\/div><div class=\"ml-campo\"><label for=\"imp-multa\">Multa por dia (R$)<\/label><input id=\"imp-multa\" type=\"text\" value=\"1,00\" inputmode=\"decimal\"><\/div><\/div><div class=\"ml-btns\"><button type=\"button\" class=\"g-btn primario\" data-acao=\"imp-escolher\">Escolher a planilha (.csv)<\/button><button type=\"button\" class=\"g-btn\" data-acao=\"imp-modelo\">Baixar modelo<\/button><input id=\"imp-arquivo\" type=\"file\" accept=\".csv,.txt,text/csv,text/plain\" hidden><\/div><p id=\"imp-estado\" class=\"ml-meta\" role=\"status\">Nenhum arquivo escolhido.<\/p><div id=\"imp-previa\"><\/div><\/section><\/main>", "masterlist": "<main style=\"flex:999 1 560px;min-width:0;padding:36px 44px;box-sizing:border-box;display:flex;flex-direction:column;gap:24px\"><header style=\"display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-end;gap:12px\"><div><h1 style=\"margin:0;font-size:30px;line-height:1.15;letter-spacing:-0.02em\">Masterlist<\/h1><\/div><span id=\"ml-selo\" style=\"padding:6px 12px;border:1px solid var(--line);border-radius:999px;font-size:13px;color:var(--muted);background:var(--surface)\">Dados de exemplo<\/span><\/header><div id=\"ml-resumo\" class=\"ml-resumo\"><\/div><section class=\"ml-card ml-filtros\" aria-label=\"Filtros\"><div class=\"ml-campos\"><div class=\"ml-campo\"><label for=\"ml-busca\">Buscar por @ ou nome<\/label><input id=\"ml-busca\" type=\"text\" placeholder=\"Ex.: @exemplo_03\" autocomplete=\"off\"><\/div><div class=\"ml-campo\"><label for=\"ml-ceg\">CEG<\/label><select id=\"ml-ceg\"><option value=\"\">Todas as CEGs<\/option><\/select><\/div><div class=\"ml-campo\"><label for=\"ml-pob\">POB<\/label><select id=\"ml-pob\"><option value=\"\">Todas as POBs<\/option><\/select><\/div><div class=\"ml-campo\"><label for=\"ml-status\">Status<\/label><select id=\"ml-status\"><option value=\"\">Todos os status<\/option><\/select><\/div><\/div><div class=\"ml-btns\"><button type=\"button\" class=\"g-btn\" data-acao=\"ml-limpar\">Limpar filtros<\/button><button type=\"button\" class=\"g-btn\" data-acao=\"ml-baixar\">Baixar planilha<\/button><\/div><\/section><div id=\"ml-lista\" class=\"ml-lista\"><\/div><p id=\"ml-vazio\" hidden style=\"margin:0;padding:24px;text-align:center;color:var(--muted)\">Nenhuma vaga encontrada com esses filtros.<\/p><div id=\"ml-barra\" class=\"ml-barra ml-barra-fixa\" hidden><strong id=\"ml-qtd\"><\/strong><span id=\"ml-grp-status\" class=\"ml-grp\"><label for=\"ml-novo\">Mudar o status para<\/label><select id=\"ml-novo\" class=\"mlp-sel\" style=\"width:auto;min-width:220px\"><\/select><button type=\"button\" class=\"g-btn primario\" data-acao=\"ml-aplicar\">Aplicar<\/button><span id=\"ml-n-status\" class=\"ml-meta\"><\/span><\/span><span id=\"ml-grp-prazo\" class=\"ml-grp\" hidden><label for=\"ml-prazo\">Mudar o prazo para<\/label><input id=\"ml-prazo\" class=\"mlp-in\" type=\"text\" inputmode=\"numeric\" placeholder=\"dd/mm/aaaa\" autocomplete=\"off\"><button type=\"button\" class=\"g-btn primario\" data-acao=\"ml-prazo-aplicar\">Aplicar prazo<\/button><button type=\"button\" class=\"g-btn\" data-acao=\"ml-prazo-voltar\" hidden>Voltar ao prazo do set<\/button><span id=\"ml-n-prazo\" class=\"ml-meta\"><\/span><\/span><span id=\"ml-grp-pago\" class=\"ml-grp\" hidden><label for=\"ml-motivo\">Marcar como pago na mão<\/label><input id=\"ml-motivo\" class=\"mlp-in mlp-motivo\" type=\"text\" placeholder=\"Motivo, ex.: PIX direto\" maxlength=\"200\" autocomplete=\"off\"><button type=\"button\" class=\"g-btn primario\" data-acao=\"ml-pago-aplicar\">Marcar como pago<\/button><span id=\"ml-n-pago\" class=\"ml-meta\"><\/span><\/span><span id=\"ml-grp-voltar\" class=\"ml-grp\" hidden><label for=\"ml-motivo-volta\">Voltar para pagamento pendente<\/label><input id=\"ml-motivo-volta\" class=\"mlp-in mlp-motivo\" type=\"text\" placeholder=\"Motivo, ex.: estornado no InfinitePay\" maxlength=\"200\" autocomplete=\"off\"><button type=\"button\" class=\"g-btn\" data-acao=\"ml-volta-aplicar\">Voltar para pendente<\/button><span id=\"ml-n-volta\" class=\"ml-meta\"><\/span><\/span><button type=\"button\" class=\"g-btn\" data-acao=\"ml-limpar-sel\">Limpar seleção<\/button><\/div><\/main>", "envios": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "comprovantes": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>", "mercari": "<main class=\"sc-main\"><p class=\"g-muted\">Carregando…<\/p><\/main>"};
   const app = document.getElementById('app');
   const $ = (s, r) => (r || document).querySelector(s);
   const $$ = (s, r) => Array.from((r || document).querySelectorAll(s));
@@ -919,6 +964,7 @@ const NAV = [
     { k: 'repasses', t: 'Repasses', p: 'pedidos_repasse' },
     { k: 'frete', t: 'Fretes e taxas', p: 'frete_taxa' },
     { k: 'envios', t: 'Envios nacionais', p: 'frete_taxa' },
+    { k: 'mercari', t: 'Mercari', p: 'mercari' },
     { k: 'importar', t: 'Importar CEGs', p: 'ADMIN' },
     { k: 'usuarios', t: 'Usuários', p: 'ADMIN' },
     { k: 'permissoes', t: 'Permissões', p: 'ADMIN' }
@@ -945,7 +991,8 @@ const NAV = [
     'frete': '<path d="M3 7h11v9H3z"/><path d="M14 10h4l3 3v3h-7"/><circle cx="7" cy="18" r="1.8"/><circle cx="17" cy="18" r="1.8"/>',
     'frete-lancar': '<path d="M12 4v11"/><path d="M7 11l5 5 5-5"/><path d="M4 20h16"/>',
     'usuarios': '<circle cx="9" cy="8" r="3.5"/><path d="M2 20c0-3.5 3-6 7-6s7 2.5 7 6"/><path d="M16 4.5a3.5 3.5 0 010 7"/><path d="M18 14.5c2.2.7 4 2.5 4 5.5"/>',
-    'permissoes': '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>'
+    'permissoes': '<path d="M12 3l8 3v6c0 4.5-3.2 8-8 9-4.8-1-8-4.5-8-9V6l8-3z"/><path d="M9 12l2 2 4-4"/>',
+    'mercari': '<path d="M6 8h12l1 12H5L6 8z"/><path d="M9 8V7a3 3 0 016 0v1"/>'
   };
   const icone = (k) => '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex:0 0 auto">' + (IC[({ sets: 'criar-sets', importar: 'frete-lancar' })[k] || k] || '') + '</svg>';
 
@@ -979,7 +1026,7 @@ const NAV = [
       '<div class="g-side-rodape">Você entrou como<br><strong>' + esc(PERSONAS[perfil].nome) + '</strong><br>' + esc(PERSONAS[perfil].acesso) +
       (perfil !== 'admin' ? '<br>O que você pode fazer é definido pela administradora.' : '') +
       '<br><br><button type="button" data-acao="sair">Sair</button></div></aside>';
-    const corpo = ok ? (tela === 'inicio' ? montarInicioReal() : (tela === 'sets' ? htmlSetsReal(aba) : (tela === 'liberar' ? htmlLiberarReal() : (tela === 'pessoas' ? htmlPessoasReal() : (tela === 'atrasos' ? htmlAtrasosReal() : (tela === 'repasses' ? htmlRepassesReal() : (tela === 'envios' ? htmlEnviosReal() : (tela === 'fotos' ? htmlFotosReal() : (tela === 'frete' ? htmlFretesReal() : (tela === 'comprovantes' ? htmlComprovantesReal() : (tela === 'usuarios' ? htmlUsuariosReal() : (tela === 'permissoes' ? htmlPermissoesReal() : FRAG[tela])))))))))))) : '';
+    const corpo = ok ? (tela === 'inicio' ? montarInicioReal() : (tela === 'sets' ? htmlSetsReal(aba) : (tela === 'liberar' ? htmlLiberarReal() : (tela === 'pessoas' ? htmlPessoasReal() : (tela === 'atrasos' ? htmlAtrasosReal() : (tela === 'repasses' ? htmlRepassesReal() : (tela === 'envios' ? htmlEnviosReal() : (tela === 'mercari' ? htmlMercariReal() : (tela === 'fotos' ? htmlFotosReal() : (tela === 'frete' ? htmlFretesReal() : (tela === 'comprovantes' ? htmlComprovantesReal() : (tela === 'usuarios' ? htmlUsuariosReal() : (tela === 'permissoes' ? htmlPermissoesReal() : FRAG[tela]))))))))))))) : '';
     const conteudo = ok ? corpo :
       '<div class="g-sem-perm"><h1>Sem permissão para esta tela</h1><p class="g-muted">' + esc(PERSONAS[perfil].nome) + ' não tem essa permissão. A administradora pode liberar na tela Permissões.</p>' +
       '<p><a class="g-btn primario" href="#/painel/' + telaInicial(perfil) + '">Ir para o início</a></p></div>';
@@ -1934,7 +1981,7 @@ const NAV = [
     marcarEndereco();
     const subir = () => { try { window.scrollTo(0, 0); document.documentElement.scrollTop = 0; document.body.scrollTop = 0; } catch (e) { /* ignora */ } };
     subir(); requestAnimationFrame(subir); setTimeout(subir, 80);
-    if (p[0] === 'painel') { renovarAcessoAC(); if (p[1] === 'permissoes') ligarPermissoesReal(); if (p[1] === 'sets') ligarSetsReal(p[2]); if (p[1] === 'usuarios') ligarUsuariosReal(); if (p[1] === 'envios') ligarEnvios(); if (p[1] === 'masterlist') ligarMasterlist(p[2]); if (p[1] === 'importar') ligarImportar(); if (p[1] === 'fotos') ligarFotosReal(); if (p[1] === 'frete') ligarFretesReal(); if (p[1] === 'comprovantes') ligarComprovantesReal(); if (p[1] === 'repasses') ligarRepassesReal(); if (p[1] !== 'pessoas') limparImportarPE(); if (p[1] === 'liberar') ligarLiberarReal(); if (p[1] === 'pessoas') ligarPessoasReal(); if (p[1] === 'atrasos') ligarAtrasosReal(); if (p[1] === 'envios') ligarEnviosReal(); else limparEnderecoVistoEV(); }
+    if (p[0] === 'painel') { renovarAcessoAC(); if (p[1] === 'permissoes') ligarPermissoesReal(); if (p[1] === 'sets') ligarSetsReal(p[2]); if (p[1] === 'usuarios') ligarUsuariosReal(); if (p[1] === 'envios') ligarEnvios(); if (p[1] === 'masterlist') ligarMasterlist(p[2]); if (p[1] === 'importar') ligarImportar(); if (p[1] === 'fotos') ligarFotosReal(); if (p[1] === 'frete') ligarFretesReal(); if (p[1] === 'comprovantes') ligarComprovantesReal(); if (p[1] === 'repasses') ligarRepassesReal(); if (p[1] === 'mercari') ligarMercariReal(); if (p[1] !== 'pessoas') limparImportarPE(); if (p[1] === 'liberar') ligarLiberarReal(); if (p[1] === 'pessoas') ligarPessoasReal(); if (p[1] === 'atrasos') ligarAtrasosReal(); if (p[1] === 'envios') ligarEnviosReal(); else limparEnderecoVistoEV(); }
   }
 
   document.addEventListener('click', (e) => {
@@ -1945,7 +1992,7 @@ const NAV = [
     const a = e.target.closest('[data-acao]');
     if (a) {
       const acao = a.getAttribute('data-acao');
-      if (acao.indexOf('sc-') === 0 || acao.indexOf('lb-') === 0 || acao.indexOf('pe-') === 0 || acao.indexOf('at-') === 0 || acao.indexOf('rp-') === 0 || acao.indexOf('ev-') === 0 || acao.indexOf('ft-') === 0 || acao.indexOf('cb-') === 0 || acao.indexOf('cp-') === 0 || acao.indexOf('ac-') === 0 || acao === 'recarregar') { acaoReal(acao, a); return; }
+      if (acao.indexOf('sc-') === 0 || acao.indexOf('lb-') === 0 || acao.indexOf('pe-') === 0 || acao.indexOf('at-') === 0 || acao.indexOf('rp-') === 0 || acao.indexOf('ev-') === 0 || acao.indexOf('ft-') === 0 || acao.indexOf('cb-') === 0 || acao.indexOf('cp-') === 0 || acao.indexOf('ac-') === 0 || acao.indexOf('mc-') === 0 || acao === 'recarregar') { acaoReal(acao, a); return; }
       if (acao === 'fechar') fecharModal();
       else if (acao === 'menu') { const l = $('#lado'); if (l) { l.classList.toggle('aberto'); a.setAttribute('aria-expanded', l.classList.contains('aberto') ? 'true' : 'false'); } }
       else if (acao === 'tema') aplicarTema(!temaEscuro(), true);
@@ -2011,7 +2058,7 @@ const NAV = [
   const haSessaoGuardada = () => !!ARMAZ && chavesSessao().length > 0;
   const limparSessaoGuardada = () => { try { chavesSessao().forEach((k) => ARMAZ.removeItem(k)); } catch (e) { /* ignora */ } };
   const CARGA = { quando: null, total: 0 };
-  const TELAS_REAIS = ['inicio', 'masterlist', 'sets', 'liberar', 'pessoas', 'atrasos', 'repasses', 'envios', 'fotos', 'frete', 'comprovantes', 'usuarios', 'permissoes'];   /* o resto do menu ainda é teste: dados de exemplo */
+  const TELAS_REAIS = ['inicio', 'masterlist', 'sets', 'liberar', 'pessoas', 'atrasos', 'repasses', 'envios', 'mercari', 'fotos', 'frete', 'comprovantes', 'usuarios', 'permissoes'];   /* o resto do menu ainda é teste: dados de exemplo */
   const avisoTeste = (tela) => (tela === 'importar' ? 'Tela de teste: a planilha é lida só neste navegador e nada é gravado no banco.' : 'Tela de teste, com dados de exemplo. Os botões ainda não gravam nada no banco.');
   let FATOR = null;       /* código do autenticador em cadastro (primeiro acesso) */
   let CARREGANDO = '';    /* texto do cartão do login enquanto algo demora */
@@ -2074,7 +2121,7 @@ const NAV = [
   }
   /* "Ver como ADM" (l4_acessos.js): enquanto VC existe, a página só olha. Só passam estas funções do banco, que apenas leem e não gravam nada; todo o resto é recusado aqui, antes de sair para a rede. */
   let VC = null;
-  const LEITURAS_VC = new Set(['gom_comprovantes', 'gom_cobranca_lotes_resumo', 'gom_cobranca_lote_detalhe', 'gom_cobranca_links_abertos', 'gom_fotos_pobs', 'gom_fotos_cegs_lista', 'gom_repasse_foto', 'gom_repasses_liberado_ver']);
+  const LEITURAS_VC = new Set(['gom_comprovantes', 'gom_cobranca_lotes_resumo', 'gom_cobranca_lote_detalhe', 'gom_cobranca_links_abertos', 'gom_fotos_pobs', 'gom_fotos_cegs_lista', 'gom_repasse_foto', 'gom_repasses_liberado_ver', 'gom_mercari_listar']);
   async function rpc(nome, args) {
     if (!SB) return { ok: false, msg: 'O banco não está conectado nesta página.' };
     if (VC && !LEITURAS_VC.has(nome)) return { ok: false, erro: { message: 'ver_como' }, msg: MSG_RPC.ver_como };
@@ -2205,6 +2252,7 @@ const NAV = [
     DB.pessoas.forEach((p) => (p.handles_antigos || []).forEach((h) => { if (!IX.pessoaPorHandle.has(h)) IX.pessoaPorHandle.set(h, p); }));   /* o @ antigo continua achando a ficha */
     montarML();
     atualizarMarcaMenuRP();   /* a bolinha vermelha de Repasses atrasados acompanha cada leitura do banco */
+    agendarViradaPrazo();     /* e o alarme do próximo horário limite (relógio do painel, logo abaixo) */
   }
 
   /* ---- a Masterlist e o Início leem as vagas na forma que a tela já conhecia ---- */
@@ -2247,6 +2295,42 @@ const NAV = [
     previas.forEach((v) => ML.push(v));
     reconstruirPobsML();
   }
+  /* ---- o relógio do painel ----
+     A situação de cada vaga (no prazo ou em atraso) e os dias de atraso dependem da HORA. Antes, a hora só era conferida quando a tela era desenhada: com a aba "Pagamentos em aberto" aberta antes das 12:00,
+     depois das 12:00 ela continuava mostrando "No prazo" até alguém atualizar ou trocar de tela. Agora o painel marca o PRÓXIMO instante em que alguma vaga em aberto muda (passa do horário limite, ou completa
+     mais 24 horas de atraso, que é quando soma mais 1 dia de multa) e, nesse instante, põe a conta em dia (Masterlist e Início) e refaz a lista da aba Pagamentos em aberto, se ela estiver na tela.
+     Se tiver um número sendo digitado na lista, espera 15 segundos e tenta de novo (para não apagar o que a pessoa digita). Se o computador dormiu e o horário passou, atualiza assim que a página volta a ser vista. */
+  const VIRADA = { t: 0, quando: 0 };
+  const VIRADA_MAX_ESPERA = 3600000;     /* um alarme espera no máximo 1 hora e então confere de novo: o navegador não segura bem alarmes muito longos */
+  function proximaViradaPrazo(agora) {
+    let prox = Infinity; const d = new Date(agora);
+    DB.vagas.forEach((v) => {
+      const sit = sitVaga(v, d); if (sit !== 'Liberada' && sit !== 'Em atraso') return;   /* só item em aberto muda com a hora */
+      const lim = limitePrazoVaga(v); if (lim === null) return;
+      const p = agora < lim ? lim : lim + (Math.floor((agora - lim) / 86400000) + 1) * 86400000;   /* o limite, ou o próximo múltiplo de 24 horas depois dele */
+      if (p < prox) prox = p;
+    });
+    return prox;
+  }
+  function agendarViradaPrazo() {
+    clearTimeout(VIRADA.t); VIRADA.t = 0; VIRADA.quando = 0;
+    const agora = Date.now(); const prox = proximaViradaPrazo(agora); if (!isFinite(prox)) return;
+    VIRADA.quando = prox;
+    VIRADA.t = setTimeout(aoVirarPrazo, Math.min(Math.max(prox - agora, 0) + 1500, VIRADA_MAX_ESPERA));
+  }
+  function aoVirarPrazo() {
+    clearTimeout(VIRADA.t); VIRADA.t = 0;
+    if (!VIRADA.quando) return;
+    if (Date.now() < VIRADA.quando) { agendarViradaPrazo(); return; }   /* o alarme acordou antes da hora (esperou o máximo de 1 hora, ou o relógio do computador foi mudado): marca de novo */
+    const naTela = !!$('#at-main');
+    if (naTela && digitandoNaListaAT()) { VIRADA.t = setTimeout(aoVirarPrazo, 15000); return; }   /* tem número sendo digitado na lista: não refaz agora */
+    montarML();   /* a Masterlist e o Início passam a enxergar a situação nova (a conta é a mesma da carga do banco) */
+    if (naTela) { desenharListaAT(); if (document.visibilityState === 'visible') toast('Passou o horário de alguns itens: a lista foi atualizada.'); }
+    agendarViradaPrazo();
+  }
+  const conferirViradaPrazo = () => { if (document.visibilityState === 'visible' && VIRADA.quando && Date.now() >= VIRADA.quando) aoVirarPrazo(); };
+  document.addEventListener('visibilitychange', conferirViradaPrazo);   /* o computador dormiu e o horário passou: ao voltar, atualiza na hora */
+  window.addEventListener('focus', conferirViradaPrazo);
   async function carregarDoBanco() {
     await lerTudo();
     CARGA.quando = new Date(); CARGA.total = DB.vagas.length;
@@ -2254,7 +2338,7 @@ const NAV = [
   const hhmm = (d) => pad(d.getHours()) + ':' + pad(d.getMinutes());
   const avisoReal = () => (CARGA.total ? 'Dados reais, lidos do banco' + (CARGA.quando ? ' às ' + hhmm(CARGA.quando) : '') + '. O que você muda aqui é gravado e fica registrado com quem fez e quando.' : 'O banco não devolveu nenhuma vaga. Se isto não é esperado, avise quem cuida do sistema.') + ' <button type="button" data-acao="recarregar">Atualizar agora</button>';
   /* escopo: sem nada = encerra o acesso em todos os aparelhos (botão Sair); 'local' = só esta aba (limpezas ao reabrir a página) */
-  async function sairReal(escopo) { try { if (SB) await (escopo ? SB.auth.signOut({ scope: escopo }) : SB.auth.signOut()); } catch (e) { /* ignora */ } limparSessaoGuardada(); DB.cegs = []; DB.pobs = []; DB.sets = []; DB.vagas = []; DB.acoes = []; DB.pessoas = []; DB.pessoasOk = false; DB.repasses = []; DB.repassesOk = false; DB.repassesSiteOk = false; DB.repassesManuaisOk = false; DB.envios = []; DB.enviosOk = false; limparSensivelPE(); limparSensivelRP(); limparSensivelEV(); limparSensivelFT(); limparSensivelCB(); limparSensivelCP(); limparSensivelAC(); ML.length = 0; reindexar(); CARGA.quando = null; CARGA.total = 0; FATOR = null; CARREGANDO = ''; }
+  async function sairReal(escopo) { try { if (SB) await (escopo ? SB.auth.signOut({ scope: escopo }) : SB.auth.signOut()); } catch (e) { /* ignora */ } limparSessaoGuardada(); DB.cegs = []; DB.pobs = []; DB.sets = []; DB.vagas = []; DB.acoes = []; DB.pessoas = []; DB.pessoasOk = false; DB.repasses = []; DB.repassesOk = false; DB.repassesSiteOk = false; DB.repassesManuaisOk = false; DB.envios = []; DB.enviosOk = false; limparSensivelPE(); limparSensivelRP(); limparSensivelEV(); limparSensivelFT(); limparSensivelCB(); limparSensivelCP(); limparSensivelAC(); limparSensivelMC(); ML.length = 0; reindexar(); CARGA.quando = null; CARGA.total = 0; FATOR = null; CARREGANDO = ''; }
 
   /* ---- formatos ---- */
   const nBR = (n) => Number(n).toFixed(2).replace('.', ',');
@@ -3844,7 +3928,7 @@ const NAV = [
       case 'sc-abrir-set': irParaSetSC('anotar', id); return true;
       case 'sc-abrir-vaga': { const v = IX.vaga.get(id); fecharModal(); if (v && v.set_id) irParaSetSC('editar', v.set_id, id); return true; }
       case 'recarregar': a.disabled = true; carregarDoBanco().then(() => { toast('Dados atualizados.'); render(); }).catch((err) => { toast('Não consegui atualizar: ' + traduzErro(err)); a.disabled = false; }); return true;
-      default: return acaoLiberar(acao, a) || acaoPessoas(acao, a) || acaoAtrasos(acao, a) || acaoRepasses(acao, a) || acaoEnviosReal(acao, a) || acaoFotos(acao, a) || acaoFretesCB(acao, a) || acaoComprovantesCP(acao, a) || acaoAcessos(acao, a);
+      default: return acaoLiberar(acao, a) || acaoPessoas(acao, a) || acaoAtrasos(acao, a) || acaoRepasses(acao, a) || acaoEnviosReal(acao, a) || acaoFotos(acao, a) || acaoFretesCB(acao, a) || acaoComprovantesCP(acao, a) || acaoAcessos(acao, a) || acaoMercari(acao, a);
     }
   }
   document.addEventListener('input', (e) => { const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-sc'); if (k && t.type !== 'checkbox' && t.tagName !== 'SELECT') aoMudarCampoSC(k, t); const lb = t.getAttribute('data-lb'); if (lb && t.tagName !== 'SELECT') aoMudarFiltroLB(lb, t); const f = t.getAttribute('data-sc-campo'); if (f) { const g = t.closest('[data-sc-grupo]'); if (g) { const id = parseInt(g.getAttribute('data-sc-grupo'), 10); const L = SC.linhas[id] = SC.linhas[id] || {}; L[f] = t.value; if (L.msg) { L.msg = ''; const ruim = g.querySelector('.sc-sit .g-chip.bad'); if (ruim) { ruim.className = 'g-chip'; ruim.textContent = 'Livre'; } } } } });
@@ -5378,6 +5462,8 @@ const NAV = [
       '<div class="cs-campo"><label for="at-msg">Mensagem</label><textarea id="at-msg" rows="6" data-at="msg" data-chave="' + esc(g.chave) + '" spellcheck="true">' + esc(msg) + '</textarea></div>' +
       '<div class="cs-acoes"><button type="button" class="g-btn primario" data-acao="at-abrir-wa" data-chave="' + esc(g.chave) + '">' + WA_ICONE + 'Abrir no WhatsApp</button><button type="button" class="g-btn" data-acao="at-texto-padrao" data-chave="' + esc(g.chave) + '">Voltar ao texto padrão</button></div>' + regras + '</section>';
   }
+  /* tem um número sendo digitado numa linha da lista? Então o relógio do painel (l1_dados.js) espera, para não apagar o que a pessoa digita */
+  function digitandoNaListaAT() { return $$('#at-lista [data-at="num"]').some((el) => String(el.value || '').trim() !== ''); }
   function desenharListaAT() { atualizarSeletoresAT(); const l = $('#at-lista'); if (l) l.innerHTML = htmlListaAT(); const c = $('#at-chips'); if (c) c.innerHTML = htmlChipsAT(); }
   function desenharPainelAT() { const p = $('#at-painel'); if (p) p.innerHTML = htmlPainelAT(); }
   function desenharAT() { desenharListaAT(); desenharPainelAT(); }
@@ -5458,7 +5544,7 @@ const NAV = [
     const t = e.target; if (!t || !t.getAttribute || e.key !== 'Enter') return;
     if (t.getAttribute('data-at') === 'num') { e.preventDefault(); salvarNumeroAT(t.getAttribute('data-chave')); }
   });
-  Object.assign(window.__real, { PE, AT, listaPE, filtradosPE, gruposAT, textoPadraoAT, fmtNumero, resumoHandles, diasAtrasoVaga, limitePrazoVaga, sitVaga });   /* ganchos de leitura para os testes */
+  Object.assign(window.__real, { PE, AT, listaPE, filtradosPE, gruposAT, textoPadraoAT, fmtNumero, resumoHandles, diasAtrasoVaga, limitePrazoVaga, sitVaga, VIRADA });   /* ganchos de leitura para os testes */
 
   /* ================================================ Repasses (real, leva 2B): um item (pago ou não) passa a ser de outro @.
      O pedido é criado à mão pela ADM (na tela Repasses ou direto no claim) e o item só muda de dono quando uma ADM aprova.
@@ -8138,7 +8224,7 @@ const NAV = [
      O link que a administradora recebe aqui vale uma vez só: ele aparece numa janelinha para ela copiar e mandar à pessoa, e não fica guardado em lugar nenhum
      (nem na página, nem no registro). A ADM, quando entra, só vê e só pode o que a administradora liberou; o banco confere de novo em cada ação. */
   const API_AC = String(CFG.api || 'https://dazedcegs-backend.onrender.com').replace(/\/+$/, '');
-  /* as 13 permissões que a administradora pode dar (as mesmas chaves do banco); "Usuários e permissões" nunca é delegável */
+  /* as 14 permissões que a administradora pode dar (as mesmas chaves do banco); "Usuários e permissões" nunca é delegável */
   const PERMS_AC = [
     { grupo: 'Claims e sets', itens: [
       ['anotar_claims', 'Anotar claims', 'Anotar, editar o dono, corrigir o nome do membro e limpar vaga antes de liberar.'],
@@ -8155,7 +8241,9 @@ const NAV = [
       ['atualizar_status', 'Atualizar status das vagas', 'Mudar o status das vagas pagas na Masterlist, como "Enviado Brasil".'],
       ['liberar_pagamento', 'Liberar pagamento', 'Abrir o pagamento de claims e sets.'],
       ['prazo_multa_valor', 'Prazo, multa e valor', 'Mudar prazo, multa e valor depois que o set foi criado.'],
-      ['marcar_pago_estornar', 'Marcar pago, voltar para pendente, estornar', 'Pagamento por fora, voltar um item para pagamento pendente e estornos, sempre com motivo.']] }
+      ['marcar_pago_estornar', 'Marcar pago, voltar para pendente, estornar', 'Pagamento por fora, voltar um item para pagamento pendente e estornos, sempre com motivo.']] },
+    { grupo: 'Caixas', itens: [
+      ['mercari', 'Mercari', 'Criar e acompanhar os sets da caixa Mercari: itens e donos, link do anúncio (só as GOMs veem), fotos do anúncio e da warehouse e status. Excluir set é só da administradora.']] }
   ];
   const ROT_PERM_AC = Object.create(null);
   PERMS_AC.forEach((g) => g.itens.forEach((i) => { ROT_PERM_AC[i[0]] = i[1]; }));
@@ -8649,6 +8737,601 @@ const NAV = [
   Object.assign(window.__real, { AC, CONVITE, renovarMeuAcessoAC, textoPermAC, podeDesfazerAC, chamarServidorAC });   /* ganchos de leitura para os testes */
   Object.defineProperty(window.__real, 'permsAdm', { get() { return S.perms.adm || null; } });
   Object.defineProperty(window.__real, 'verComo', { get() { return VC ? { uid: VC.uid, nome: VC.nome } : null; } });
+
+  /* ================================================ Mercari (real, SQL 36, parte 1): a aba da caixa MERCARI no painel.
+     Cada SET é numerado sozinho (Set 1, Set 2...), tem ITENS numerados (1, 2, 3...) com o DONO de cada um (@ e nome), o LINK do anúncio, duas fotos (a do anúncio e a da warehouse) e um status:
+     Solicitado para proxy > Comprado > Chegou na warehouse > Enviado Brasil > Chegou na GOM (ou Set cancelado, que congela o set). O TOTAL DE ITENS não conta os sets cancelados.
+     Tudo passa por funções do banco (gom_mercari_*), que conferem a permissão "Mercari" (a administradora sempre tem), o código do autenticador e anotam quem fez o quê.
+     O LINK do anúncio é só das GOMs: ele só existe aqui (memória da página; some ao sair), nunca vai para o registro de ações, para o armazenamento do navegador nem para a Área do Joiner.
+     As fotos são reduzidas neste navegador (JPEG, no máximo 1600 px), enviadas para o espaço público "mercari-fotos" e anotadas pela função gom_mercari_foto_salvar.
+     Excluir um set é só da administradora (serve para limpar set de teste) e não tem desfazer. Nada aqui mexe na Área do Joiner. */
+  const MC_BUCKET = 'mercari-fotos';
+  const ST_MC = [['solicitado_proxy', 'Solicitado para proxy'], ['comprado', 'Comprado'], ['chegou_warehouse', 'Chegou na warehouse'], ['enviado_brasil', 'Enviado Brasil'], ['chegou_gom', 'Chegou na GOM']];
+  const ST_TODOS_MC = ST_MC.map((x) => x[0]).concat(['cancelado']);
+  const ROT_ST_MC = { solicitado_proxy: 'Solicitado para proxy', comprado: 'Comprado', chegou_warehouse: 'Chegou na warehouse', enviado_brasil: 'Enviado Brasil', chegou_gom: 'Chegou na GOM', cancelado: 'Set cancelado' };
+  const CLASSE_ST_MC = { solicitado_proxy: '', comprado: 'aberto', chegou_warehouse: 'violeta', enviado_brasil: 'warn', chegou_gom: 'ok', cancelado: 'bad' };
+  const ROT_FOTO_MC = { anuncio: 'Foto do anúncio', wh: 'Foto da warehouse' };
+  const HANDLE_MC = /^[a-z0-9._-]{1,40}$/;
+  const POR_PAGINA_MC = 20;
+  const MC = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'todos', busca: '', limite: POR_PAGINA_MC, ed: null, ocupado: new Map(), alvo: null, criando: false, calcOcupado: false };
+  let tBuscaMC = 0;
+  const podeMC = () => temPerm(S.sessao, 'mercari');
+  const setDoMC = (id) => ((MC.dados && MC.dados.sets) || []).find((s) => s.id === id) || null;
+  const itemDoMC = (id) => { const l = (MC.dados && MC.dados.sets) || []; for (let i = 0; i < l.length; i++) { const it = (l[i].itens || []).find((x) => x.id === id); if (it) return { set: l[i], item: it }; } return null; };
+  const itensTxtMC = (n) => plm(n, 'item', 'itens');
+  const proximoNumeroMC = () => ((MC.dados && MC.dados.sets) || []).reduce((m, s) => Math.max(m, Number(s.numero) || 0), 0) + 1;
+  const limparNomeMC = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
+  const valorMC = (id) => { const e = document.getElementById(id); return e ? String(e.value == null ? '' : e.value) : ''; };
+  /* as mensagens do banco para esta tela (algumas trocam o texto geral, que fala de set de CEG ou de repasse) */
+  const MSG_MC = {
+    mercari_cancelado: 'Este set está cancelado: nada muda nele, só o status. Para mexer, reabra o set (escolha um status).',
+    set_inexistente: 'Esse set não existe mais. A lista foi atualizada.', item_inexistente: 'Esse item não existe mais. A lista foi atualizada.',
+    itens_invalido: 'A quantidade de itens precisa ser de 1 a 50.', itens_demais: 'Um set pode ter no máximo 50 itens.',
+    ultimo_item: 'O set precisa ficar com pelo menos 1 item.', item_com_dono: 'O último item tem dono. Tire o dono dele antes de tirar o item.',
+    link_invalido: 'O link precisa começar com http:// ou https://, ter de 10 a 500 caracteres e não pode ter espaço.',
+    handle_vazio: 'Digite o @ do dono (nome sem @ não vale).', handle_invalido: 'O @ só pode ter letras, números, ponto, traço e sublinhado (até 40), sem espaços.',
+    nome_invalido: 'O nome pode ter até 80 letras, sem caracteres estranhos.', status_invalido: 'Esse status não existe. Atualize a página.',
+    tipo_invalido: 'Esse tipo de foto não existe. Atualize a página.', caminho_invalido: 'O endereço da foto não foi aceito. Tente de novo.',
+    imagem_invalida: 'A foto não foi aceita (tamanho ou dimensões fora do limite). Tente outra imagem.',
+    arquivo_inexistente: 'A foto não chegou ao espaço de imagens. Tente enviar de novo.', foto_inexistente: 'Essa foto já foi removida. A lista foi atualizada.'
+  };
+  function msgMC(r, soDona) {
+    const c = r && r.erro ? String(r.erro.message || '') : '';
+    if (c === 'sem_permissao' && soDona) return 'Só a administradora pode excluir um set.';
+    if (MSG_MC[c]) return MSG_MC[c];
+    return (r && r.msg) || 'Não foi possível concluir agora.';
+  }
+  /* o banco ainda não tem a parte da Mercari (o SQL 36 não rodou): o servidor responde que a função não existe */
+  const semBancoMC = (r) => !!(r && r.erro && (r.erro.code === 'PGRST202' || r.erro.status === 404 || /could not find the function|schema cache/i.test(String(r.erro.message || ''))));
+  function limparSensivelMC() {
+    MC.dados = null; MC.erro = ''; MC.semBanco = false; MC.token++; MC.filtro = 'todos'; MC.busca = ''; MC.limite = POR_PAGINA_MC; MC.ed = null; MC.ocupado.clear(); MC.alvo = null; MC.criando = false; MC.calcOcupado = false;
+    clearTimeout(tBuscaMC);
+  }
+  function urlFotoMC(caminho) { try { return SB.storage.from(MC_BUCKET).getPublicUrl(caminho).data.publicUrl || ''; } catch (e) { return ''; } }
+  /* o link: o mesmo que o banco confere (começa com http:// ou https://, de 10 a 500 caracteres, sem espaço nem caractere de controle). Vazio vale (= sem link). */
+  function erroLinkMC(l) {
+    const t = String(l == null ? '' : l).trim(); if (!t) return '';
+    if (t.length < 10 || t.length > 500 || !/^https?:\/\/[^\s\u0000-\u001f\u007f-\u009f]+$/i.test(t)) return MSG_MC.link_invalido;
+    return '';
+  }
+  const linkSeguroMC = (l) => /^https?:\/\/[^\s"'<>]+$/i.test(String(l || ''));
+
+  /* ---- ler do banco ---- */
+  async function lerMC() {
+    const t = ++MC.token;
+    const r = await rpc('gom_mercari_listar');
+    if (t !== MC.token) return null;      /* saiu uma leitura mais nova depois desta: só a mais nova vale (e só ela avisa) */
+    if (r.ok && r.dados && Array.isArray(r.dados.sets)) { MC.dados = r.dados; MC.erro = ''; MC.semBanco = false; if (MC.ed && !itemDoMC(MC.ed.item)) MC.ed = null; }
+    else { MC.semBanco = semBancoMC(r); MC.erro = MC.semBanco ? '' : (r.ok ? 'O banco respondeu algo que não entendi.' : (r.msg || 'Não consegui ler os sets agora.')); }
+    if ($('#mc-main')) desenharMC();
+    return r.ok && !!MC.dados && !MC.erro;
+  }
+  function ligarMercariReal() { if (!$('#mc-main')) return; lerMC(); }      /* sem a tela na página (ex.: "Sem permissão"), nem chama o banco */
+  async function atualizarMC() {
+    const ok = await lerMC(); if (ok === null) return;      /* uma leitura mais nova está a caminho: é ela que mostra o aviso */
+    toast(MC.semBanco ? 'A caixa Mercari ainda não está instalada no banco.' : (ok ? 'Lista atualizada.' : 'Não consegui atualizar agora.'));
+  }
+
+  /* ---- a tela ---- */
+  function htmlMercariReal() {
+    return '<main class="sc-main" id="mc-main"><header class="sc-cab"><div><h1>Mercari</h1><p class="sc-sub">Sets da caixa Mercari: itens numerados com o dono de cada um, o link do anúncio, a foto do anúncio, a foto da warehouse e o status. Os sets mais novos aparecem primeiro.</p></div>' +
+      '<div class="mc-cab-bts"><button type="button" class="g-btn" data-acao="mc-atualizar">Atualizar</button>' + (podeMC() ? '<button type="button" class="g-btn primario" data-acao="mc-criar">Criar set</button>' : '') + '</div></header>' +
+      '<input id="mc-arquivo" type="file" accept="image/*" data-mc="arquivo" hidden>' +
+      '<div id="mc-aviso">' + htmlAvisoMC() + '</div>' +
+      '<div id="mc-calc">' + htmlCalcMC() + '</div>' +
+      '<div id="mc-resumo">' + htmlResumoMC() + '</div>' +
+      '<div id="mc-abas">' + htmlAbasMC() + '</div>' +
+      '<div class="cs-campo" id="mc-busca-cx"' + (MC.dados ? '' : ' hidden') + '><label for="mc-busca">Buscar por set, @, nome ou status</label><input id="mc-busca" type="search" data-mc="busca" placeholder="Ex.: Set 3, @fulana ou Comprado" value="' + esc(MC.busca) + '" autocomplete="off"></div>' +
+      '<div id="mc-lista" class="rp-lista">' + htmlListaMC() + '</div></main>';
+  }
+  function htmlAvisoMC() {
+    if (MC.semBanco) return '<section class="sc-card" id="mc-semsql"><h2>A caixa Mercari ainda não está instalada no banco</h2><p style="margin:0">A parte do banco que guarda os sets da Mercari (o SQL 36) ainda não foi instalada. Depois que ela for instalada, use “Atualizar” aqui em cima.</p></section>';
+    if (!MC.dados) return '<section class="sc-card" aria-live="polite"><p style="margin:0">' + (MC.erro ? esc(MC.erro) + ' Use “Atualizar” aqui em cima. Se continuar assim, avise quem cuida do sistema.' : 'Carregando os sets…') + '</p></section>';
+    return MC.erro ? '<div class="sc-nota warn">' + esc(MC.erro) + ' Estes dados podem estar desatualizados: use “Atualizar”.</div>' : '<div class="sc-nota">O link do anúncio só aparece aqui, no painel das GOMs: ele não vai para o site dos joiners nem para o registro de ações.</div>';
+  }
+  function htmlResumoMC() {
+    const d = MC.dados; if (!d) return '';
+    const ativos = (Number(d.total_sets) || 0) - (Number(d.sets_cancelados) || 0);
+    const chip = (n, t) => '<div class="at-chip"><strong>' + esc(milhar(Number(n) || 0)) + '</strong><span>' + esc(t) + '</span></div>';
+    return '<div class="at-chips" aria-label="Resumo da Mercari">' + chip(d.total_itens, 'Total de itens (sem os sets cancelados)') + chip(ativos, plm(ativos, 'set ativo', 'sets ativos').replace(/^[\d.]+ /, '')) +
+      chip(d.itens_sem_dono, 'Itens sem dono (sem os sets cancelados)') + chip(d.sets_cancelados, plm(Number(d.sets_cancelados) || 0, 'set cancelado', 'sets cancelados').replace(/^[\d.]+ /, '')) + '</div>';
+  }
+  function contagemMC() {
+    const c = { todos: 0 }; ST_TODOS_MC.forEach((k) => { c[k] = 0; });
+    ((MC.dados && MC.dados.sets) || []).forEach((s) => { c.todos += 1; if (c[s.status] != null) c[s.status] += 1; });
+    return c;
+  }
+  function htmlAbasMC() {
+    if (!MC.dados) return '';
+    const c = contagemMC(); const abas = [['todos', 'Todos']].concat(ST_TODOS_MC.map((k) => [k, ROT_ST_MC[k]]));
+    return '<div class="sc-modo" role="group" aria-label="Filtrar por status">' + abas.map((a) => '<button type="button" class="sc-modo-bt" data-acao="mc-aba" data-aba="' + a[0] + '" aria-pressed="' + (MC.filtro === a[0] ? 'true' : 'false') + '">' + esc(a[1]) + ' (' + (c[a[0]] || 0) + ')</button>').join('') + '</div>';
+  }
+  function textoBuscaMC(s) {
+    const donos = (s.itens || []).map((i) => [i.dono_handle, i.dono_nome].join(' ')).join(' ');
+    return semAcento(['set', s.numero, 'set ' + s.numero, ROT_ST_MC[s.status] || '', donos].join(' '));
+  }
+  function filtradosMC() {
+    if (!MC.dados) return [];
+    let q = semAcento(MC.busca).trim(); if (q.charAt(0) === '@') q = q.slice(1).trim();
+    const l = (MC.dados.sets || []).filter((s) => MC.filtro === 'todos' || s.status === MC.filtro).sort((a, b) => b.numero - a.numero);
+    return q ? l.filter((s) => textoBuscaMC(s).indexOf(q) >= 0) : l;
+  }
+  function htmlListaMC() {
+    if (!MC.dados) return '';
+    const todos = filtradosMC(); const mostrar = todos.slice(0, MC.limite);
+    if (!todos.length) {
+      const total = (MC.dados.sets || []).length;
+      const txt = !total ? 'Ainda não há nenhum set da Mercari.' + (podeMC() ? ' Use “Criar set” para começar.' : '') : 'Nenhum set encontrado com esse filtro ou essa busca.';
+      return '<section class="sc-card"><p class="g-muted" style="margin:0">' + esc(txt) + '</p></section>';
+    }
+    return mostrar.map(htmlSetMC).join('') + (todos.length > mostrar.length ? '<button type="button" class="g-btn" data-acao="mc-mais">Mostrar mais (' + (todos.length - mostrar.length) + ')</button>' : '');
+  }
+  function desenharMC() {
+    const set = (id, h) => { const e = document.getElementById(id); if (e) e.innerHTML = h; };
+    set('mc-aviso', htmlAvisoMC()); set('mc-calc', htmlCalcMC()); set('mc-resumo', htmlResumoMC()); set('mc-abas', htmlAbasMC());
+    const cx = $('#mc-busca-cx'); if (cx) cx.hidden = !MC.dados;
+    desenharListaMC();
+  }
+  function desenharListaMC() { const l = $('#mc-lista'); if (l) l.innerHTML = htmlListaMC(); }
+  function desenharSetMC(id) {
+    const el = document.getElementById('mc-set-' + id); if (!el) return;
+    const s = setDoMC(id); if (!s) { el.remove(); return; }
+    el.outerHTML = htmlSetMC(s);
+  }
+
+  /* ---- o cartão de cada set ---- */
+  function htmlSetMC(s) {
+    const canc = s.status === 'cancelado'; const ocu = MC.ocupado.get(s.id); const dis = ocu ? ' disabled' : ''; const itens = s.itens || [];
+    const sem = itens.filter((i) => !i.dono_handle).length; const pos = ST_MC.findIndex((x) => x[0] === s.status);
+    const chips = '<span class="g-chip' + (CLASSE_ST_MC[s.status] ? ' ' + CLASSE_ST_MC[s.status] : '') + '">' + esc(ROT_ST_MC[s.status] || s.status) + '</span><span class="g-chip">' + esc(itensTxtMC(itens.length)) + '</span>' +
+      (sem ? '<span class="g-chip warn">' + esc(sem + ' sem dono') + '</span>' : '');
+    const meta = 'Criado ' + esc(quandoRel(s.criado_em)) + (s.status_nome ? ' · Status mudou ' + esc(quandoRel(s.status_em)) + ', por ' + esc(s.status_nome) : '');
+    const passos = '<div class="mc-passos" role="group" aria-label="Status do Set ' + s.numero + '">' + ST_MC.map((x, i) =>
+      '<button type="button" class="sc-modo-bt mc-passo' + (pos >= 0 && i < pos ? ' feita' : '') + '" data-acao="mc-status" data-id="' + s.id + '" data-st="' + x[0] + '" aria-pressed="' + (x[0] === s.status ? 'true' : 'false') + '"' + dis + '>' + esc(x[1]) + '</button>').join('') +
+      (canc ? '' : '<button type="button" class="g-btn cb-perigo" data-acao="mc-cancelar" data-id="' + s.id + '"' + dis + '>Cancelar set</button>') + '</div>';
+    const avisoCanc = canc ? '<div class="sc-nota warn">Set cancelado: nada muda nele (itens, donos, link e fotos). Para reabrir, escolha um status acima.' + (MC.dados && MC.dados.pode_excluir ? '' : '') + '</div>' : '';
+    return '<section class="sc-card rp-card mc-set' + (canc ? ' mc-cancelado' : '') + '" id="mc-set-' + s.id + '" aria-label="Set ' + s.numero + '">' +
+      '<div class="mc-set-cab"><div><h2>Set ' + s.numero + '</h2><div class="ml-meta">' + meta + '</div></div><div class="mc-set-chips">' + chips + '</div></div>' +
+      (ocu ? '<p class="ml-meta mc-ocupado" role="status" aria-live="polite">' + esc(ocu) + '</p>' : '') +
+      passos + avisoCanc + htmlLinkMC(s, canc, dis) + htmlFotosMC(s, canc, dis) + htmlItensMC(s, canc, dis) + htmlAcoesMC(s, canc, dis) + '</section>';
+  }
+  function htmlLinkMC(s, canc, dis) {
+    const l = s.link ? String(s.link) : '';
+    const txt = l ? (linkSeguroMC(l) ? '<a class="g-link" href="' + esc(l) + '" target="_blank" rel="noopener noreferrer">' + esc(l) + '</a>' : esc(l)) : '<span class="g-muted">Sem link ainda.</span>';
+    const bts = canc ? '' : (l ? '<button type="button" class="sc-mini" data-acao="mc-link" data-id="' + s.id + '"' + dis + '>Trocar link</button><button type="button" class="sc-mini cb-perigo" data-acao="mc-link-tirar" data-id="' + s.id + '"' + dis + '>Tirar link</button>'
+      : '<button type="button" class="sc-mini" data-acao="mc-link" data-id="' + s.id + '"' + dis + '>Colocar link</button>');
+    return '<div class="mc-link"><span class="mc-rot">Link do anúncio</span><span class="mc-link-txt">' + txt + '</span><span class="mc-acoes">' + bts + '</span></div>';
+  }
+  function htmlFotoMC(s, tipo, canc, dis) {
+    const f = s.fotos && s.fotos[tipo] ? s.fotos[tipo] : null; const rot = ROT_FOTO_MC[tipo]; const url = f ? urlFotoMC(f.caminho) : '';
+    const img = f && url ? '<a href="' + esc(url) + '" target="_blank" rel="noopener noreferrer" aria-label="Abrir a ' + esc(rot.toLowerCase()) + ' do Set ' + s.numero + ' em tamanho grande"><img src="' + esc(url) + '" alt="' + esc(rot + ' do Set ' + s.numero) + '" loading="lazy" decoding="async"></a>' : '<span>Sem foto</span>';
+    const d = f ? new Date(f.atualizado_em) : null;
+    const meta = f ? '<span class="ml-meta">' + (d && !isNaN(d) ? 'Enviada em ' + esc(momentoBR(f.atualizado_em)) + ' · ' : '') + esc((Number(f.largura) || 0) + '×' + (Number(f.altura) || 0) + ' · ' + kbFT(f.bytes)) + '</span>' : '<span class="ml-meta">Ainda não enviada.</span>';
+    const bts = canc ? '' : '<span class="mc-acoes"><button type="button" class="sc-mini" data-acao="mc-foto" data-id="' + s.id + '" data-tipo="' + tipo + '"' + dis + '>' + (f ? 'Trocar foto' : 'Enviar foto') + '</button>' +
+      (f ? '<button type="button" class="sc-mini cb-perigo" data-acao="mc-foto-rem" data-id="' + s.id + '" data-tipo="' + tipo + '"' + dis + '>Remover</button>' : '') + '</span>';
+    return '<div class="mc-foto" data-tipo="' + tipo + '"><div class="mc-foto-img">' + img + '</div><div class="mc-foto-info"><span class="mc-rot">' + esc(rot) + '</span>' + meta + bts + '</div></div>';
+  }
+  const htmlFotosMC = (s, canc, dis) => '<div class="mc-fotos">' + htmlFotoMC(s, 'anuncio', canc, dis) + htmlFotoMC(s, 'wh', canc, dis) + '</div>';
+  function htmlItensMC(s, canc, dis) {
+    const itens = s.itens || [];
+    return '<div><div class="mc-rot" style="margin-bottom:8px">Itens (' + itens.length + ') e donos</div><div class="mc-itens" role="list">' + itens.map((it) => htmlItemMC(s, it, canc, dis)).join('') + '</div></div>';
+  }
+  function htmlItemMC(s, it, canc, dis) {
+    const editando = !!MC.ed && MC.ed.item === it.id && !canc;
+    let corpo;
+    if (editando) {
+      corpo = '<div class="mc-ed"><div class="cs-campo"><label for="mc-ed-h">@ do dono</label><input id="mc-ed-h" type="text" data-mc="ed-h" maxlength="41" placeholder="@fulana" autocomplete="off" value="' + esc(MC.ed.h) + '"' + dis + '></div>' +
+        '<div class="cs-campo"><label for="mc-ed-n">Nome (opcional)</label><input id="mc-ed-n" type="text" data-mc="ed-n" maxlength="80" autocomplete="off" value="' + esc(MC.ed.n) + '"' + dis + '></div>' +
+        '<p class="ml-meta" id="mc-ed-dica" style="margin:0">' + esc(dicaDonoMC(MC.ed.h)) + '</p><p class="g-erro" id="mc-ed-erro" role="alert" hidden></p>' +
+        '<span class="mc-acoes"><button type="button" class="sc-mini mc-ok" data-acao="mc-dono-salvar"' + dis + '>Salvar</button><button type="button" class="sc-mini" data-acao="mc-dono-cancelar"' + dis + '>Cancelar</button>' +
+        (it.dono_handle ? '<button type="button" class="sc-mini cb-perigo" data-acao="mc-dono-tirar" data-id="' + it.id + '"' + dis + '>Tirar dono</button>' : '') + '</span></div>';
+    } else {
+      const dono = it.dono_handle ? '<strong>@' + esc(it.dono_handle) + '</strong>' + (it.dono_nome ? ' <span class="ml-meta">' + esc(it.dono_nome) + '</span>' : '') : '<span class="g-chip warn">sem dono</span>';
+      corpo = '<div>' + dono + '</div>' + (canc ? '' : '<span class="mc-acoes"><button type="button" class="sc-mini" data-acao="mc-dono" data-id="' + it.id + '"' + dis + '>' + (it.dono_handle ? 'Trocar dono' : 'Colocar dono') + '</button></span>');
+    }
+    return '<div class="mc-item" role="listitem" id="mc-it-' + it.id + '"><span class="mc-n" aria-label="Item ' + it.numero + '">' + it.numero + '</span><div class="mc-dono">' + corpo + '</div></div>';
+  }
+  function htmlAcoesMC(s, canc, dis) {
+    const itens = s.itens || []; const ultimo = itens.length ? itens[itens.length - 1] : null; const pode = !!MC.dados && MC.dados.pode_excluir === true && !VC;
+    const razaoTirar = itens.length <= 1 ? 'O set precisa ter pelo menos 1 item.' : (ultimo && ultimo.dono_handle ? 'O último item tem dono: tire o dono dele antes.' : '');
+    const cheio = itens.length >= 50;
+    const edicao = canc ? '' : '<button type="button" class="sc-mini" data-acao="mc-item-add" data-id="' + s.id + '"' + (cheio ? ' disabled title="O set já tem 50 itens."' : dis) + '>Acrescentar itens</button>' +
+      '<button type="button" class="sc-mini" data-acao="mc-item-rem" data-id="' + s.id + '"' + (razaoTirar ? ' disabled title="' + esc(razaoTirar) + '"' : dis) + '>Tirar o último item</button>' +
+      '<button type="button" class="sc-mini" data-acao="mc-dono-todos" data-id="' + s.id + '"' + dis + '>Mesmo dono em todos os itens</button>';
+    const excluir = pode ? '<button type="button" class="sc-mini cb-perigo" data-acao="mc-excluir" data-id="' + s.id + '"' + dis + '>Excluir set (só a administradora)</button>' : '';
+    return edicao || excluir ? '<div class="mc-acoes mc-acoes-set">' + edicao + excluir + '</div>' : '';
+  }
+
+  /* ---- uma chamada ao banco por set, uma de cada vez (o cartão fica travado enquanto espera) ---- */
+  async function chamarMC(sid, nome, args, txt) {
+    if (VC) { toast(MSG_RPC.ver_como); return null; }
+    if (sid) { if (MC.ocupado.has(sid)) return null; MC.ocupado.set(sid, txt || 'Salvando…'); desenharSetMC(sid); }
+    let r;
+    try { r = await rpc(nome, args); } finally { if (sid) { MC.ocupado.delete(sid); } }
+    return r;
+  }
+  const erroModalMC = (t) => { const e = $('#mc-m-erro'); if (e) { e.textContent = t; e.hidden = false; } else toast(t); };
+  const travarOkMC = (on) => { const b = $('.fundo-modal .g-btn.primario'); if (b) b.disabled = !!on; };
+  async function depoisMC(txtOk, sid) {
+    const lido = await lerMC(); if (sid) desenharSetMC(sid);
+    toast(lido !== false ? txtOk : txtOk + ' Não consegui atualizar a tela: use “Atualizar”.');      /* null = uma leitura mais nova cuida da tela */
+  }
+  async function falhouMC(r, soDona) { const t = msgMC(r, soDona); if ($('#mc-m-erro')) erroModalMC(t); else toast(t); await lerMC(); }
+
+  /* ---- A CALCULADORA NO SITE (SQL 36): o botão que liga e desliga o cartão "Mercari Japão" da página Calculadoras do site ----
+         Desligada é o normal enquanto a caixa Mercari não abriu: o cartão aparece como "Em breve" e a calculadora não abre. Ligada, o cartão vira "Disponível".
+         Quem decide é o servidor do site: ele pergunta ao banco e guarda a resposta por 8 segundos; a página do site confere de 1 em 1 minuto (e ao voltar para a aba).
+         Se o banco não trouxe o estado (parte do banco mais antiga), o cartão simplesmente não aparece. */
+  function normCalcMC(c) {
+    if (!c || typeof c !== 'object' || typeof c.ligada !== 'boolean') return null;
+    return { ligada: c.ligada, desde: typeof c.desde === 'string' ? c.desde : '', por: typeof c.por === 'string' ? c.por : '' };
+  }
+  function htmlCalcMC() {
+    const c = normCalcMC(MC.dados && MC.dados.calculadora); if (!c) return '';
+    const quando = c.desde ? momentoBR(c.desde) : '';
+    const meta = (c.ligada ? 'Ligada' : 'Desligada') + (quando ? ' desde ' + quando : '') + (c.por ? ', por ' + c.por : '') + '.';
+    const texto = c.ligada
+      ? 'Na página Calculadoras do site, o cartão "Mercari Japão" aparece como "Disponível" e qualquer pessoa pode abrir a calculadora. Se precisar fechar de novo, desligue aqui.'
+      : 'Na página Calculadoras do site, o cartão "Mercari Japão" aparece como "Em breve" e a calculadora não abre. Quando a caixa Mercari abrir, ligue aqui.';
+    const acao = podeMC()
+      ? '<div class="rp-acoes"><button type="button" class="g-btn' + (c.ligada ? '' : ' primario') + '" data-acao="mc-calc" data-valor="' + (c.ligada ? '0' : '1') + '"' + (MC.calcOcupado ? ' disabled' : '') + '>' + (MC.calcOcupado ? 'Salvando…' : (c.ligada ? 'Desligar calculadora' : 'Ligar calculadora')) + '</button></div>'
+      : '';
+    return '<section class="sc-card mc-calc" aria-label="Calculadora da Mercari no site"><div class="rp-topo"><div><h2>Calculadora no site</h2><div class="ml-meta">' + esc(meta) + '</div></div>' +
+      '<div class="rp-chips"><span class="g-chip' + (c.ligada ? ' ok' : '') + '">' + (c.ligada ? 'Ligada' : 'Desligada') + '</span></div></div>' +
+      '<p style="margin:0">' + esc(texto) + '</p>' + acao +
+      '<p class="ml-meta" style="margin:0">Quem abrir a página agora vê a mudança em alguns segundos; quem já está com a página aberta, em cerca de 1 minuto. A mudança fica registrada, com quem fez e quando.</p></section>';
+  }
+  function desenharCalcMC() { const el = $('#mc-calc'); if (el) el.innerHTML = htmlCalcMC(); }
+  function pedirCalcMC(ligar) {
+    if (!normCalcMC(MC.dados && MC.dados.calculadora) || !podeMC() || MC.calcOcupado) return;
+    abrirModal('<h2>' + (ligar ? 'Ligar a calculadora da Mercari no site?' : 'Desligar a calculadora da Mercari no site?') + '</h2>' +
+      '<p style="margin:0">' + (ligar
+        ? 'A partir de agora, o cartão "Mercari Japão" da página Calculadoras do site passa de "Em breve" para "Disponível", e qualquer pessoa que abrir a página poderá usar a calculadora. Confirme só se a caixa Mercari já abriu.'
+        : 'O cartão "Mercari Japão" da página Calculadoras do site volta a mostrar "Em breve" e a calculadora deixa de abrir. Para quem está com ela aberta, o cartão fecha em cerca de 1 minuto e o valor digitado é apagado.') + '</p>' +
+      '<div class="sc-nota">Quem abrir a página agora vê a mudança em alguns segundos; quem já está com a página aberta, em cerca de 1 minuto. A mudança fica registrada, com quem fez e quando.</div>' +
+      '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-calc-ok" data-valor="' + (ligar ? '1' : '0') + '">' + (ligar ? 'Ligar calculadora' : 'Desligar calculadora') + '</button></div>');
+  }
+  async function mudarCalcMC(ligar) {
+    if (!podeMC() || MC.calcOcupado) return;
+    MC.calcOcupado = true; travarOkMC(true); desenharCalcMC();
+    let r;
+    try { r = await chamarMC(0, 'gom_mercari_calc_mudar', { p_ligada: ligar }); } finally { MC.calcOcupado = false; }
+    if (!r) { travarOkMC(false); desenharCalcMC(); return; }
+    if (!r.ok) { travarOkMC(false); desenharCalcMC(); return falhouMC(r); }
+    const novo = normCalcMC(r.dados);
+    if (!novo) { travarOkMC(false); desenharCalcMC(); erroModalMC('Não consegui confirmar a mudança. Use “Atualizar” aqui em cima e confira o cartão.'); await lerMC(); return; }
+    fecharModal();
+    if (MC.dados) MC.dados.calculadora = novo;
+    desenharCalcMC();
+    await depoisMC(r.dados.mudou === true
+      ? (novo.ligada ? 'Calculadora da Mercari ligada no site. Quem abrir a página vê o cartão "Disponível" em alguns segundos; quem já está com ela aberta, em cerca de 1 minuto.'
+        : 'Calculadora da Mercari desligada no site. O cartão volta a mostrar "Em breve" em alguns segundos; para quem já está com a página aberta, em cerca de 1 minuto.')
+      : 'Já estava ' + (novo.ligada ? 'ligada' : 'desligada') + ' (outra pessoa mudou antes). Atualizei o cartão.');
+  }
+
+  /* ---- criar o próximo set ---- */
+  function abrirCriarMC() {
+    if (!podeMC()) return toast(MSG_RPC.sem_permissao);
+    abrirModal('<h2>Criar set da Mercari</h2><p class="ml-meta" style="margin:0">O número é automático: este será o <strong id="mc-c-prox">Set ' + proximoNumeroMC() + '</strong>.</p>' +
+      '<div class="cs-campo"><label for="mc-c-qtd">Quantos itens tem o set? (de 1 a 50)</label><input id="mc-c-qtd" type="number" min="1" max="50" step="1" value="1" inputmode="numeric" data-mc="m"></div>' +
+      '<div class="cs-campo"><label for="mc-c-h">@ do dono (se todos os itens são da mesma pessoa; pode deixar vazio)</label><input id="mc-c-h" type="text" maxlength="41" placeholder="@fulana" autocomplete="off" data-mc="m"></div>' +
+      '<div class="cs-campo"><label for="mc-c-n">Nome do dono (opcional)</label><input id="mc-c-n" type="text" maxlength="80" autocomplete="off" data-mc="m"></div>' +
+      '<div class="cs-campo"><label for="mc-c-link">Link do anúncio (opcional; só as GOMs veem)</label><input id="mc-c-link" type="text" maxlength="500" placeholder="https://…" autocomplete="off" data-mc="m"></div>' +
+      '<p class="ml-meta" style="margin:0">Depois dá para trocar o dono item por item, colocar fotos e mudar o status.</p>' +
+      '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-criar-ok">Criar set</button></div>');
+    lerMC().then(() => { const e = $('#mc-c-prox'); if (e) e.textContent = 'Set ' + proximoNumeroMC(); });   /* outra GOM pode ter criado set: confere o número com o banco */
+  }
+  function lerDonoModalMC(idH, idN) {
+    const h = normHandleSC(valorMC(idH)); const n = limparNomeMC(valorMC(idN));
+    if (!h && n) return { erro: MSG_MC.handle_vazio };
+    if (h && !HANDLE_MC.test(h)) return { erro: MSG_MC.handle_invalido };
+    if (n.length > 80 || /[\u0000-\u001f\u007f-\u009f]/.test(n)) return { erro: MSG_MC.nome_invalido };
+    return { h, n };
+  }
+  async function criarOkMC() {
+    if (MC.criando || !podeMC()) return;
+    const qtdTxt = valorMC('mc-c-qtd').trim(); const qtd = /^\d{1,2}$/.test(qtdTxt) ? parseInt(qtdTxt, 10) : 0;
+    if (qtd < 1 || qtd > 50) return erroModalMC(MSG_MC.itens_invalido);
+    const d = lerDonoModalMC('mc-c-h', 'mc-c-n'); if (d.erro) return erroModalMC(d.erro);
+    const link = valorMC('mc-c-link').trim(); const el = erroLinkMC(link); if (el) return erroModalMC(el);
+    MC.criando = true; travarOkMC(true);
+    let r;
+    try { r = await chamarMC(0, 'gom_mercari_criar_set', { p_itens: qtd, p_dono_handle: d.h || null, p_dono_nome: d.n || null, p_link: link || null }); } finally { MC.criando = false; }
+    if (!r) { travarOkMC(false); return; }
+    if (!r.ok) { travarOkMC(false); return falhouMC(r); }
+    fecharModal(); MC.filtro = 'todos'; MC.busca = ''; const b = $('#mc-busca'); if (b) b.value = '';
+    const x = r.dados || {};
+    await depoisMC('Set ' + x.numero + ' criado com ' + itensTxtMC(x.itens || qtd) + '.');
+    const c = document.getElementById('mc-set-' + x.id); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'start' });
+  }
+
+  /* ---- o status do set ---- */
+  function pedirStatusMC(id, st) {
+    const s = setDoMC(id); if (!s || ST_MC.every((x) => x[0] !== st) || s.status === st) return;
+    if (s.status === 'cancelado') {
+      return abrirModal('<h2>Reabrir o Set ' + s.numero + '?</h2><p style="margin:0">O set cancelado volta como <strong>' + esc(ROT_ST_MC[st]) + '</strong>, e os itens voltam a contar no TOTAL DE ITENS.</p>' +
+        '<ul class="at-regras"><li>Itens, donos, link e fotos voltam a poder mudar.</li></ul>' +
+        '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-status-ok" data-id="' + id + '" data-st="' + st + '">Reabrir</button></div>');
+    }
+    mudarStatusMC(id, st);
+  }
+  async function mudarStatusMC(id, st) {
+    const s = setDoMC(id); if (!s) { fecharModal(); return; } const num = s.numero;
+    travarOkMC(true);
+    const r = await chamarMC(id, 'gom_mercari_set_status', { p_set: id, p_status: st }, 'Mudando o status…');
+    if (!r) { travarOkMC(false); return; }
+    if (!r.ok) { travarOkMC(false); return falhouMC(r); }
+    fecharModal();
+    await depoisMC((r.dados && r.dados.mudou === false) ? 'O Set ' + num + ' já estava com esse status.' : 'Set ' + num + ': ' + ROT_ST_MC[st] + '.', id);
+  }
+  function pedirCancelarMC(id) {
+    const s = setDoMC(id); if (!s || s.status === 'cancelado') return;
+    const n = (s.itens || []).length; const donos = Array.from(new Set((s.itens || []).map((i) => i.dono_handle).filter(Boolean)));
+    abrirModal('<h2>Cancelar o Set ' + s.numero + '?</h2><p style="margin:0">Set com ' + esc(itensTxtMC(n)) + (donos.length ? ' (donos: ' + esc(donos.slice(0, 6).map((h) => '@' + h).join(', ') + (donos.length > 6 ? ' e mais ' + (donos.length - 6) : '')) + ')' : '') + ', hoje em <strong>' + esc(ROT_ST_MC[s.status] || s.status) + '</strong>.</p>' +
+      '<ul class="at-regras"><li>O set fica congelado: não dá para mudar itens, donos, link nem fotos.</li><li>Os itens do set saem do TOTAL DE ITENS.</li><li>Dá para reabrir depois, escolhendo um status.</li></ul>' +
+      '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-cancelar-ok" data-id="' + id + '">Cancelar set</button></div>');
+  }
+
+  /* ---- o link do anúncio ---- */
+  function abrirLinkMC(id) {
+    const s = setDoMC(id); if (!s) return; if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    abrirModal('<h2>' + (s.link ? 'Trocar' : 'Colocar') + ' o link do Set ' + s.numero + '</h2>' +
+      '<div class="cs-campo"><label for="mc-l-inp">Link do anúncio da Mercari</label><input id="mc-l-inp" type="text" maxlength="500" placeholder="https://…" autocomplete="off" data-mc="m" value="' + esc(s.link || '') + '"></div>' +
+      '<p class="ml-meta" style="margin:0">Só as GOMs veem este link. Ele não vai para o site dos joiners nem para o registro de ações.</p>' +
+      '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-link-ok" data-id="' + id + '">Salvar link</button></div>');
+  }
+  async function salvarLinkMC(id) {
+    const s = setDoMC(id); if (!s) return fecharModal(); const l = valorMC('mc-l-inp').trim();
+    if (!l) return erroModalMC('Digite o link. Para tirar o link do set, use “Tirar link”.');
+    const e = erroLinkMC(l); if (e) return erroModalMC(e);
+    if (l === s.link) { fecharModal(); return toast('Esse já é o link do Set ' + s.numero + '.'); }
+    const num = s.numero; const tinha = !!s.link; travarOkMC(true);
+    const r = await chamarMC(id, 'gom_mercari_set_link', { p_set: id, p_link: l }, 'Salvando o link…');
+    if (!r) { travarOkMC(false); return; }
+    if (!r.ok) { travarOkMC(false); return falhouMC(r); }
+    fecharModal(); await depoisMC('Link do Set ' + num + (tinha ? ' trocado.' : ' guardado.'), id);
+  }
+  function pedirTirarLinkMC(id) {
+    const s = setDoMC(id); if (!s || !s.link) return; if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    abrirModal('<h2>Tirar o link do Set ' + s.numero + '?</h2><p style="margin:0">O link sai do set e não fica guardado em nenhum lugar. Dá para colocar um link depois.</p>' +
+      '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-link-tirar-ok" data-id="' + id + '">Tirar link</button></div>');
+  }
+  async function tirarLinkMC(id) {
+    const s = setDoMC(id); if (!s) return fecharModal(); const num = s.numero; travarOkMC(true);
+    const r = await chamarMC(id, 'gom_mercari_set_link', { p_set: id, p_link: '' }, 'Tirando o link…');
+    if (!r) { travarOkMC(false); return; }
+    if (!r.ok) { travarOkMC(false); return falhouMC(r); }
+    fecharModal(); await depoisMC('Link do Set ' + num + ' tirado.', id);
+  }
+
+  /* ---- o dono de cada item (a edição abre no próprio item) ---- */
+  function dicaDonoMC(h) {
+    const hh = normHandleSC(h); if (!hh) return '';
+    if (!HANDLE_MC.test(hh)) return 'O @ só pode ter letras, números, ponto, traço e sublinhado.';
+    const p = DB.pessoasOk ? IX.pessoaPorHandle.get(hh) : null;
+    if (p) return 'Cadastro encontrado: ' + (p.nome || '') + (p.handle && p.handle !== hh ? ' (o @ atual é @' + p.handle + ')' : '') + '.';
+    return DB.pessoasOk ? 'Este @ ainda não tem cadastro em Cadastros Joiners. Pode salvar assim.' : '';
+  }
+  function abrirDonoMC(itemId) {
+    const x = itemDoMC(itemId); if (!x) return; if (x.set.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    const antes = MC.ed ? MC.ed.set : 0;
+    MC.ed = { item: itemId, set: x.set.id, h: x.item.dono_handle ? '@' + x.item.dono_handle : '', n: x.item.dono_nome || '' };
+    if (antes && antes !== x.set.id) desenharSetMC(antes);
+    desenharSetMC(x.set.id); const f = $('#mc-ed-h'); if (f) { f.focus(); try { f.select(); } catch (e) { /* ignora */ } }
+  }
+  function cancelarDonoMC() { const e = MC.ed; MC.ed = null; if (e) desenharSetMC(e.set); }
+  const erroEdMC = (t) => { const e = $('#mc-ed-erro'); if (e) { e.textContent = t; e.hidden = false; } else toast(t); };
+  async function salvarDonoMC(tirar) {
+    const e = MC.ed; if (!e) return; const x = itemDoMC(e.item); if (!x) { MC.ed = null; return toast(MSG_MC.item_inexistente); }
+    const h = tirar ? '' : normHandleSC(e.h); const n = tirar ? '' : limparNomeMC(e.n);
+    if (!tirar) {
+      if (!h && n) return erroEdMC(MSG_MC.handle_vazio);
+      if (h && !HANDLE_MC.test(h)) return erroEdMC(MSG_MC.handle_invalido);
+      if (n.length > 80 || /[\u0000-\u001f\u007f-\u009f]/.test(n)) return erroEdMC(MSG_MC.nome_invalido);
+    }
+    const sid = x.set.id; const num = x.set.numero; const nItem = x.item.numero;
+    const r = await chamarMC(sid, 'gom_mercari_item_dono', { p_item: e.item, p_handle: h, p_nome: n }, 'Salvando o dono…');
+    if (!r) return;
+    if (!r.ok) { MC.ed = null; await falhouMC(r); desenharSetMC(sid); return; }
+    MC.ed = null;
+    const mudou = !r.dados || r.dados.mudou !== false;
+    await depoisMC(!mudou ? 'Nada mudou no item ' + nItem + ' do Set ' + num + '.' : (h ? 'Item ' + nItem + ' do Set ' + num + ': dono @' + h + '.' : 'Item ' + nItem + ' do Set ' + num + ': dono tirado.'), sid);
+  }
+  function abrirDonoTodosMC(id) {
+    const s = setDoMC(id); if (!s) return; if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    const n = (s.itens || []).length;
+    abrirModal('<h2>Mesmo dono em todos os itens do Set ' + s.numero + '</h2><p style="margin:0">Vale para os ' + esc(itensTxtMC(n)) + ' do set, inclusive os que já têm outro dono.</p>' +
+      '<div class="cs-campo"><label for="mc-t-h">@ do dono</label><input id="mc-t-h" type="text" maxlength="41" placeholder="@fulana" autocomplete="off" data-mc="m"></div>' +
+      '<div class="cs-campo"><label for="mc-t-n">Nome do dono (opcional)</label><input id="mc-t-n" type="text" maxlength="80" autocomplete="off" data-mc="m"></div>' +
+      '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-dono-todos-ok" data-id="' + id + '">Colocar em todos</button></div>');
+  }
+  async function donoTodosOkMC(id) {
+    const s = setDoMC(id); if (!s) return fecharModal(); const d = lerDonoModalMC('mc-t-h', 'mc-t-n');
+    if (d.erro) return erroModalMC(d.erro); if (!d.h) return erroModalMC(MSG_MC.handle_vazio);
+    const num = s.numero; travarOkMC(true);
+    const r = await chamarMC(id, 'gom_mercari_set_dono_todos', { p_set: id, p_handle: d.h, p_nome: d.n }, 'Salvando os donos…');
+    if (!r) { travarOkMC(false); return; }
+    if (!r.ok) { travarOkMC(false); return falhouMC(r); }
+    fecharModal(); MC.ed = null;
+    const q = r.dados && Number(r.dados.itens) || 0;
+    await depoisMC(r.dados && r.dados.mudou === false ? 'Todos os itens do Set ' + num + ' já eram de @' + d.h + '.' : 'Set ' + num + ': @' + d.h + ' é dono de ' + itensTxtMC(q) + '.', id);
+  }
+
+  /* ---- acrescentar e tirar itens ---- */
+  function abrirAcrescentarMC(id) {
+    const s = setDoMC(id); if (!s) return; if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    const n = (s.itens || []).length; const cabe = 50 - n; if (cabe < 1) return toast(MSG_MC.itens_demais);
+    abrirModal('<h2>Acrescentar itens no Set ' + s.numero + '</h2><p style="margin:0">Hoje o set tem ' + esc(itensTxtMC(n)) + '. Os novos itens entram no fim, sem dono (cabem mais ' + cabe + ').</p>' +
+      '<div class="cs-campo"><label for="mc-a-qtd">Quantos itens acrescentar?</label><input id="mc-a-qtd" type="number" min="1" max="' + cabe + '" step="1" value="1" inputmode="numeric" data-mc="m"></div>' +
+      '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-item-add-ok" data-id="' + id + '">Acrescentar</button></div>');
+  }
+  async function acrescentarOkMC(id) {
+    const s = setDoMC(id); if (!s) return fecharModal(); const n = (s.itens || []).length; const t = valorMC('mc-a-qtd').trim(); const q = /^\d{1,2}$/.test(t) ? parseInt(t, 10) : 0;
+    if (q < 1 || q > 50) return erroModalMC(MSG_MC.itens_invalido); if (n + q > 50) return erroModalMC(MSG_MC.itens_demais);
+    const num = s.numero; travarOkMC(true);
+    const r = await chamarMC(id, 'gom_mercari_item_adicionar', { p_set: id, p_qtd: q }, 'Acrescentando…');
+    if (!r) { travarOkMC(false); return; }
+    if (!r.ok) { travarOkMC(false); return falhouMC(r); }
+    fecharModal(); await depoisMC('Set ' + num + ': agora ' + (((r.dados && r.dados.itens) || n + q) === 1 ? 'é 1 item' : 'são ' + ((r.dados && r.dados.itens) || n + q) + ' itens') + '.', id);
+  }
+  function pedirTirarUltimoMC(id) {
+    const s = setDoMC(id); if (!s) return; if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    const itens = s.itens || []; const u = itens[itens.length - 1];
+    if (itens.length <= 1) return toast(MSG_MC.ultimo_item); if (u && u.dono_handle) return toast(MSG_MC.item_com_dono);
+    abrirModal('<h2>Tirar o último item do Set ' + s.numero + '?</h2><p style="margin:0">O item <strong>' + (u ? u.numero : '') + '</strong> está sem dono. Os outros itens continuam com os mesmos números (o set fica com ' + esc(itensTxtMC(itens.length - 1)) + ').</p>' +
+      '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-item-rem-ok" data-id="' + id + '">Tirar item</button></div>');
+  }
+  async function tirarUltimoOkMC(id) {
+    const s = setDoMC(id); if (!s) return fecharModal(); const num = s.numero; travarOkMC(true);
+    const r = await chamarMC(id, 'gom_mercari_item_remover_ultimo', { p_set: id }, 'Tirando o item…');
+    if (!r) { travarOkMC(false); return; }
+    if (!r.ok) { travarOkMC(false); return falhouMC(r); }
+    fecharModal(); await depoisMC('Set ' + num + ': item tirado (agora ' + (((r.dados && r.dados.itens) === 1) ? 'é 1 item' : 'são ' + ((r.dados && r.dados.itens) || '') + ' itens') + ').', id);
+  }
+
+  /* ---- as fotos (anúncio e warehouse): reduz no navegador, envia para o espaço de imagens e anota no banco ---- */
+  function msgUploadMC(e) {
+    const st = Number(e && (e.status || e.statusCode)) || 0; const m = String((e && e.message) || '');
+    if (st === 403 || /row-level security|unauthorized|not authorized/i.test(m)) return 'O espaço de fotos não aceitou o envio. Confira se você tem a permissão “Mercari” e se entrou com o código do autenticador.';
+    if (st === 413 || /exceeded|too large|maximum allowed size/i.test(m)) return 'A foto ficou grande demais para o espaço de fotos. Tente outra imagem.';
+    if (st === 415 || /mime/i.test(m)) return 'O espaço de fotos só aceita JPG. Tente de novo.';
+    if (st === 404 || /bucket not found/i.test(m)) return 'O espaço de fotos da Mercari ainda não existe no banco (falta instalar o SQL 36).';
+    if (st === 409 || /already exists|duplicate/i.test(m)) return 'Já existe um arquivo com esse nome. Tente de novo.';
+    return traduzErro(e);
+  }
+  function escolherFotoMC(id, tipo) {
+    if (!podeMC()) return toast(MSG_RPC.sem_permissao);
+    if (VC) return toast(MSG_RPC.ver_como);
+    const s = setDoMC(id); if (!s || !ROT_FOTO_MC[tipo]) return; if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    if (MC.ocupado.has(id)) return;
+    const i = $('#mc-arquivo'); if (!i) return;
+    MC.alvo = { set: id, tipo }; i.value = ''; i.click();
+  }
+  function aoEscolherArquivoMC(inp) {
+    const f = inp.files && inp.files[0]; const alvo = MC.alvo; inp.value = ''; MC.alvo = null;
+    if (f && alvo) enviarFotoMC(alvo, f);
+  }
+  async function enviarFotoMC(alvo, file) {
+    if (VC) return toast(MSG_RPC.ver_como);   /* "Ver como ADM": só olhar, nenhuma imagem sobe */
+    const s = setDoMC(alvo.set); if (!s) return toast(MSG_MC.set_inexistente);
+    if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    if (MC.ocupado.has(alvo.set)) return;
+    if (file.type && file.type.indexOf('image/') !== 0) return toast('Escolha uma imagem (JPG, PNG ou WebP).');
+    if (file.size > FT_MAX_ARQUIVO) return toast('Esse arquivo é grande demais (mais de 40 MB). Escolha outra imagem.');
+    const num = s.numero; const sid = alvo.set;
+    const passo = (txt) => { MC.ocupado.set(sid, txt); desenharSetMC(sid); };
+    const fim = () => { MC.ocupado.delete(sid); desenharSetMC(sid); };
+    passo('Reduzindo a imagem…');
+    let img;
+    try { img = await reduzirFT(file); } catch (e) { fim(); return toast(msgImagemFT(e)); }
+    passo('Enviando…');
+    const caminho = 'set-' + num + '/' + alvo.tipo + '-' + Date.now() + '.jpg';
+    let up;
+    try { up = await SB.storage.from(MC_BUCKET).upload(caminho, img.blob, { contentType: 'image/jpeg', cacheControl: '31536000', upsert: false }); } catch (e) { up = { error: e }; }
+    if (!up || up.error) { fim(); return toast(msgUploadMC(up && up.error)); }
+    passo('Salvando…');
+    let r;
+    try { r = await rpc('gom_mercari_foto_salvar', { p_set: sid, p_tipo: alvo.tipo, p_caminho: caminho, p_largura: img.largura, p_altura: img.altura, p_bytes: img.bytes }); } finally { MC.ocupado.delete(sid); }
+    if (!r.ok) { toast(msgMC(r)); await lerMC(); desenharSetMC(sid); return; }
+    await depoisMC((r.dados && r.dados.trocada ? 'Foto trocada' : 'Foto enviada') + ' (' + ROT_FOTO_MC[alvo.tipo].toLowerCase() + ', Set ' + num + ').', sid);
+  }
+  function pedirRemoverFotoMC(id, tipo) {
+    const s = setDoMC(id); if (!s || !ROT_FOTO_MC[tipo] || !(s.fotos && s.fotos[tipo])) return; if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    abrirModal('<h2>Remover a ' + esc(ROT_FOTO_MC[tipo].toLowerCase()) + '?</h2><p style="margin:0">Vou tirar a ' + esc(ROT_FOTO_MC[tipo].toLowerCase()) + ' do Set ' + s.numero + '. Dá para enviar outra depois.</p>' +
+      '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-foto-rem-ok" data-id="' + id + '" data-tipo="' + tipo + '">Remover foto</button></div>');
+  }
+  async function removerFotoMC(id, tipo) {
+    const s = setDoMC(id); if (!s) return fecharModal(); const num = s.numero; travarOkMC(true);
+    const r = await chamarMC(id, 'gom_mercari_foto_remover', { p_set: id, p_tipo: tipo }, 'Removendo a foto…');
+    if (!r) { travarOkMC(false); return; }
+    if (!r.ok) { travarOkMC(false); return falhouMC(r); }
+    fecharModal(); await depoisMC('Foto removida (' + ROT_FOTO_MC[tipo].toLowerCase() + ', Set ' + num + ').', id);
+  }
+
+  /* ---- excluir o set (só a administradora; não tem desfazer) ---- */
+  function pedirExcluirMC(id) {
+    const s = setDoMC(id); if (!s) return; if (!(MC.dados && MC.dados.pode_excluir === true)) return toast(msgMC({ erro: { message: 'sem_permissao' } }, true));
+    const itens = s.itens || []; const donos = Array.from(new Set(itens.map((i) => i.dono_handle).filter(Boolean)));
+    abrirModal('<h2>Excluir o Set ' + s.numero + '?</h2><p style="margin:0">Set com ' + esc(itensTxtMC(itens.length)) + (donos.length ? ' (donos: ' + esc(donos.slice(0, 6).map((h) => '@' + h).join(', ') + (donos.length > 6 ? ' e mais ' + (donos.length - 6) : '')) + ')' : '') + ', em <strong>' + esc(ROT_ST_MC[s.status] || s.status) + '</strong>.</p>' +
+      '<ul class="at-regras"><li><strong>Não tem desfazer.</strong> Os itens, o link e as fotos ligadas ao set somem.</li><li>Os arquivos das fotos continuam guardados no espaço de imagens, sem ligação com nenhum set.</li><li>Se este for o último set, o próximo que for criado volta a ter o número ' + s.numero + '.</li><li>Serve para limpar set de teste. Para um set que deu errado de verdade, prefira “Cancelar set”.</li></ul>' +
+      '<div class="cs-campo"><label for="mc-m-conf">Para confirmar, digite EXCLUIR</label><input id="mc-m-conf" type="text" maxlength="20" placeholder="EXCLUIR" autocomplete="off" data-mc="m"></div>' +
+      '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-excluir-ok" data-id="' + id + '">Excluir set</button></div>');
+  }
+  async function excluirOkMC(id) {
+    const s = setDoMC(id); if (!s) return fecharModal();
+    if (valorMC('mc-m-conf').trim().toUpperCase() !== 'EXCLUIR') return erroModalMC('Para excluir o set, digite EXCLUIR no campo.');
+    const num = s.numero; travarOkMC(true);
+    const r = await chamarMC(id, 'gom_mercari_set_excluir', { p_set: id }, 'Excluindo o set…');
+    if (!r) { travarOkMC(false); return; }
+    if (!r.ok) { travarOkMC(false); return falhouMC(r, true); }
+    fecharModal(); if (MC.ed && MC.ed.set === id) MC.ed = null;
+    await depoisMC('Set ' + num + ' excluído.');
+  }
+
+  /* ---- os cliques, as digitações e o Enter desta tela ---- */
+  const LEITURA_MC = new Set(['mc-atualizar', 'mc-aba', 'mc-mais', 'mc-dono-cancelar']);
+  function acaoMercari(acao, a) {
+    if (String(acao).indexOf('mc-') !== 0) return false;
+    if (VC && !LEITURA_MC.has(acao)) { toast(MSG_RPC.ver_como); return true; }
+    if (!LEITURA_MC.has(acao) && !podeMC()) { toast(MSG_RPC.sem_permissao); return true; }
+    const id = parseInt(a.getAttribute('data-id'), 10) || 0; const tipo = a.getAttribute('data-tipo') || ''; const st = a.getAttribute('data-st') || '';
+    switch (acao) {
+      case 'mc-atualizar': atualizarMC(); return true;
+      case 'mc-aba': { const k = a.getAttribute('data-aba'); if (k === 'todos' || ST_TODOS_MC.indexOf(k) >= 0) { MC.filtro = k; MC.limite = POR_PAGINA_MC; const ab = $('#mc-abas'); if (ab) ab.innerHTML = htmlAbasMC(); desenharListaMC(); } return true; }
+      case 'mc-mais': MC.limite += POR_PAGINA_MC; desenharListaMC(); return true;
+      case 'mc-calc': { const v = a.getAttribute('data-valor'); if (v === '1' || v === '0') pedirCalcMC(v === '1'); return true; }
+      case 'mc-calc-ok': { const v = a.getAttribute('data-valor'); if (v === '1' || v === '0') mudarCalcMC(v === '1'); return true; }
+      case 'mc-criar': abrirCriarMC(); return true;
+      case 'mc-criar-ok': criarOkMC(); return true;
+      case 'mc-status': pedirStatusMC(id, st); return true;
+      case 'mc-status-ok': mudarStatusMC(id, st); return true;
+      case 'mc-cancelar': pedirCancelarMC(id); return true;
+      case 'mc-cancelar-ok': mudarStatusMC(id, 'cancelado'); return true;
+      case 'mc-link': abrirLinkMC(id); return true;
+      case 'mc-link-ok': salvarLinkMC(id); return true;
+      case 'mc-link-tirar': pedirTirarLinkMC(id); return true;
+      case 'mc-link-tirar-ok': tirarLinkMC(id); return true;
+      case 'mc-dono': abrirDonoMC(id); return true;
+      case 'mc-dono-salvar': salvarDonoMC(false); return true;
+      case 'mc-dono-tirar': salvarDonoMC(true); return true;
+      case 'mc-dono-cancelar': cancelarDonoMC(); return true;
+      case 'mc-dono-todos': abrirDonoTodosMC(id); return true;
+      case 'mc-dono-todos-ok': donoTodosOkMC(id); return true;
+      case 'mc-item-add': abrirAcrescentarMC(id); return true;
+      case 'mc-item-add-ok': acrescentarOkMC(id); return true;
+      case 'mc-item-rem': pedirTirarUltimoMC(id); return true;
+      case 'mc-item-rem-ok': tirarUltimoOkMC(id); return true;
+      case 'mc-foto': escolherFotoMC(id, tipo); return true;
+      case 'mc-foto-rem': pedirRemoverFotoMC(id, tipo); return true;
+      case 'mc-foto-rem-ok': removerFotoMC(id, tipo); return true;
+      case 'mc-excluir': pedirExcluirMC(id); return true;
+      case 'mc-excluir-ok': excluirOkMC(id); return true;
+      default: return false;
+    }
+  }
+  document.addEventListener('input', (e) => {
+    const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-mc'); if (!k) return;
+    if (k === 'busca') { MC.busca = t.value; MC.limite = POR_PAGINA_MC; clearTimeout(tBuscaMC); tBuscaMC = setTimeout(desenharListaMC, 180); return; }
+    if (k === 'ed-h' && MC.ed) { MC.ed.h = t.value; const d = $('#mc-ed-dica'); if (d) d.textContent = dicaDonoMC(t.value); const x = $('#mc-ed-erro'); if (x) x.hidden = true; return; }
+    if (k === 'ed-n' && MC.ed) { MC.ed.n = t.value; const x = $('#mc-ed-erro'); if (x) x.hidden = true; return; }
+    if (k === 'm') { const x = $('#mc-m-erro'); if (x) x.hidden = true; }
+  });
+  document.addEventListener('change', (e) => {
+    const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-mc'); if (!k) return;
+    if (k === 'arquivo') { aoEscolherArquivoMC(t); return; }
+    if (k === 'ed-h' && MC.ed) {   /* o @ tem cadastro e o nome ainda está vazio: sugere o nome do cadastro */
+      const h = normHandleSC(t.value); const p = h && DB.pessoasOk ? IX.pessoaPorHandle.get(h) : null;
+      if (p && p.nome && !limparNomeMC(MC.ed.n)) { MC.ed.n = p.nome; const n = $('#mc-ed-n'); if (n) n.value = p.nome; }
+    }
+  });
+  document.addEventListener('keydown', (e) => {
+    const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-mc'); if (!k) return;
+    if (e.key === 'Enter') {
+      if (k === 'ed-h' || k === 'ed-n') { e.preventDefault(); if (k === 'ed-h') { const h = normHandleSC(t.value); const p = h && DB.pessoasOk ? IX.pessoaPorHandle.get(h) : null; if (p && p.nome && MC.ed && !limparNomeMC(MC.ed.n)) { MC.ed.n = p.nome; const n = $('#mc-ed-n'); if (n) n.value = p.nome; } } salvarDonoMC(false); return; }
+      if (k === 'm') { e.preventDefault(); const b = $('.fundo-modal .g-btn.primario'); if (b && !b.disabled) b.click(); }
+    } else if (e.key === 'Escape' && (k === 'ed-h' || k === 'ed-n')) { cancelarDonoMC(); }
+  });
+  Object.assign(window.__real, { MC, normCalcMC, filtradosMC, htmlSetMC, lerMC, proximoNumeroMC, erroLinkMC, urlFotoMC, dicaDonoMC, contagemMC });   /* ganchos de leitura para os testes */
 
   window.__ir = ir; window.__rota = () => ROTA;
 
