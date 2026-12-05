@@ -5686,7 +5686,7 @@ const NAV = [
     const cab = (extra) => '<header class="sc-cab"><div><h1>Repasses</h1><p class="sc-sub">Quando um item passa a ser de outro @. O pagamento e o comprovante ficam com quem pagou.</p></div>' + (extra || '') + '</header>';
     if (!DB.repassesOk) return '<main class="sc-main" id="rp-main">' + cab('') + '<section class="sc-card"><p style="margin:0">Não consegui ler os pedidos de repasse do banco agora. Use "Atualizar agora" na faixa de cima. Se continuar assim, avise quem cuida do sistema.</p></section></main>';
     const per = htmlPeriodoRP();
-    return '<main class="sc-main" id="rp-main">' + cab(podeRP() ? '<button type="button" class="g-btn primario" data-acao="rp-novo">Novo pedido</button>' : '') +
+    return '<main class="sc-main" id="rp-main">' + cab('') +
       '<div id="rp-periodo"' + (per ? '' : ' hidden') + '>' + per + '</div>' +
       '<div id="rp-abas">' + htmlAbasRP() + '</div>' +
       '<div class="sc-nota">Ao aprovar, o item muda de dono. O pagamento e o comprovante ficam com quem pagou, e tudo fica registrado, com botão de desfazer.</div>' +
@@ -5713,7 +5713,7 @@ const NAV = [
     const todos = filtradosRP(); const mostrar = todos.slice(0, RP.limite);
     if (!todos.length) {
       const q = RP.busca.trim();
-      const msg = q ? 'Nenhum pedido encontrado com essa busca.' : (RP.aba === 'pendente' ? 'Nenhum pedido pendente.' + (podeRP() ? ' Use "Novo pedido" quando alguém pedir para passar um item para outro @.' : '') : (RP.aba === 'aprovado' ? 'Nenhum repasse atendido ainda.' : 'Nenhum pedido recusado.'));
+      const msg = q ? 'Nenhum pedido encontrado com essa busca.' : (RP.aba === 'pendente' ? 'Nenhum pedido pendente.' : (RP.aba === 'aprovado' ? 'Nenhum repasse atendido ainda.' : 'Nenhum pedido recusado.'));
       return '<section class="sc-card"><p class="g-muted" style="margin:0">' + esc(msg) + '</p></section>';
     }
     return mostrar.map(htmlCardRP).join('') + (todos.length > mostrar.length ? '<button type="button" class="g-btn" data-acao="rp-mais">Mostrar mais (' + (todos.length - mostrar.length) + ')</button>' : '');
