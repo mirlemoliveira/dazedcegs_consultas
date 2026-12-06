@@ -926,12 +926,12 @@ button.ml-fch[aria-pressed=true]{box-shadow:0 0 0 2px var(--acento)}
     f.className = 'fundo-modal';
     f.innerHTML = '<div class="modal" role="dialog" aria-modal="true">' + html + '</div>';
     document.body.appendChild(f);
-    f.addEventListener('click', (e) => { if (e.target === f) fecharModal(); });
+    /* a janela NÃO fecha ao clicar fora dela (nem ao soltar o mouse fora depois de selecionar um texto): só pelo X ou pelos botões (Cancelar, Voltar, Fechar) */
     const foco = $('input,button,select,textarea', f);
     if (foco) foco.focus();
     return f;
   }
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') fecharModal(); });
+  /* Esc também não fecha as janelas: quem digitou um texto não pode perdê-lo por apertar Esc sem querer (pedido de 06/12) */
 
   /* ------------------------------------------------ entrada GOM */
   let passoLogin = 1; let emailLogin = '';
@@ -2715,13 +2715,14 @@ const NAV = [
   /* ---- histórico da vaga: o que o registro de ações guardou sobre ela e sobre o set dela ---- */
   async function abrirHistoricoReal(v) {
     const vaga = IX.vaga.get(v.bid); if (!vaga) return;
-    abrirModal('<h2>Histórico da vaga</h2><p class="g-muted" style="margin:0">Carregando…</p>');
+    const jan = abrirModal('<h2>Histórico da vaga</h2><p class="g-muted" style="margin:0">Carregando…</p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Fechar</button></div>');   /* a janela só fecha pelos botões: enquanto carrega, o botão Fechar evita ficar presa */
     let acoes = [];
     try {
       const a1 = await SB.from('gom_acoes').select(COL.gom_acoes).eq('alvo_tabela', 'gom_vagas').contains('alvo_ids', [vaga.id]).order('id', { ascending: false }).limit(40);
       const a2 = vaga.set_id ? await SB.from('gom_acoes').select(COL.gom_acoes).eq('alvo_tabela', 'gom_sets').contains('alvo_ids', [vaga.set_id]).order('id', { ascending: false }).limit(40) : { data: [] };
       acoes = (a1.data || []).concat(a2.data || []).sort((x, y) => y.id - x.id);
     } catch (e) { acoes = []; }
+    if (!jan || !jan.isConnected) return;      /* fechou enquanto carregava (ou abriu outra janela): não abre o histórico de novo por cima */
     const pago = v.pagoOrig ? 'paga' : 'não paga';
     const feitas = new Set(acoes.filter((a) => a.desfaz_id).map((a) => a.desfaz_id));
     const desfazivel = v.sit === 'Paga' && podePagoMao() ? acoes.find((a) => a.tipo === 'marcar_pago_mao' && !a.desfaz_id && !feitas.has(a.id)) : null;
@@ -9162,7 +9163,7 @@ const NAV = [
     if (!podeMC()) return toast(MSG_RPC.sem_permissao);
     if (faltaSql37MC()) return toast(MSG_MC.sem37);
     MC.nv = novoFormMC();
-    const jan = abrirModal('<div class="mc-c-cab"><h2>Criar set da Mercari</h2><button type="button" class="mc-x" data-acao="fechar" aria-label="Fechar" title="Fechar">×</button></div>' +
+    abrirModal('<div class="mc-c-cab"><h2>Criar set da Mercari</h2><button type="button" class="mc-x" data-acao="fechar" aria-label="Fechar" title="Fechar">×</button></div>' +
       '<div class="mc-c-topo"><div class="cs-campo"><label for="mc-c-num">Número do set</label><input id="mc-c-num" type="text" inputmode="numeric" maxlength="5" placeholder="Ex.: 12" autocomplete="off" data-mc="cr-num"></div>' +
       '<div class="cs-campo"><label for="mc-c-qtd">Itens</label><input id="mc-c-qtd" type="text" inputmode="numeric" maxlength="2" placeholder="Ex.: 3" autocomplete="off" data-mc="cr-qtd"></div></div>' +
       '<p class="ml-meta mc-cont" id="mc-c-dica-num" aria-live="polite"></p><p class="ml-meta mc-cont" id="mc-c-dica-qtd" aria-live="polite"></p>' +
@@ -9170,7 +9171,6 @@ const NAV = [
       '<div id="mc-c-linhas" class="mc-c-linhas"></div>' +
       '<div class="cs-campo"><label for="mc-c-link">Link do anúncio (opcional; só as GOMs veem)</label><input id="mc-c-link" type="text" maxlength="500" placeholder="https://…" autocomplete="off" data-mc="cr-link"></div>' +
       '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-criar-ok">Criar set</button></div>');
-    if (jan) jan.setAttribute('data-fixo', '1');      /* esta janela só fecha no X (ou em Cancelar): clicar fora ou apertar Esc não fecha (ver os dois ouvintes no fim do arquivo) */
     dicaCriarMC(); const c = $('#mc-c-num'); if (c) c.focus();
     lerMC().then(() => {      /* outra GOM pode ter criado set: reconfere os números com o banco; e confere se o banco já tem o SQL 37 */
       dicaCriarMC(); if ($('#mc-c-num') && faltaSql37MC()) erroModalMC(MSG_MC.sem37);
@@ -9576,10 +9576,7 @@ const NAV = [
       if (k === 'm' || k === 'fin') { e.preventDefault(); if (t.id === 'mc-t-h') autoTodosMC(); const b = $('.fundo-modal .g-btn.primario'); if (b && !b.disabled) b.click(); }
     } else if (e.key === 'Escape' && (k === 'ed-h' || k === 'ed-n' || k === 'ed-f')) { cancelarDonoMC(); }
   });
-  /* a janela de criar o set (marcada com data-fixo) só fecha no X ou em Cancelar: clicar fora dela (inclusive soltar o mouse fora depois de selecionar um texto) ou apertar Esc não fecha, para não perder o que já foi digitado.
-     Os ouvintes ficam na fase de captura do documento, antes dos que fecham as janelas em geral, e só mexem nessa janela: as outras fecham como sempre. */
-  document.addEventListener('click', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('fundo-modal') && t.hasAttribute('data-fixo')) e.stopPropagation(); }, true);
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.querySelector('.fundo-modal[data-fixo]')) e.stopPropagation(); }, true);
+  /* (a regra "janela só fecha pelo X ou pelos botões; clicar fora e Esc não fecham" vale para TODAS as janelas do painel desde 06/12 e está em abrirModal, no começo da página) */
   Object.assign(window.__real, { MC, normCalcMC, filtradosMC, htmlSetMC, lerMC, proximoNumeroMC, erroLinkMC, urlFotoMC, dicaDonoMC, contagemMC, lerClaimMC, lerCriarMC, conhecidoMC, decidirAutoMC, erroIdPedidoMC, erroFinalMC, finalItemMC, idPedidoMC, comClaimsMC, faltaSql37MC });   /* ganchos de leitura para os testes */
 
   window.__ir = ir; window.__rota = () => ROTA;
