@@ -8246,7 +8246,7 @@ const NAV = [
      O link que a administradora recebe aqui vale uma vez só: ele aparece numa janelinha para ela copiar e mandar à pessoa, e não fica guardado em lugar nenhum
      (nem na página, nem no registro). A ADM, quando entra, só vê e só pode o que a administradora liberou; o banco confere de novo em cada ação. */
   const API_AC = String(CFG.api || 'https://dazedcegs-backend.onrender.com').replace(/\/+$/, '');
-  /* as 14 permissões que a administradora pode dar (as mesmas chaves do banco); "Usuários e permissões" nunca é delegável */
+  /* as 15 permissões que a administradora pode dar (as mesmas chaves do banco); "Usuários e permissões" nunca é delegável */
   const PERMS_AC = [
     { grupo: 'Claims e sets', itens: [
       ['anotar_claims', 'Anotar claims', 'Anotar, editar o dono, corrigir o nome do membro e limpar vaga antes de liberar.'],
@@ -8265,8 +8265,10 @@ const NAV = [
       ['prazo_multa_valor', 'Prazo, multa e valor', 'Mudar prazo, multa e valor depois que o set foi criado.'],
       ['marcar_pago_estornar', 'Marcar pago, voltar para pendente, estornar', 'Pagamento por fora, voltar um item para pagamento pendente e estornos, sempre com motivo.']] },
     { grupo: 'Caixas', itens: [
-      ['mercari', 'Mercari', 'Criar e acompanhar os sets da caixa Mercari: itens e donos, link do anúncio (só as GOMs veem), fotos do anúncio e da warehouse e status. Excluir set é só da administradora.']] }
+      ['mercari', 'Mercari', 'Criar e acompanhar os sets da caixa Mercari: itens e donos, link do anúncio (só as GOMs veem), fotos do anúncio e da warehouse e status.'],
+      ['mercari_excluir', 'Excluir sets da Mercari', 'Excluir um set da Mercari por inteiro (os itens, o ID do pedido, o link e as fotos ligadas somem; não tem desfazer). Precisa também da permissão Mercari.']] }
   ];
+  const MSG_PERM_SEM_SQL_AC = 'O banco ainda não conhece uma das permissões escolhidas (falta rodar o SQL 38 de novo). Nada foi salvo.';
   const ROT_PERM_AC = Object.create(null);
   PERMS_AC.forEach((g) => g.itens.forEach((i) => { ROT_PERM_AC[i[0]] = i[1]; }));
   const permsDeAC = (linhas) => { const o = {}; (linhas || []).forEach((r) => { if (r && r.permitido === true && typeof r.chave === 'string' && ROT_PERM_AC[r.chave]) o[r.chave] = true; }); return o; };
@@ -8600,7 +8602,7 @@ const NAV = [
     const b = $('#ac-salvar-ok'); if (b) b.disabled = true;
     const r = await rpc('gom_permissoes_salvar', { p_mudancas: ms });
     fecharModal();
-    if (!r.ok) { await carregarAcessosAC(); toast(r.msg); return; }
+    if (!r.ok) { await carregarAcessosAC(); toast(r.erro && r.erro.message === 'lista_invalida' ? MSG_PERM_SEM_SQL_AC : r.msg); return; }      /* 'lista_invalida': o banco não conhece uma das permissões (a página subiu antes do SQL, ou um SQL antigo foi rodado de novo) */
     AC.pend = {};
     await carregarAcessosAC();
     toast('Permissões salvas.');
@@ -8767,7 +8769,7 @@ const NAV = [
      Tudo passa por funções do banco (gom_mercari_*), que conferem a permissão "Mercari" (a administradora sempre tem), o código do autenticador e anotam quem fez o quê.
      O LINK do anúncio e o ID do pedido são só das GOMs: só existem aqui (memória da página; somem ao sair), nunca vão para o registro de ações, para o armazenamento do navegador nem para a Área do Joiner.
      As fotos são reduzidas neste navegador (JPEG, no máximo 1600 px), enviadas para o espaço público "mercari-fotos" e anotadas pela função gom_mercari_foto_salvar.
-     Excluir um set é só da administradora (serve para limpar set de teste) e não tem desfazer. Nada aqui mexe na Área do Joiner. */
+     Excluir um set precisa da permissão "Excluir sets da Mercari" (além de "Mercari"; a administradora sempre tem as duas), serve para limpar set de teste e não tem desfazer. Nada aqui mexe na Área do Joiner. */
   const MC_BUCKET = 'mercari-fotos';
   const ST_MC = [['solicitado_proxy', 'Solicitado para proxy'], ['comprado', 'Comprado'], ['chegou_warehouse', 'Chegou na warehouse'], ['enviado_brasil', 'Enviado Brasil'], ['chegou_gom', 'Chegou na GOM']];
   const ST_TODOS_MC = ST_MC.map((x) => x[0]).concat(['cancelado']);
@@ -8872,9 +8874,9 @@ const NAV = [
     imagem_invalida: 'A foto não foi aceita (tamanho ou dimensões fora do limite). Tente outra imagem.',
     arquivo_inexistente: 'A foto não chegou ao espaço de imagens. Tente enviar de novo.', foto_inexistente: 'Essa foto já foi removida. A lista foi atualizada.'
   };
-  function msgMC(r, soDona) {
+  function msgMC(r, aoExcluir) {
     const c = r && r.erro ? String(r.erro.message || '') : '';
-    if (c === 'sem_permissao' && soDona) return 'Só a administradora pode excluir um set.';
+    if (c === 'sem_permissao' && aoExcluir) return 'Você não tem a permissão "Excluir sets da Mercari". Peça para a administradora.';
     if (MSG_MC[c]) return MSG_MC[c];
     if (semBancoMC(r)) return MSG_MC.sem37;      /* a lista já veio do banco, então só pode faltar a parte dos claims e do ID do pedido (SQL 37) */
     return (r && r.msg) || 'Não foi possível concluir agora.';
@@ -9048,7 +9050,7 @@ const NAV = [
     const edicao = canc ? '' : '<button type="button" class="sc-mini" data-acao="mc-item-add" data-id="' + s.id + '"' + (cheio ? ' disabled title="O set já tem 50 itens."' : dis) + '>Acrescentar itens</button>' +
       '<button type="button" class="sc-mini" data-acao="mc-item-rem" data-id="' + s.id + '"' + (razaoTirar ? ' disabled title="' + esc(razaoTirar) + '"' : dis) + '>Tirar o último item</button>' +
       '<button type="button" class="sc-mini" data-acao="mc-dono-todos" data-id="' + s.id + '"' + dis + '>Mesmo dono em todos os itens</button>';
-    const excluir = pode ? '<button type="button" class="sc-mini cb-perigo" data-acao="mc-excluir" data-id="' + s.id + '"' + dis + '>Excluir set (só a administradora)</button>' : '';
+    const excluir = pode ? '<button type="button" class="sc-mini cb-perigo" data-acao="mc-excluir" data-id="' + s.id + '"' + dis + '>Excluir set</button>' : '';
     return edicao || excluir ? '<div class="mc-acoes mc-acoes-set">' + edicao + excluir + '</div>' : '';
   }
 
@@ -9066,7 +9068,7 @@ const NAV = [
     const lido = await lerMC(); if (sid) desenharSetMC(sid);
     toast(lido !== false ? txtOk : txtOk + ' Não consegui atualizar a tela: use “Atualizar”.');      /* null = uma leitura mais nova cuida da tela */
   }
-  async function falhouMC(r, soDona) { const t = msgMC(r, soDona); if ($('#mc-m-erro')) erroModalMC(t); else toast(t); await lerMC(); if ($('#mc-c-num')) dicaCriarMC(); }      /* com a janela de criar aberta, a dica do número passa a valer com a lista nova */
+  async function falhouMC(r, aoExcluir) { const t = msgMC(r, aoExcluir); if ($('#mc-m-erro')) erroModalMC(t); else toast(t); await lerMC(); if ($('#mc-c-num')) dicaCriarMC(); }      /* com a janela de criar aberta, a dica do número passa a valer com a lista nova */
 
   /* ---- A CALCULADORA NO SITE (SQL 36): o botão que liga e desliga o cartão "Mercari Japão" da página Calculadoras do site ----
          Desligada é o normal enquanto a caixa Mercari não abriu: o cartão aparece como "Em breve" e a calculadora não abre. Ligada, o cartão vira "Disponível".
@@ -9458,7 +9460,7 @@ const NAV = [
     fecharModal(); await depoisMC('Foto removida (' + ROT_FOTO_MC[tipo].toLowerCase() + ', Set ' + num + ').', id);
   }
 
-  /* ---- excluir o set (só a administradora; não tem desfazer) ---- */
+  /* ---- excluir o set (precisa da permissão "Excluir sets da Mercari"; a administradora sempre pode; não tem desfazer) ---- */
   function pedirExcluirMC(id) {
     const s = setDoMC(id); if (!s) return; if (!(MC.dados && MC.dados.pode_excluir === true)) return toast(msgMC({ erro: { message: 'sem_permissao' } }, true));
     const itens = s.itens || []; const donos = Array.from(new Set(itens.map((i) => i.dono_handle).filter(Boolean)));
