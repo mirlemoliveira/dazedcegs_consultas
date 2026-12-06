@@ -608,6 +608,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 .mc-c-linha .mc-n{align-self:center}
 .mc-c-linha input,.mc-c-topo input{height:38px}
 .modal input[aria-invalid=true]{border-color:var(--coral-dark);box-shadow:0 0 0 2px rgba(194,52,64,.18)}
+/* o X da janela de criar o set (ela só fecha no X ou em Cancelar) */
+.mc-c-cab{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mc-c-cab h2{min-width:0;overflow-wrap:anywhere}
+.mc-x{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:999px;border:1px solid var(--field-line);background:var(--surface);color:var(--primary-ink);font-size:26px;line-height:1;cursor:pointer;transition:background .15s ease}
+.mc-x:hover{background:var(--tint)}
+.mc-x:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 /* cartão "Calculadora no site" (liga/desliga a calculadora da Mercari na página Calculadoras do site): o nome de quem mudou pode ser comprido e sem espaço, então o texto quebra em vez de empurrar a tela para o lado */
 .mc-calc .ml-meta{overflow-wrap:anywhere}
 @media(max-width:680px){
@@ -8770,7 +8776,7 @@ const NAV = [
   const ROT_FOTO_MC = { anuncio: 'Foto do anúncio', wh: 'Foto da warehouse' };
   const HANDLE_MC = /^[a-z0-9._-]{1,40}$/;
   const POR_PAGINA_MC = 20;
-  const MC = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'todos', busca: '', limite: POR_PAGINA_MC, ed: null, ocupado: new Map(), alvo: null, criando: false, calcOcupado: false, nv: null };
+  const MC = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'todos', busca: '', limite: POR_PAGINA_MC, ed: null, ocupado: new Map(), alvo: null, criando: false, calcOcupado: false, nv: null, tt: null };
   let tBuscaMC = 0;
   const podeMC = () => temPerm(S.sessao, 'mercari');
   const setDoMC = (id) => ((MC.dados && MC.dados.sets) || []).find((s) => s.id === id) || null;
@@ -8802,6 +8808,52 @@ const NAV = [
     const ef = erroFinalMC(f); if (ef) return { erro: ef, campo: 'f' };
     return { h, n, f };
   }
+  /* ---- preencher sozinho o nome e o final quando a pessoa já é conhecida (06/12) ----
+     Ao sair do campo @ (ou apertar Enter nele), se a pessoa já tem dados guardados, o nome e o final do telefone aparecem sozinhos.
+     Vem do que já existe, nesta ordem (para cada dado vale o primeiro que tiver): o item mais recente dela aqui na Mercari, a última vaga dela nos sets de CEG (a mesma de Anotar claims) e o cadastro (Cadastros Joiners).
+     Só preenche campo vazio (e só se a pessoa não digitou nada na linha) ou que foi preenchido sozinho antes: o que a pessoa digitou nunca é trocado. Se o @ mudar para alguém sem dados, o que tinha sido preenchido sozinho sai. Nada é preenchido na hora de salvar. */
+  const nomeSeguroMC = (s) => { const n = limparNomeMC(s); return n && n.length <= 80 && !/[\u0000-\u001f\u007f-\u009f]/.test(n) ? n : ''; };
+  const finalSeguroMC = (s) => (typeof s === 'string' && /^\d{4}$/.test(s) ? s : '');
+  /* o que já sabemos desse @: { n, f } (cada um pode vir vazio) ou null (o @ não vale ou ninguém tem dados dele) */
+  function conhecidoMC(hTxt) {
+    const h = normHandleSC(hTxt); if (!h || !HANDLE_MC.test(h)) return null;
+    let n = ''; let f = '';
+    const itens = [];
+    ((MC.dados && MC.dados.sets) || []).forEach((s) => (s.itens || []).forEach((x) => { if (normHandleSC(x.dono_handle) === h) itens.push(x); }));
+    itens.sort((a, b) => b.id - a.id);
+    for (let i = 0; i < itens.length && (!n || !f); i++) { if (!n) n = nomeSeguroMC(itens[i].dono_nome); if (!f) f = finalSeguroMC(finalItemMC(itens[i])); }
+    const v = IX.ultimaPorHandle.get(h); if (v) { if (!n) n = nomeSeguroMC(v.joiner_nome); if (!f) f = finalSeguroMC(v.telefone_final); }
+    const p = DB.pessoasOk ? IX.pessoaPorHandle.get(h) : null; if (p) { if (!n) n = nomeSeguroMC(p.nome); if (!f) f = finalSeguroMC(p.telefone_final); }
+    return n || f ? { n, f } : null;
+  }
+  /* decide o que ficam os campos nome e final depois de digitar o @. n0 e f0: o que está nos campos agora (já arrumados); st.an e st.af: o que foi preenchido sozinho da última vez; k: o que sabemos da pessoa (ou null).
+     Regras: (1) o que foi preenchido sozinho acompanha o @ (troca pelo dado da pessoa nova ou sai, se não sabemos nada dela); (2) campo vazio só é preenchido se a pessoa não digitou nada na linha (assim não mistura o que ela digitou com dados de outra pessoa);
+     (3) o que a pessoa digitou nunca é trocado. Devolve { n, f, an, af } (an e af: o que fica lembrado como preenchido sozinho). */
+  function decidirAutoMC(n0, f0, st, k) {
+    const an0 = st.an || ''; const af0 = st.af || '';
+    const nAuto = n0 !== '' && n0 === an0; const fAuto = f0 !== '' && f0 === af0;
+    const digitou = (n0 !== '' && !nAuto) || (f0 !== '' && !fAuto);
+    let n = n0; let f = f0; let an = an0; let af = af0;
+    if (nAuto) { n = k && k.n ? k.n : ''; an = n; }
+    if (fAuto) { f = k && k.f ? k.f : ''; af = f; }
+    if (!digitou && k) {
+      if (n === '' && k.n) { n = k.n; an = n; }
+      if (f === '' && k.f) { f = k.f; af = f; }
+    }
+    return { n, f, an, af };
+  }
+  /* cn e cf: os campos nome e final; st: { n, f, an, af } o que a tela guarda (nome e final de agora, e o que foi preenchido sozinho); no editor do item, st.hf é o @ de antes (o mesmo @ de novo não mexe em nada) */
+  function autoPreencherMC(hTxt, cn, cf, st) {
+    if (!cn || !cf || !st) return false;
+    const h = normHandleSC(hTxt);
+    if (st.hf !== undefined) { if (h === st.hf) return false; st.hf = h; }
+    const r = decidirAutoMC(limparNomeMC(cn.value), String(cf.value).trim(), st, conhecidoMC(hTxt));
+    let mudou = false;
+    if (r.n !== limparNomeMC(cn.value)) { cn.value = r.n; mudou = true; }
+    if (r.f !== String(cf.value).trim()) { cf.value = r.f; mudou = true; }
+    st.n = cn.value; st.f = cf.value; st.an = r.an; st.af = r.af;
+    return mudou;
+  }
   /* as mensagens do banco para esta tela (algumas trocam o texto geral, que fala de set de CEG ou de repasse) */
   const MSG_MC = {
     mercari_cancelado: 'Este set está cancelado: nada muda nele, só o status. Para mexer, reabra o set (escolha um status).',
@@ -8830,7 +8882,7 @@ const NAV = [
   /* o banco ainda não tem a parte da Mercari (o SQL 36 não rodou): o servidor responde que a função não existe */
   const semBancoMC = (r) => !!(r && r.erro && (r.erro.code === 'PGRST202' || r.erro.status === 404 || /could not find the function|schema cache/i.test(String(r.erro.message || ''))));
   function limparSensivelMC() {
-    MC.dados = null; MC.erro = ''; MC.semBanco = false; MC.token++; MC.filtro = 'todos'; MC.busca = ''; MC.limite = POR_PAGINA_MC; MC.ed = null; MC.ocupado.clear(); MC.alvo = null; MC.criando = false; MC.calcOcupado = false; MC.nv = null;
+    MC.dados = null; MC.erro = ''; MC.semBanco = false; MC.token++; MC.filtro = 'todos'; MC.busca = ''; MC.limite = POR_PAGINA_MC; MC.ed = null; MC.ocupado.clear(); MC.alvo = null; MC.criando = false; MC.calcOcupado = false; MC.nv = null; MC.tt = null;
     clearTimeout(tBuscaMC);
   }
   function urlFotoMC(caminho) { try { return SB.storage.from(MC_BUCKET).getPublicUrl(caminho).data.publicUrl || ''; } catch (e) { return ''; } }
@@ -9069,7 +9121,7 @@ const NAV = [
 
   /* ---- criar o set (SQL 37): o número é digitado, o campo ITENS abre uma linha de claim por item ---- */
   const novoFormMC = () => ({ qtd: 0, itens: [] });
-  const linhaVaziaMC = () => ({ h: '', n: '', f: '' });
+  const linhaVaziaMC = () => ({ h: '', n: '', f: '', an: '', af: '' });      /* an e af: o nome e o final que foram preenchidos sozinhos nesta linha */
   const numeroDigitadoMC = (t) => { const x = String(t == null ? '' : t).trim(); return /^\d{1,5}$/.test(x) ? parseInt(x, 10) : 0; };
   const qtdDigitadaMC = (t) => { const x = String(t == null ? '' : t).trim(); return /^\d{1,2}$/.test(x) ? parseInt(x, 10) : 0; };
   const existeSetMC = (n) => !!n && ((MC.dados && MC.dados.sets) || []).some((x) => Number(x.numero) === n);
@@ -9108,7 +9160,7 @@ const NAV = [
     if (!podeMC()) return toast(MSG_RPC.sem_permissao);
     if (faltaSql37MC()) return toast(MSG_MC.sem37);
     MC.nv = novoFormMC();
-    abrirModal('<h2>Criar set da Mercari</h2>' +
+    const jan = abrirModal('<div class="mc-c-cab"><h2>Criar set da Mercari</h2><button type="button" class="mc-x" data-acao="fechar" aria-label="Fechar" title="Fechar">×</button></div>' +
       '<div class="mc-c-topo"><div class="cs-campo"><label for="mc-c-num">Número do set</label><input id="mc-c-num" type="text" inputmode="numeric" maxlength="5" placeholder="Ex.: 12" autocomplete="off" data-mc="cr-num"></div>' +
       '<div class="cs-campo"><label for="mc-c-qtd">Itens</label><input id="mc-c-qtd" type="text" inputmode="numeric" maxlength="2" placeholder="Ex.: 3" autocomplete="off" data-mc="cr-qtd"></div></div>' +
       '<p class="ml-meta mc-cont" id="mc-c-dica-num" aria-live="polite"></p><p class="ml-meta mc-cont" id="mc-c-dica-qtd" aria-live="polite"></p>' +
@@ -9116,6 +9168,7 @@ const NAV = [
       '<div id="mc-c-linhas" class="mc-c-linhas"></div>' +
       '<div class="cs-campo"><label for="mc-c-link">Link do anúncio (opcional; só as GOMs veem)</label><input id="mc-c-link" type="text" maxlength="500" placeholder="https://…" autocomplete="off" data-mc="cr-link"></div>' +
       '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-criar-ok">Criar set</button></div>');
+    if (jan) jan.setAttribute('data-fixo', '1');      /* esta janela só fecha no X (ou em Cancelar): clicar fora ou apertar Esc não fecha (ver os dois ouvintes no fim do arquivo) */
     dicaCriarMC(); const c = $('#mc-c-num'); if (c) c.focus();
     lerMC().then(() => {      /* outra GOM pode ter criado set: reconfere os números com o banco; e confere se o banco já tem o SQL 37 */
       dicaCriarMC(); if ($('#mc-c-num') && faltaSql37MC()) erroModalMC(MSG_MC.sem37);
@@ -9230,7 +9283,7 @@ const NAV = [
     const x = itemDoMC(itemId); if (!x) return; if (x.set.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
     if (faltaSql37MC()) return toast(MSG_MC.sem37);
     const antes = MC.ed ? MC.ed.set : 0;
-    MC.ed = { item: itemId, set: x.set.id, h: x.item.dono_handle ? '@' + x.item.dono_handle : '', n: x.item.dono_nome || '', f: finalItemMC(x.item) };
+    MC.ed = { item: itemId, set: x.set.id, h: x.item.dono_handle ? '@' + x.item.dono_handle : '', n: x.item.dono_nome || '', f: finalItemMC(x.item), an: '', af: '', hf: normHandleSC(x.item.dono_handle || '') };
     if (antes && antes !== x.set.id) desenharSetMC(antes);
     desenharSetMC(x.set.id); const f = $('#mc-ed-h'); if (f) { f.focus(); try { f.select(); } catch (e) { /* ignora */ } }
   }
@@ -9254,6 +9307,7 @@ const NAV = [
     const s = setDoMC(id); if (!s) return; if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
     if (faltaSql37MC()) return toast(MSG_MC.sem37);
     const n = (s.itens || []).length;
+    MC.tt = { n: '', f: '', an: '', af: '' };
     abrirModal('<h2>Mesmo dono em todos os itens do Set ' + s.numero + '</h2><p style="margin:0">Vale para os ' + esc(itensTxtMC(n)) + ' do set, inclusive os que já têm outro dono.</p>' +
       '<div class="cs-campo"><label for="mc-t-h">@ da pessoa</label><input id="mc-t-h" type="text" maxlength="41" placeholder="@fulana" autocomplete="off" data-mc="m"></div>' +
       '<div class="cs-campo"><label for="mc-t-n">Nome da pessoa (opcional)</label><input id="mc-t-n" type="text" maxlength="80" autocomplete="off" data-mc="m"></div>' +
@@ -9492,28 +9546,39 @@ const NAV = [
     if (k === 'fin') { const x = $('#mc-m-erro'); if (x) x.hidden = true; const v = soDigitosMC(t.value, 4); if (t.value !== v) t.value = v; return; }
     if (k === 'm') { const x = $('#mc-m-erro'); if (x) x.hidden = true; }
   });
+  /* o nome e o final de quem já é conhecido aparecem sozinhos ao sair do campo @ e também no Enter dele (ver conhecidoMC) */
+  function autoLinhaCriarMC(i) {
+    const L = MC.nv && MC.nv.itens[i]; const h = document.getElementById('mc-c-h-' + i); if (!L || !h) return;
+    L.h = h.value; autoPreencherMC(h.value, document.getElementById('mc-c-n-' + i), document.getElementById('mc-c-f-' + i), L);
+  }
+  function autoEditorMC() { const h = $('#mc-ed-h'); if (MC.ed && h) { MC.ed.h = h.value; autoPreencherMC(h.value, $('#mc-ed-n'), $('#mc-ed-f'), MC.ed); } }
+  function autoTodosMC() { const h = $('#mc-t-h'); if (MC.tt && h) autoPreencherMC(h.value, $('#mc-t-n'), $('#mc-t-f'), MC.tt); }
   document.addEventListener('change', (e) => {
     const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-mc'); if (!k) return;
     if (k === 'arquivo') { aoEscolherArquivoMC(t); return; }
-    if (k === 'ed-h' && MC.ed) {   /* o @ tem cadastro e o nome ainda está vazio: sugere o nome do cadastro */
-      const h = normHandleSC(t.value); const p = h && DB.pessoasOk ? IX.pessoaPorHandle.get(h) : null;
-      if (p && p.nome && !limparNomeMC(MC.ed.n)) { MC.ed.n = p.nome; const n = $('#mc-ed-n'); if (n) n.value = p.nome; }
-    }
+    if (k === 'cr-h') { autoLinhaCriarMC(parseInt(t.getAttribute('data-i'), 10)); return; }
+    if (k === 'ed-h') { autoEditorMC(); return; }
+    if (k === 'm' && t.id === 'mc-t-h') autoTodosMC();
   });
   document.addEventListener('keydown', (e) => {
     const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-mc'); if (!k) return;
     if (e.key === 'Enter') {
-      if (k === 'ed-h' || k === 'ed-n' || k === 'ed-f') { e.preventDefault(); if (k === 'ed-h') { const h = normHandleSC(t.value); const p = h && DB.pessoasOk ? IX.pessoaPorHandle.get(h) : null; if (p && p.nome && MC.ed && !limparNomeMC(MC.ed.n)) { MC.ed.n = p.nome; const n = $('#mc-ed-n'); if (n) n.value = p.nome; } } salvarDonoMC(false); return; }
+      if (k === 'ed-h' || k === 'ed-n' || k === 'ed-f') { e.preventDefault(); if (k === 'ed-h') autoEditorMC(); salvarDonoMC(false); return; }
       if (String(k).indexOf('cr-') === 0) {      /* na janela de criar o set: Enter passa para o campo seguinte; no último campo (o link), ou com Ctrl/Cmd+Enter em qualquer um, cria o set */
         e.preventDefault();
+        if (k === 'cr-h') autoLinhaCriarMC(parseInt(t.getAttribute('data-i'), 10));
         if (e.ctrlKey || e.metaKey || k === 'cr-link') { const b = $('.fundo-modal .g-btn.primario'); if (b && !b.disabled) b.click(); return; }
         const campos = Array.from(document.querySelectorAll('.fundo-modal [data-mc^="cr-"]')); const p = campos.indexOf(t);
         if (p >= 0 && campos[p + 1]) campos[p + 1].focus(); return;
       }
-      if (k === 'm' || k === 'fin') { e.preventDefault(); const b = $('.fundo-modal .g-btn.primario'); if (b && !b.disabled) b.click(); }
+      if (k === 'm' || k === 'fin') { e.preventDefault(); if (t.id === 'mc-t-h') autoTodosMC(); const b = $('.fundo-modal .g-btn.primario'); if (b && !b.disabled) b.click(); }
     } else if (e.key === 'Escape' && (k === 'ed-h' || k === 'ed-n' || k === 'ed-f')) { cancelarDonoMC(); }
   });
-  Object.assign(window.__real, { MC, normCalcMC, filtradosMC, htmlSetMC, lerMC, proximoNumeroMC, erroLinkMC, urlFotoMC, dicaDonoMC, contagemMC, lerClaimMC, lerCriarMC, erroIdPedidoMC, erroFinalMC, finalItemMC, idPedidoMC, comClaimsMC, faltaSql37MC });   /* ganchos de leitura para os testes */
+  /* a janela de criar o set (marcada com data-fixo) só fecha no X ou em Cancelar: clicar fora dela (inclusive soltar o mouse fora depois de selecionar um texto) ou apertar Esc não fecha, para não perder o que já foi digitado.
+     Os ouvintes ficam na fase de captura do documento, antes dos que fecham as janelas em geral, e só mexem nessa janela: as outras fecham como sempre. */
+  document.addEventListener('click', (e) => { const t = e.target; if (t && t.classList && t.classList.contains('fundo-modal') && t.hasAttribute('data-fixo')) e.stopPropagation(); }, true);
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && document.querySelector('.fundo-modal[data-fixo]')) e.stopPropagation(); }, true);
+  Object.assign(window.__real, { MC, normCalcMC, filtradosMC, htmlSetMC, lerMC, proximoNumeroMC, erroLinkMC, urlFotoMC, dicaDonoMC, contagemMC, lerClaimMC, lerCriarMC, conhecidoMC, decidirAutoMC, erroIdPedidoMC, erroFinalMC, finalItemMC, idPedidoMC, comClaimsMC, faltaSql37MC });   /* ganchos de leitura para os testes */
 
   window.__ir = ir; window.__rota = () => ROTA;
 
