@@ -559,7 +559,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
   .ip-mais .sc-mini{min-height:44px}
   .ip-grupo>summary{min-height:48px}
 }
-/* ───── Mercari (SQL 36): sets, itens e donos, link, fotos e status ───── */
+/* ───── Mercari (SQL 36 e 37): sets, itens (claim: @, nome e final do telefone), ID do pedido, link, fotos e status ───── */
 .mc-cab-bts{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .mc-set{gap:16px}
 .mc-set.mc-cancelado{background:var(--band)}
@@ -574,9 +574,10 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 .mc-passo[aria-pressed=true]{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .mc-passo:disabled{opacity:.6;cursor:default}
 .mc-rot{font-size:13px;font-weight:600;color:var(--muted)}
-.mc-link{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0}
+.mc-link,.mc-idped{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0}
 .mc-link-txt{flex:1 1 260px;min-width:0;overflow-wrap:anywhere;font-size:13.5px}
 .mc-link-txt .g-link{font-size:13.5px;font-weight:500}
+.mc-id-txt{font-weight:600}
 .mc-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
 .mc-acoes-set{padding-top:4px;border-top:1px solid var(--line)}
 .mc-acoes .sc-mini:disabled{opacity:.55;cursor:default}
@@ -589,12 +590,24 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 .mc-itens{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(260px,100%),1fr));gap:10px}
 .mc-item{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;min-width:0}
 .mc-n{flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;border-radius:999px;background:var(--tint);color:var(--primary-ink);font-weight:700;font-size:13px}
-.mc-dono{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;overflow-wrap:anywhere}
+.mc-corpo{flex:1 1 auto;min-width:0;display:flex;flex-direction:column;align-items:stretch;gap:8px;overflow-wrap:anywhere}
+.mc-dono{min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:6px;overflow-wrap:anywhere}
 .mc-ed{display:flex;flex-direction:column;align-items:stretch;gap:8px;width:100%}
 .mc-ed input{height:38px}
 .mc-ok{background:var(--primary);border-color:var(--primary);color:var(--on-primary)}
 .mc-ok:hover{background:var(--primary);filter:brightness(1.08)}
 .mc-ed .g-erro{margin:0;color:var(--coral-dark);font-size:13px;font-weight:600}
+.mc-cont{margin:0}
+.mc-cont.ruim{color:var(--coral-dark);font-weight:600}
+.mc-final{white-space:nowrap}
+/* a janela de criar o set (SQL 37): número do set e itens lado a lado; uma linha de claim por item (@, nome, final do telefone) */
+.mc-c-topo{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
+.mc-c-linhas{display:flex;flex-direction:column;gap:10px}
+.mc-c-linhas:empty{display:none}
+.mc-c-linha{display:grid;grid-template-columns:auto minmax(0,5fr) minmax(0,5fr) minmax(0,3fr);gap:8px 10px;align-items:end;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.mc-c-linha .mc-n{align-self:center}
+.mc-c-linha input,.mc-c-topo input{height:38px}
+.modal input[aria-invalid=true]{border-color:var(--coral-dark);box-shadow:0 0 0 2px rgba(194,52,64,.18)}
 /* cartão "Calculadora no site" (liga/desliga a calculadora da Mercari na página Calculadoras do site): o nome de quem mudou pode ser comprido e sem espaço, então o texto quebra em vez de empurrar a tela para o lado */
 .mc-calc .ml-meta{overflow-wrap:anywhere}
 @media(max-width:680px){
@@ -603,6 +616,9 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
   .mc-foto-img{width:104px;height:104px}
   .mc-cab-bts{width:100%}
   .mc-cab-bts .g-btn{flex:1 1 140px}
+  .mc-c-linha{grid-template-columns:auto minmax(0,1fr)}
+  .mc-ed input,.mc-c-linha input,.mc-c-topo input{height:44px}
+  .mc-c-linha .mc-n{grid-column:1;grid-row:1 / span 3;align-self:start}
 }
 .g-sem-perm{max-width:620px;margin:60px auto;text-align:center}
 @media (max-width:900px){
@@ -8738,11 +8754,12 @@ const NAV = [
   Object.defineProperty(window.__real, 'permsAdm', { get() { return S.perms.adm || null; } });
   Object.defineProperty(window.__real, 'verComo', { get() { return VC ? { uid: VC.uid, nome: VC.nome } : null; } });
 
-  /* ================================================ Mercari (real, SQL 36, parte 1): a aba da caixa MERCARI no painel.
-     Cada SET é numerado sozinho (Set 1, Set 2...), tem ITENS numerados (1, 2, 3...) com o DONO de cada um (@ e nome), o LINK do anúncio, duas fotos (a do anúncio e a da warehouse) e um status:
+  /* ================================================ Mercari (real, SQL 36 e SQL 37): a aba da caixa MERCARI no painel.
+     Cada SET tem o NÚMERO digitado por quem cria (não é automático; o banco recusa número repetido), ITENS numerados (1, 2, 3...) e, em cada item, a CLAIM de quem pegou: @, nome e final do telefone (4 números, como na aba Anotar claims).
+     O set também guarda o ID DO PEDIDO (só das ADMs com a permissão Mercari), o LINK do anúncio, duas fotos (a do anúncio e a da warehouse) e um status:
      Solicitado para proxy > Comprado > Chegou na warehouse > Enviado Brasil > Chegou na GOM (ou Set cancelado, que congela o set). O TOTAL DE ITENS não conta os sets cancelados.
      Tudo passa por funções do banco (gom_mercari_*), que conferem a permissão "Mercari" (a administradora sempre tem), o código do autenticador e anotam quem fez o quê.
-     O LINK do anúncio é só das GOMs: ele só existe aqui (memória da página; some ao sair), nunca vai para o registro de ações, para o armazenamento do navegador nem para a Área do Joiner.
+     O LINK do anúncio e o ID do pedido são só das GOMs: só existem aqui (memória da página; somem ao sair), nunca vão para o registro de ações, para o armazenamento do navegador nem para a Área do Joiner.
      As fotos são reduzidas neste navegador (JPEG, no máximo 1600 px), enviadas para o espaço público "mercari-fotos" e anotadas pela função gom_mercari_foto_salvar.
      Excluir um set é só da administradora (serve para limpar set de teste) e não tem desfazer. Nada aqui mexe na Área do Joiner. */
   const MC_BUCKET = 'mercari-fotos';
@@ -8753,7 +8770,7 @@ const NAV = [
   const ROT_FOTO_MC = { anuncio: 'Foto do anúncio', wh: 'Foto da warehouse' };
   const HANDLE_MC = /^[a-z0-9._-]{1,40}$/;
   const POR_PAGINA_MC = 20;
-  const MC = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'todos', busca: '', limite: POR_PAGINA_MC, ed: null, ocupado: new Map(), alvo: null, criando: false, calcOcupado: false };
+  const MC = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'todos', busca: '', limite: POR_PAGINA_MC, ed: null, ocupado: new Map(), alvo: null, criando: false, calcOcupado: false, nv: null };
   let tBuscaMC = 0;
   const podeMC = () => temPerm(S.sessao, 'mercari');
   const setDoMC = (id) => ((MC.dados && MC.dados.sets) || []).find((s) => s.id === id) || null;
@@ -8762,14 +8779,42 @@ const NAV = [
   const proximoNumeroMC = () => ((MC.dados && MC.dados.sets) || []).reduce((m, s) => Math.max(m, Number(s.numero) || 0), 0) + 1;
   const limparNomeMC = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   const valorMC = (id) => { const e = document.getElementById(id); return e ? String(e.value == null ? '' : e.value) : ''; };
+  /* ---- as CLAIMS dos itens e o ID do pedido (SQL 37) ----
+     Criar o set: o NÚMERO é digitado (de 1 a 99999, sem repetir), o campo ITENS (de 1 a 50) abre uma linha por item e, em cada linha, a claim: @ da pessoa, nome da pessoa e final do telefone (4 números).
+     Tudo é opcional em cada item: a linha vazia é um item sem dono. As regras são as mesmas do banco: sem @ não vale nome nem final; o @ só tem letras, números, ponto, traço e sublinhado (até 40);
+     o nome tem até 80 letras; o final tem exatamente 4 números; o ID do pedido tem até 60 letras. */
+  const MAX_ITENS_MC = 50;
+  const NUM_SET_MAX_MC = 99999;
+  const ID_PEDIDO_MAX_MC = 60;
+  const comClaimsMC = () => !!(MC.dados && MC.dados.claims_final === true);              /* o banco já tem o SQL 37 */
+  const faltaSql37MC = () => !!MC.dados && !comClaimsMC();                               /* li o banco e ele ainda não tem os claims dos itens nem o ID do pedido */
+  const finalItemMC = (it) => (it && typeof it.dono_final === 'string' ? it.dono_final : '');
+  const idPedidoMC = (s) => (s && typeof s.id_pedido === 'string' ? s.id_pedido : '');
+  const soDigitosMC = (t, max) => String(t == null ? '' : t).replace(/\D/g, '').slice(0, max);
+  const erroIdPedidoMC = (v) => (v && (Array.from(v).length > ID_PEDIDO_MAX_MC || /[\u0000-\u001f\u007f-\u009f]/.test(v)) ? MSG_MC.id_pedido_invalido : '');
+  const erroFinalMC = (f) => (f && !/^\d{4}$/.test(f) ? MSG_MC.final_invalido : '');
+  /* uma claim (@, nome, final) como o banco confere. Devolve { h, n, f } já arrumados, ou { erro, campo } (campo: h, n ou f) */
+  function lerClaimMC(hTxt, nTxt, fTxt) {
+    const h = normHandleSC(hTxt); const n = limparNomeMC(nTxt); const f = String(fTxt == null ? '' : fTxt).trim();
+    if (!h && (n || f)) return { erro: MSG_MC.handle_vazio, campo: 'h' };
+    if (h && !HANDLE_MC.test(h)) return { erro: MSG_MC.handle_invalido, campo: 'h' };
+    if (n.length > 80 || /[\u0000-\u001f\u007f-\u009f]/.test(n)) return { erro: MSG_MC.nome_invalido, campo: 'n' };
+    const ef = erroFinalMC(f); if (ef) return { erro: ef, campo: 'f' };
+    return { h, n, f };
+  }
   /* as mensagens do banco para esta tela (algumas trocam o texto geral, que fala de set de CEG ou de repasse) */
   const MSG_MC = {
     mercari_cancelado: 'Este set está cancelado: nada muda nele, só o status. Para mexer, reabra o set (escolha um status).',
     set_inexistente: 'Esse set não existe mais. A lista foi atualizada.', item_inexistente: 'Esse item não existe mais. A lista foi atualizada.',
-    itens_invalido: 'A quantidade de itens precisa ser de 1 a 50.', itens_demais: 'Um set pode ter no máximo 50 itens.',
+    itens_invalido: 'O set precisa ter de 1 a 50 itens.', itens_demais: 'Um set pode ter no máximo 50 itens.', itens_vazio: 'Digite quantos itens tem o set (de 1 a 50).',
+    numero_vazio: 'Digite o número do set.', numero_invalido: 'O número do set precisa ser de 1 a 99999.',
+    numero_repetido: 'Já existe um set com esse número (outra pessoa pode ter acabado de criar). A lista foi atualizada: escolha outro número.',
+    id_pedido_invalido: 'O ID do pedido pode ter até 60 letras, sem caracteres estranhos.',
+    final_invalido: 'O final do telefone precisa ter 4 números.',
+    sem37: 'Falta instalar no banco a parte dos claims dos itens e do ID do pedido (o SQL 37). Depois de instalar, use “Atualizar”.',
     ultimo_item: 'O set precisa ficar com pelo menos 1 item.', item_com_dono: 'O último item tem dono. Tire o dono dele antes de tirar o item.',
     link_invalido: 'O link precisa começar com http:// ou https://, ter de 10 a 500 caracteres e não pode ter espaço.',
-    handle_vazio: 'Digite o @ do dono (nome sem @ não vale).', handle_invalido: 'O @ só pode ter letras, números, ponto, traço e sublinhado (até 40), sem espaços.',
+    handle_vazio: 'Digite o @ da pessoa (nome ou telefone sem @ não vale).', handle_invalido: 'O @ só pode ter letras, números, ponto, traço e sublinhado (até 40), sem espaços.',
     nome_invalido: 'O nome pode ter até 80 letras, sem caracteres estranhos.', status_invalido: 'Esse status não existe. Atualize a página.',
     tipo_invalido: 'Esse tipo de foto não existe. Atualize a página.', caminho_invalido: 'O endereço da foto não foi aceito. Tente de novo.',
     imagem_invalida: 'A foto não foi aceita (tamanho ou dimensões fora do limite). Tente outra imagem.',
@@ -8779,12 +8824,13 @@ const NAV = [
     const c = r && r.erro ? String(r.erro.message || '') : '';
     if (c === 'sem_permissao' && soDona) return 'Só a administradora pode excluir um set.';
     if (MSG_MC[c]) return MSG_MC[c];
+    if (semBancoMC(r)) return MSG_MC.sem37;      /* a lista já veio do banco, então só pode faltar a parte dos claims e do ID do pedido (SQL 37) */
     return (r && r.msg) || 'Não foi possível concluir agora.';
   }
   /* o banco ainda não tem a parte da Mercari (o SQL 36 não rodou): o servidor responde que a função não existe */
   const semBancoMC = (r) => !!(r && r.erro && (r.erro.code === 'PGRST202' || r.erro.status === 404 || /could not find the function|schema cache/i.test(String(r.erro.message || ''))));
   function limparSensivelMC() {
-    MC.dados = null; MC.erro = ''; MC.semBanco = false; MC.token++; MC.filtro = 'todos'; MC.busca = ''; MC.limite = POR_PAGINA_MC; MC.ed = null; MC.ocupado.clear(); MC.alvo = null; MC.criando = false; MC.calcOcupado = false;
+    MC.dados = null; MC.erro = ''; MC.semBanco = false; MC.token++; MC.filtro = 'todos'; MC.busca = ''; MC.limite = POR_PAGINA_MC; MC.ed = null; MC.ocupado.clear(); MC.alvo = null; MC.criando = false; MC.calcOcupado = false; MC.nv = null;
     clearTimeout(tBuscaMC);
   }
   function urlFotoMC(caminho) { try { return SB.storage.from(MC_BUCKET).getPublicUrl(caminho).data.publicUrl || ''; } catch (e) { return ''; } }
@@ -8814,20 +8860,21 @@ const NAV = [
 
   /* ---- a tela ---- */
   function htmlMercariReal() {
-    return '<main class="sc-main" id="mc-main"><header class="sc-cab"><div><h1>Mercari</h1><p class="sc-sub">Sets da caixa Mercari: itens numerados com o dono de cada um, o link do anúncio, a foto do anúncio, a foto da warehouse e o status. Os sets mais novos aparecem primeiro.</p></div>' +
+    return '<main class="sc-main" id="mc-main"><header class="sc-cab"><div><h1>Mercari</h1><p class="sc-sub">Sets da caixa Mercari: itens numerados com a claim de cada um (@, nome e final do telefone), o ID do pedido, o link do anúncio, a foto do anúncio, a foto da warehouse e o status. Os sets mais novos aparecem primeiro.</p></div>' +
       '<div class="mc-cab-bts"><button type="button" class="g-btn" data-acao="mc-atualizar">Atualizar</button>' + (podeMC() ? '<button type="button" class="g-btn primario" data-acao="mc-criar">Criar set</button>' : '') + '</div></header>' +
       '<input id="mc-arquivo" type="file" accept="image/*" data-mc="arquivo" hidden>' +
       '<div id="mc-aviso">' + htmlAvisoMC() + '</div>' +
       '<div id="mc-calc">' + htmlCalcMC() + '</div>' +
       '<div id="mc-resumo">' + htmlResumoMC() + '</div>' +
       '<div id="mc-abas">' + htmlAbasMC() + '</div>' +
-      '<div class="cs-campo" id="mc-busca-cx"' + (MC.dados ? '' : ' hidden') + '><label for="mc-busca">Buscar por set, @, nome ou status</label><input id="mc-busca" type="search" data-mc="busca" placeholder="Ex.: Set 3, @fulana ou Comprado" value="' + esc(MC.busca) + '" autocomplete="off"></div>' +
+      '<div class="cs-campo" id="mc-busca-cx"' + (MC.dados ? '' : ' hidden') + '><label for="mc-busca">Buscar por set, ID do pedido, @, nome, final do telefone ou status</label><input id="mc-busca" type="search" data-mc="busca" placeholder="Ex.: Set 3, @fulana, 1234, ID do pedido ou Comprado" value="' + esc(MC.busca) + '" autocomplete="off"></div>' +
       '<div id="mc-lista" class="rp-lista">' + htmlListaMC() + '</div></main>';
   }
   function htmlAvisoMC() {
     if (MC.semBanco) return '<section class="sc-card" id="mc-semsql"><h2>A caixa Mercari ainda não está instalada no banco</h2><p style="margin:0">A parte do banco que guarda os sets da Mercari (o SQL 36) ainda não foi instalada. Depois que ela for instalada, use “Atualizar” aqui em cima.</p></section>';
     if (!MC.dados) return '<section class="sc-card" aria-live="polite"><p style="margin:0">' + (MC.erro ? esc(MC.erro) + ' Use “Atualizar” aqui em cima. Se continuar assim, avise quem cuida do sistema.' : 'Carregando os sets…') + '</p></section>';
-    return MC.erro ? '<div class="sc-nota warn">' + esc(MC.erro) + ' Estes dados podem estar desatualizados: use “Atualizar”.</div>' : '<div class="sc-nota">O link do anúncio só aparece aqui, no painel das GOMs: ele não vai para o site dos joiners nem para o registro de ações.</div>';
+    const sem37 = comClaimsMC() ? '' : '<div class="sc-nota warn" id="mc-sem37">Falta instalar no banco a parte dos claims dos itens e do ID do pedido (o SQL 37). Enquanto isso, dá para ver os sets e mexer em status, link, fotos e itens, mas não dá para criar set, mexer em donos nem no ID do pedido. Depois de instalar, use “Atualizar”.</div>';
+    return sem37 + (MC.erro ? '<div class="sc-nota warn">' + esc(MC.erro) + ' Estes dados podem estar desatualizados: use “Atualizar”.</div>' : '<div class="sc-nota">O link do anúncio e o ID do pedido só aparecem aqui, no painel das GOMs: eles não vão para o site dos joiners nem para o registro de ações.</div>');
   }
   function htmlResumoMC() {
     const d = MC.dados; if (!d) return '';
@@ -8847,8 +8894,8 @@ const NAV = [
     return '<div class="sc-modo" role="group" aria-label="Filtrar por status">' + abas.map((a) => '<button type="button" class="sc-modo-bt" data-acao="mc-aba" data-aba="' + a[0] + '" aria-pressed="' + (MC.filtro === a[0] ? 'true' : 'false') + '">' + esc(a[1]) + ' (' + (c[a[0]] || 0) + ')</button>').join('') + '</div>';
   }
   function textoBuscaMC(s) {
-    const donos = (s.itens || []).map((i) => [i.dono_handle, i.dono_nome].join(' ')).join(' ');
-    return semAcento(['set', s.numero, 'set ' + s.numero, ROT_ST_MC[s.status] || '', donos].join(' '));
+    const donos = (s.itens || []).map((i) => [i.dono_handle, i.dono_nome, finalItemMC(i)].join(' ')).join(' ');
+    return semAcento(['set', s.numero, 'set ' + s.numero, ROT_ST_MC[s.status] || '', donos, idPedidoMC(s)].join(' '));
   }
   function filtradosMC() {
     if (!MC.dados) return [];
@@ -8893,7 +8940,16 @@ const NAV = [
     return '<section class="sc-card rp-card mc-set' + (canc ? ' mc-cancelado' : '') + '" id="mc-set-' + s.id + '" aria-label="Set ' + s.numero + '">' +
       '<div class="mc-set-cab"><div><h2>Set ' + s.numero + '</h2><div class="ml-meta">' + meta + '</div></div><div class="mc-set-chips">' + chips + '</div></div>' +
       (ocu ? '<p class="ml-meta mc-ocupado" role="status" aria-live="polite">' + esc(ocu) + '</p>' : '') +
-      passos + avisoCanc + htmlLinkMC(s, canc, dis) + htmlFotosMC(s, canc, dis) + htmlItensMC(s, canc, dis) + htmlAcoesMC(s, canc, dis) + '</section>';
+      passos + avisoCanc + htmlIdMC(s, canc, dis) + htmlLinkMC(s, canc, dis) + htmlFotosMC(s, canc, dis) + htmlItensMC(s, canc, dis) + htmlAcoesMC(s, canc, dis) + '</section>';
+  }
+  /* o ID do pedido (SQL 37): só das ADMs; colocar, trocar e tirar. Sem o SQL 37 no banco, a linha nem aparece. */
+  function htmlIdMC(s, canc, dis) {
+    if (!comClaimsMC()) return '';
+    const v = idPedidoMC(s);
+    const txt = v ? '<span class="mc-id-txt">' + esc(v) + '</span>' : '<span class="g-muted">Sem ID ainda.</span>';
+    const bts = canc ? '' : (v ? '<button type="button" class="sc-mini" data-acao="mc-id" data-id="' + s.id + '"' + dis + '>Trocar ID</button><button type="button" class="sc-mini cb-perigo" data-acao="mc-id-tirar" data-id="' + s.id + '"' + dis + '>Tirar ID</button>'
+      : '<button type="button" class="sc-mini" data-acao="mc-id" data-id="' + s.id + '"' + dis + '>Colocar ID</button>');
+    return '<div class="mc-idped"><span class="mc-rot">ID do pedido (só as ADMs)</span><span class="mc-link-txt">' + txt + '</span><span class="mc-acoes">' + bts + '</span></div>';
   }
   function htmlLinkMC(s, canc, dis) {
     const l = s.link ? String(s.link) : '';
@@ -8920,16 +8976,18 @@ const NAV = [
     const editando = !!MC.ed && MC.ed.item === it.id && !canc;
     let corpo;
     if (editando) {
-      corpo = '<div class="mc-ed"><div class="cs-campo"><label for="mc-ed-h">@ do dono</label><input id="mc-ed-h" type="text" data-mc="ed-h" maxlength="41" placeholder="@fulana" autocomplete="off" value="' + esc(MC.ed.h) + '"' + dis + '></div>' +
-        '<div class="cs-campo"><label for="mc-ed-n">Nome (opcional)</label><input id="mc-ed-n" type="text" data-mc="ed-n" maxlength="80" autocomplete="off" value="' + esc(MC.ed.n) + '"' + dis + '></div>' +
+      corpo = '<div class="mc-ed"><div class="cs-campo"><label for="mc-ed-h">@ da pessoa</label><input id="mc-ed-h" type="text" data-mc="ed-h" maxlength="41" placeholder="@fulana" autocomplete="off" value="' + esc(MC.ed.h) + '"' + dis + '></div>' +
+        '<div class="cs-campo"><label for="mc-ed-n">Nome da pessoa (opcional)</label><input id="mc-ed-n" type="text" data-mc="ed-n" maxlength="80" autocomplete="off" value="' + esc(MC.ed.n) + '"' + dis + '></div>' +
+        '<div class="cs-campo"><label for="mc-ed-f">Final do telefone (opcional, 4 números)</label><input id="mc-ed-f" type="text" data-mc="ed-f" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" value="' + esc(MC.ed.f) + '"' + dis + '></div>' +
         '<p class="ml-meta" id="mc-ed-dica" style="margin:0">' + esc(dicaDonoMC(MC.ed.h)) + '</p><p class="g-erro" id="mc-ed-erro" role="alert" hidden></p>' +
         '<span class="mc-acoes"><button type="button" class="sc-mini mc-ok" data-acao="mc-dono-salvar"' + dis + '>Salvar</button><button type="button" class="sc-mini" data-acao="mc-dono-cancelar"' + dis + '>Cancelar</button>' +
         (it.dono_handle ? '<button type="button" class="sc-mini cb-perigo" data-acao="mc-dono-tirar" data-id="' + it.id + '"' + dis + '>Tirar dono</button>' : '') + '</span></div>';
     } else {
-      const dono = it.dono_handle ? '<strong>@' + esc(it.dono_handle) + '</strong>' + (it.dono_nome ? ' <span class="ml-meta">' + esc(it.dono_nome) + '</span>' : '') : '<span class="g-chip warn">sem dono</span>';
+      const fin = finalItemMC(it);
+      const dono = it.dono_handle ? '<strong>@' + esc(it.dono_handle) + '</strong>' + (it.dono_nome ? ' <span class="ml-meta">' + esc(it.dono_nome) + '</span>' : '') + (fin ? ' <span class="g-chip mc-final">final ' + esc(fin) + '</span>' : '') : '<span class="g-chip warn">sem dono</span>';
       corpo = '<div>' + dono + '</div>' + (canc ? '' : '<span class="mc-acoes"><button type="button" class="sc-mini" data-acao="mc-dono" data-id="' + it.id + '"' + dis + '>' + (it.dono_handle ? 'Trocar dono' : 'Colocar dono') + '</button></span>');
     }
-    return '<div class="mc-item" role="listitem" id="mc-it-' + it.id + '"><span class="mc-n" aria-label="Item ' + it.numero + '">' + it.numero + '</span><div class="mc-dono">' + corpo + '</div></div>';
+    return '<div class="mc-item" role="listitem" id="mc-it-' + it.id + '"><span class="mc-n" aria-label="Item ' + it.numero + '">' + it.numero + '</span><div class="mc-corpo"><div class="mc-dono">' + corpo + '</div></div></div>';
   }
   function htmlAcoesMC(s, canc, dis) {
     const itens = s.itens || []; const ultimo = itens.length ? itens[itens.length - 1] : null; const pode = !!MC.dados && MC.dados.pode_excluir === true && !VC;
@@ -8956,7 +9014,7 @@ const NAV = [
     const lido = await lerMC(); if (sid) desenharSetMC(sid);
     toast(lido !== false ? txtOk : txtOk + ' Não consegui atualizar a tela: use “Atualizar”.');      /* null = uma leitura mais nova cuida da tela */
   }
-  async function falhouMC(r, soDona) { const t = msgMC(r, soDona); if ($('#mc-m-erro')) erroModalMC(t); else toast(t); await lerMC(); }
+  async function falhouMC(r, soDona) { const t = msgMC(r, soDona); if ($('#mc-m-erro')) erroModalMC(t); else toast(t); await lerMC(); if ($('#mc-c-num')) dicaCriarMC(); }      /* com a janela de criar aberta, a dica do número passa a valer com a lista nova */
 
   /* ---- A CALCULADORA NO SITE (SQL 36): o botão que liga e desliga o cartão "Mercari Japão" da página Calculadoras do site ----
          Desligada é o normal enquanto a caixa Mercari não abriu: o cartão aparece como "Em breve" e a calculadora não abre. Ligada, o cartão vira "Disponível".
@@ -9009,39 +9067,95 @@ const NAV = [
       : 'Já estava ' + (novo.ligada ? 'ligada' : 'desligada') + ' (outra pessoa mudou antes). Atualizei o cartão.');
   }
 
-  /* ---- criar o próximo set ---- */
+  /* ---- criar o set (SQL 37): o número é digitado, o campo ITENS abre uma linha de claim por item ---- */
+  const novoFormMC = () => ({ qtd: 0, itens: [] });
+  const linhaVaziaMC = () => ({ h: '', n: '', f: '' });
+  const numeroDigitadoMC = (t) => { const x = String(t == null ? '' : t).trim(); return /^\d{1,5}$/.test(x) ? parseInt(x, 10) : 0; };
+  const qtdDigitadaMC = (t) => { const x = String(t == null ? '' : t).trim(); return /^\d{1,2}$/.test(x) ? parseInt(x, 10) : 0; };
+  const existeSetMC = (n) => !!n && ((MC.dados && MC.dados.sets) || []).some((x) => Number(x.numero) === n);
+  const ultimoNumeroMC = () => ((MC.dados && MC.dados.sets) || []).reduce((m, x) => Math.max(m, Number(x.numero) || 0), 0);
+  function htmlLinhasCriarMC() {
+    const f = MC.nv; if (!f || !f.qtd) return '';
+    let h = '';
+    for (let i = 0; i < f.qtd; i++) {
+      const L = f.itens[i] || linhaVaziaMC();
+      h += '<div class="mc-c-linha" role="group" aria-label="Item ' + (i + 1) + '"><span class="mc-n" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<div class="cs-campo"><label for="mc-c-h-' + i + '">@ da pessoa</label><input id="mc-c-h-' + i + '" type="text" maxlength="41" placeholder="@fulana" autocomplete="off" data-mc="cr-h" data-i="' + i + '" value="' + esc(L.h) + '"></div>' +
+        '<div class="cs-campo"><label for="mc-c-n-' + i + '">Nome da pessoa</label><input id="mc-c-n-' + i + '" type="text" maxlength="80" autocomplete="off" data-mc="cr-n" data-i="' + i + '" value="' + esc(L.n) + '"></div>' +
+        '<div class="cs-campo mc-c-fin"><label for="mc-c-f-' + i + '">Final do telefone</label><input id="mc-c-f-' + i + '" type="text" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" data-mc="cr-f" data-i="' + i + '" value="' + esc(L.f) + '"></div></div>';
+    }
+    return h;
+  }
+  function dicaCriarMC() {
+    const dn = $('#mc-c-dica-num'); const dq = $('#mc-c-dica-qtd');
+    if (dn) {
+      const tn = valorMC('mc-c-num').trim(); const n = numeroDigitadoMC(tn); let t; let ruim = false;
+      if (!tn) { const u = ultimoNumeroMC(); t = u ? 'O maior número de set que já existe é o ' + u + '.' : 'Ainda não existe nenhum set.'; }
+      else if (!n || n > NUM_SET_MAX_MC) { t = MSG_MC.numero_invalido; ruim = true; }
+      else if (existeSetMC(n)) { t = 'Já existe o Set ' + n + '. Escolha outro número.'; ruim = true; }
+      else t = 'Este será o Set ' + n + '.';
+      dn.textContent = t; dn.classList.toggle('ruim', ruim);
+    }
+    if (dq) {
+      const tq = valorMC('mc-c-qtd').trim(); const q = qtdDigitadaMC(tq); let t; let ruim = false;
+      if (!tq) t = 'Digite quantos itens tem o set (de 1 a 50) para abrir as linhas.';
+      else if (q < 1 || q > MAX_ITENS_MC) { t = MSG_MC.itens_invalido; ruim = true; }
+      else t = itensTxtMC(q) + '. Anote a claim de cada um; pode deixar vazio o item que ainda não foi pego.';
+      dq.textContent = t; dq.classList.toggle('ruim', ruim);
+    }
+  }
   function abrirCriarMC() {
     if (!podeMC()) return toast(MSG_RPC.sem_permissao);
-    abrirModal('<h2>Criar set da Mercari</h2><p class="ml-meta" style="margin:0">O número é automático: este será o <strong id="mc-c-prox">Set ' + proximoNumeroMC() + '</strong>.</p>' +
-      '<div class="cs-campo"><label for="mc-c-qtd">Quantos itens tem o set? (de 1 a 50)</label><input id="mc-c-qtd" type="number" min="1" max="50" step="1" value="1" inputmode="numeric" data-mc="m"></div>' +
-      '<div class="cs-campo"><label for="mc-c-h">@ do dono (se todos os itens são da mesma pessoa; pode deixar vazio)</label><input id="mc-c-h" type="text" maxlength="41" placeholder="@fulana" autocomplete="off" data-mc="m"></div>' +
-      '<div class="cs-campo"><label for="mc-c-n">Nome do dono (opcional)</label><input id="mc-c-n" type="text" maxlength="80" autocomplete="off" data-mc="m"></div>' +
-      '<div class="cs-campo"><label for="mc-c-link">Link do anúncio (opcional; só as GOMs veem)</label><input id="mc-c-link" type="text" maxlength="500" placeholder="https://…" autocomplete="off" data-mc="m"></div>' +
-      '<p class="ml-meta" style="margin:0">Depois dá para trocar o dono item por item, colocar fotos e mudar o status.</p>' +
+    if (faltaSql37MC()) return toast(MSG_MC.sem37);
+    MC.nv = novoFormMC();
+    abrirModal('<h2>Criar set da Mercari</h2>' +
+      '<div class="mc-c-topo"><div class="cs-campo"><label for="mc-c-num">Número do set</label><input id="mc-c-num" type="text" inputmode="numeric" maxlength="5" placeholder="Ex.: 12" autocomplete="off" data-mc="cr-num"></div>' +
+      '<div class="cs-campo"><label for="mc-c-qtd">Itens</label><input id="mc-c-qtd" type="text" inputmode="numeric" maxlength="2" placeholder="Ex.: 3" autocomplete="off" data-mc="cr-qtd"></div></div>' +
+      '<p class="ml-meta mc-cont" id="mc-c-dica-num" aria-live="polite"></p><p class="ml-meta mc-cont" id="mc-c-dica-qtd" aria-live="polite"></p>' +
+      '<div class="cs-campo"><label for="mc-c-idp">ID do pedido (só as ADMs veem; pode deixar vazio)</label><input id="mc-c-idp" type="text" maxlength="60" autocomplete="off" data-mc="cr-idp"></div>' +
+      '<div id="mc-c-linhas" class="mc-c-linhas"></div>' +
+      '<div class="cs-campo"><label for="mc-c-link">Link do anúncio (opcional; só as GOMs veem)</label><input id="mc-c-link" type="text" maxlength="500" placeholder="https://…" autocomplete="off" data-mc="cr-link"></div>' +
       '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-criar-ok">Criar set</button></div>');
-    lerMC().then(() => { const e = $('#mc-c-prox'); if (e) e.textContent = 'Set ' + proximoNumeroMC(); });   /* outra GOM pode ter criado set: confere o número com o banco */
+    dicaCriarMC(); const c = $('#mc-c-num'); if (c) c.focus();
+    lerMC().then(() => {      /* outra GOM pode ter criado set: reconfere os números com o banco; e confere se o banco já tem o SQL 37 */
+      dicaCriarMC(); if ($('#mc-c-num') && faltaSql37MC()) erroModalMC(MSG_MC.sem37);
+    });
   }
-  function lerDonoModalMC(idH, idN) {
-    const h = normHandleSC(valorMC(idH)); const n = limparNomeMC(valorMC(idN));
-    if (!h && n) return { erro: MSG_MC.handle_vazio };
-    if (h && !HANDLE_MC.test(h)) return { erro: MSG_MC.handle_invalido };
-    if (n.length > 80 || /[\u0000-\u001f\u007f-\u009f]/.test(n)) return { erro: MSG_MC.nome_invalido };
-    return { h, n };
+  /* lê o que está na janela e confere como o banco confere. Devolve { n, itens, idp, link } ou { erro, campo } (campo = id do campo com problema) */
+  function lerCriarMC() {
+    const tn = valorMC('mc-c-num').trim(); const n = numeroDigitadoMC(tn);
+    if (!tn) return { erro: MSG_MC.numero_vazio, campo: 'mc-c-num' };
+    if (!n || n > NUM_SET_MAX_MC) return { erro: MSG_MC.numero_invalido, campo: 'mc-c-num' };
+    if (existeSetMC(n)) return { erro: 'Já existe o Set ' + n + '. Escolha outro número.', campo: 'mc-c-num' };
+    const tq = valorMC('mc-c-qtd').trim(); const q = qtdDigitadaMC(tq);
+    if (!tq) return { erro: MSG_MC.itens_vazio, campo: 'mc-c-qtd' };
+    if (q < 1 || q > MAX_ITENS_MC) return { erro: MSG_MC.itens_invalido, campo: 'mc-c-qtd' };
+    const idp = limparNomeMC(valorMC('mc-c-idp')); const eid = erroIdPedidoMC(idp); if (eid) return { erro: eid, campo: 'mc-c-idp' };
+    const itens = [];
+    for (let i = 0; i < q; i++) {
+      const c = lerClaimMC(valorMC('mc-c-h-' + i), valorMC('mc-c-n-' + i), valorMC('mc-c-f-' + i));
+      if (c.erro) return { erro: 'Item ' + (i + 1) + ': ' + c.erro, campo: 'mc-c-' + c.campo + '-' + i };
+      itens.push({ handle: c.h || null, nome: c.n || null, final: c.f || null });
+    }
+    const link = valorMC('mc-c-link').trim(); const el = erroLinkMC(link); if (el) return { erro: el, campo: 'mc-c-link' };
+    return { n, itens, idp, link };
+  }
+  function erroCriarMC(L) {
+    erroModalMC(L.erro);
+    const c = L.campo ? document.getElementById(L.campo) : null; if (c) { c.setAttribute('aria-invalid', 'true'); try { c.focus(); } catch (e) { /* ignora */ } }
   }
   async function criarOkMC() {
     if (MC.criando || !podeMC()) return;
-    const qtdTxt = valorMC('mc-c-qtd').trim(); const qtd = /^\d{1,2}$/.test(qtdTxt) ? parseInt(qtdTxt, 10) : 0;
-    if (qtd < 1 || qtd > 50) return erroModalMC(MSG_MC.itens_invalido);
-    const d = lerDonoModalMC('mc-c-h', 'mc-c-n'); if (d.erro) return erroModalMC(d.erro);
-    const link = valorMC('mc-c-link').trim(); const el = erroLinkMC(link); if (el) return erroModalMC(el);
+    if (faltaSql37MC()) return erroModalMC(MSG_MC.sem37);
+    const L = lerCriarMC(); if (L.erro) return erroCriarMC(L);
     MC.criando = true; travarOkMC(true);
     let r;
-    try { r = await chamarMC(0, 'gom_mercari_criar_set', { p_itens: qtd, p_dono_handle: d.h || null, p_dono_nome: d.n || null, p_link: link || null }); } finally { MC.criando = false; }
+    try { r = await chamarMC(0, 'gom_mercari_criar_set_claims', { p_numero: L.n, p_itens: L.itens, p_id_pedido: L.idp || null, p_link: L.link || null }); } finally { MC.criando = false; }
     if (!r) { travarOkMC(false); return; }
     if (!r.ok) { travarOkMC(false); return falhouMC(r); }
-    fecharModal(); MC.filtro = 'todos'; MC.busca = ''; const b = $('#mc-busca'); if (b) b.value = '';
-    const x = r.dados || {};
-    await depoisMC('Set ' + x.numero + ' criado com ' + itensTxtMC(x.itens || qtd) + '.');
+    fecharModal(); MC.nv = null; MC.filtro = 'todos'; MC.busca = ''; const b = $('#mc-busca'); if (b) b.value = '';
+    const x = r.dados || {}; const com = L.itens.filter((i) => i.handle).length;
+    await depoisMC('Set ' + (x.numero || L.n) + ' criado com ' + itensTxtMC(x.itens || L.itens.length) + (com ? ' (' + com + ' com claim).' : '.'));
     const c = document.getElementById('mc-set-' + x.id); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'start' });
   }
 
@@ -9114,8 +9228,9 @@ const NAV = [
   }
   function abrirDonoMC(itemId) {
     const x = itemDoMC(itemId); if (!x) return; if (x.set.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    if (faltaSql37MC()) return toast(MSG_MC.sem37);
     const antes = MC.ed ? MC.ed.set : 0;
-    MC.ed = { item: itemId, set: x.set.id, h: x.item.dono_handle ? '@' + x.item.dono_handle : '', n: x.item.dono_nome || '' };
+    MC.ed = { item: itemId, set: x.set.id, h: x.item.dono_handle ? '@' + x.item.dono_handle : '', n: x.item.dono_nome || '', f: finalItemMC(x.item) };
     if (antes && antes !== x.set.id) desenharSetMC(antes);
     desenharSetMC(x.set.id); const f = $('#mc-ed-h'); if (f) { f.focus(); try { f.select(); } catch (e) { /* ignora */ } }
   }
@@ -9123,14 +9238,12 @@ const NAV = [
   const erroEdMC = (t) => { const e = $('#mc-ed-erro'); if (e) { e.textContent = t; e.hidden = false; } else toast(t); };
   async function salvarDonoMC(tirar) {
     const e = MC.ed; if (!e) return; const x = itemDoMC(e.item); if (!x) { MC.ed = null; return toast(MSG_MC.item_inexistente); }
-    const h = tirar ? '' : normHandleSC(e.h); const n = tirar ? '' : limparNomeMC(e.n);
-    if (!tirar) {
-      if (!h && n) return erroEdMC(MSG_MC.handle_vazio);
-      if (h && !HANDLE_MC.test(h)) return erroEdMC(MSG_MC.handle_invalido);
-      if (n.length > 80 || /[\u0000-\u001f\u007f-\u009f]/.test(n)) return erroEdMC(MSG_MC.nome_invalido);
-    }
+    if (faltaSql37MC()) return erroEdMC(MSG_MC.sem37);
+    let c = { h: '', n: '', f: '' };
+    if (!tirar) { c = lerClaimMC(e.h, e.n, e.f); if (c.erro) return erroEdMC(c.erro); }
+    const h = c.h; const n = c.n; const f = c.f;
     const sid = x.set.id; const num = x.set.numero; const nItem = x.item.numero;
-    const r = await chamarMC(sid, 'gom_mercari_item_dono', { p_item: e.item, p_handle: h, p_nome: n }, 'Salvando o dono…');
+    const r = await chamarMC(sid, 'gom_mercari_item_dono', { p_item: e.item, p_handle: h, p_nome: n, p_final: f }, 'Salvando o dono…');
     if (!r) return;
     if (!r.ok) { MC.ed = null; await falhouMC(r); desenharSetMC(sid); return; }
     MC.ed = null;
@@ -9139,17 +9252,21 @@ const NAV = [
   }
   function abrirDonoTodosMC(id) {
     const s = setDoMC(id); if (!s) return; if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    if (faltaSql37MC()) return toast(MSG_MC.sem37);
     const n = (s.itens || []).length;
     abrirModal('<h2>Mesmo dono em todos os itens do Set ' + s.numero + '</h2><p style="margin:0">Vale para os ' + esc(itensTxtMC(n)) + ' do set, inclusive os que já têm outro dono.</p>' +
-      '<div class="cs-campo"><label for="mc-t-h">@ do dono</label><input id="mc-t-h" type="text" maxlength="41" placeholder="@fulana" autocomplete="off" data-mc="m"></div>' +
-      '<div class="cs-campo"><label for="mc-t-n">Nome do dono (opcional)</label><input id="mc-t-n" type="text" maxlength="80" autocomplete="off" data-mc="m"></div>' +
+      '<div class="cs-campo"><label for="mc-t-h">@ da pessoa</label><input id="mc-t-h" type="text" maxlength="41" placeholder="@fulana" autocomplete="off" data-mc="m"></div>' +
+      '<div class="cs-campo"><label for="mc-t-n">Nome da pessoa (opcional)</label><input id="mc-t-n" type="text" maxlength="80" autocomplete="off" data-mc="m"></div>' +
+      '<div class="cs-campo"><label for="mc-t-f">Final do telefone (opcional, 4 números)</label><input id="mc-t-f" type="text" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" data-mc="fin"></div>' +
       '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-dono-todos-ok" data-id="' + id + '">Colocar em todos</button></div>');
   }
   async function donoTodosOkMC(id) {
-    const s = setDoMC(id); if (!s) return fecharModal(); const d = lerDonoModalMC('mc-t-h', 'mc-t-n');
+    const s = setDoMC(id); if (!s) return fecharModal();
+    if (faltaSql37MC()) return erroModalMC(MSG_MC.sem37);
+    const d = lerClaimMC(valorMC('mc-t-h'), valorMC('mc-t-n'), valorMC('mc-t-f'));
     if (d.erro) return erroModalMC(d.erro); if (!d.h) return erroModalMC(MSG_MC.handle_vazio);
     const num = s.numero; travarOkMC(true);
-    const r = await chamarMC(id, 'gom_mercari_set_dono_todos', { p_set: id, p_handle: d.h, p_nome: d.n }, 'Salvando os donos…');
+    const r = await chamarMC(id, 'gom_mercari_set_dono_todos', { p_set: id, p_handle: d.h, p_nome: d.n, p_final: d.f }, 'Salvando os donos…');
     if (!r) { travarOkMC(false); return; }
     if (!r.ok) { travarOkMC(false); return falhouMC(r); }
     fecharModal(); MC.ed = null;
@@ -9157,17 +9274,56 @@ const NAV = [
     await depoisMC(r.dados && r.dados.mudou === false ? 'Todos os itens do Set ' + num + ' já eram de @' + d.h + '.' : 'Set ' + num + ': @' + d.h + ' é dono de ' + itensTxtMC(q) + '.', id);
   }
 
+  /* ---- o ID do pedido (SQL 37): só das ADMs; colocar, trocar e tirar ---- */
+  function abrirIdMC(id) {
+    const s = setDoMC(id); if (!s) return; if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    if (faltaSql37MC()) return toast(MSG_MC.sem37);
+    abrirModal('<h2>' + (idPedidoMC(s) ? 'Trocar' : 'Colocar') + ' o ID do pedido do Set ' + s.numero + '</h2>' +
+      '<div class="cs-campo"><label for="mc-i-inp">ID do pedido</label><input id="mc-i-inp" type="text" maxlength="60" autocomplete="off" spellcheck="false" data-mc="m" value="' + esc(idPedidoMC(s)) + '"></div>' +
+      '<p class="ml-meta" style="margin:0">Só as ADMs veem este ID (até 60 letras). Ele não vai para o site dos joiners nem para o registro de ações.</p>' +
+      '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-id-ok" data-id="' + id + '">Salvar ID</button></div>');
+    const f = $('#mc-i-inp'); if (f) { try { f.select(); } catch (e) { /* ignora */ } }
+  }
+  async function salvarIdMC(id) {
+    const s = setDoMC(id); if (!s) return fecharModal();
+    if (faltaSql37MC()) return erroModalMC(MSG_MC.sem37);
+    const v = limparNomeMC(valorMC('mc-i-inp'));
+    if (!v) return erroModalMC('Digite o ID. Para tirar o ID do set, use “Tirar ID”.');
+    const e = erroIdPedidoMC(v); if (e) return erroModalMC(e);
+    if (v === idPedidoMC(s)) { fecharModal(); return toast('Esse já é o ID do pedido do Set ' + s.numero + '.'); }
+    const num = s.numero; const tinha = !!idPedidoMC(s); travarOkMC(true);
+    const r = await chamarMC(id, 'gom_mercari_set_id_pedido', { p_set: id, p_id_pedido: v }, 'Salvando o ID…');
+    if (!r) { travarOkMC(false); return; }
+    if (!r.ok) { travarOkMC(false); return falhouMC(r); }
+    fecharModal(); await depoisMC('ID do pedido do Set ' + num + (tinha ? ' trocado.' : ' guardado.'), id);
+  }
+  function pedirTirarIdMC(id) {
+    const s = setDoMC(id); if (!s || !idPedidoMC(s)) return; if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    if (faltaSql37MC()) return toast(MSG_MC.sem37);
+    abrirModal('<h2>Tirar o ID do pedido do Set ' + s.numero + '?</h2><p style="margin:0">O ID sai do set e não fica guardado em nenhum lugar. Dá para colocar um ID depois.</p>' +
+      '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-id-tirar-ok" data-id="' + id + '">Tirar ID</button></div>');
+  }
+  async function tirarIdMC(id) {
+    const s = setDoMC(id); if (!s) return fecharModal();
+    if (faltaSql37MC()) return erroModalMC(MSG_MC.sem37);
+    const num = s.numero; travarOkMC(true);
+    const r = await chamarMC(id, 'gom_mercari_set_id_pedido', { p_set: id, p_id_pedido: '' }, 'Tirando o ID…');
+    if (!r) { travarOkMC(false); return; }
+    if (!r.ok) { travarOkMC(false); return falhouMC(r); }
+    fecharModal(); await depoisMC('ID do pedido do Set ' + num + ' tirado.', id);
+  }
+
   /* ---- acrescentar e tirar itens ---- */
   function abrirAcrescentarMC(id) {
     const s = setDoMC(id); if (!s) return; if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
-    const n = (s.itens || []).length; const cabe = 50 - n; if (cabe < 1) return toast(MSG_MC.itens_demais);
-    abrirModal('<h2>Acrescentar itens no Set ' + s.numero + '</h2><p style="margin:0">Hoje o set tem ' + esc(itensTxtMC(n)) + '. Os novos itens entram no fim, sem dono (cabem mais ' + cabe + ').</p>' +
+    const n = (s.itens || []).length; const cabe = MAX_ITENS_MC - n; if (cabe < 1) return toast(MSG_MC.itens_demais);
+    abrirModal('<h2>Acrescentar itens no Set ' + s.numero + '</h2><p style="margin:0">Hoje o set tem ' + esc(itensTxtMC(n)) + '. Os novos itens entram no fim, sem dono (cabem mais ' + cabe + '). Depois é só colocar o dono de cada um.</p>' +
       '<div class="cs-campo"><label for="mc-a-qtd">Quantos itens acrescentar?</label><input id="mc-a-qtd" type="number" min="1" max="' + cabe + '" step="1" value="1" inputmode="numeric" data-mc="m"></div>' +
       '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-item-add-ok" data-id="' + id + '">Acrescentar</button></div>');
   }
   async function acrescentarOkMC(id) {
     const s = setDoMC(id); if (!s) return fecharModal(); const n = (s.itens || []).length; const t = valorMC('mc-a-qtd').trim(); const q = /^\d{1,2}$/.test(t) ? parseInt(t, 10) : 0;
-    if (q < 1 || q > 50) return erroModalMC(MSG_MC.itens_invalido); if (n + q > 50) return erroModalMC(MSG_MC.itens_demais);
+    if (q < 1 || q > MAX_ITENS_MC) return erroModalMC(MSG_MC.itens_invalido); if (n + q > MAX_ITENS_MC) return erroModalMC(MSG_MC.itens_demais);
     const num = s.numero; travarOkMC(true);
     const r = await chamarMC(id, 'gom_mercari_item_adicionar', { p_set: id, p_qtd: q }, 'Acrescentando…');
     if (!r) { travarOkMC(false); return; }
@@ -9297,6 +9453,10 @@ const NAV = [
       case 'mc-dono-cancelar': cancelarDonoMC(); return true;
       case 'mc-dono-todos': abrirDonoTodosMC(id); return true;
       case 'mc-dono-todos-ok': donoTodosOkMC(id); return true;
+      case 'mc-id': abrirIdMC(id); return true;
+      case 'mc-id-ok': salvarIdMC(id); return true;
+      case 'mc-id-tirar': pedirTirarIdMC(id); return true;
+      case 'mc-id-tirar-ok': tirarIdMC(id); return true;
       case 'mc-item-add': abrirAcrescentarMC(id); return true;
       case 'mc-item-add-ok': acrescentarOkMC(id); return true;
       case 'mc-item-rem': pedirTirarUltimoMC(id); return true;
@@ -9314,6 +9474,22 @@ const NAV = [
     if (k === 'busca') { MC.busca = t.value; MC.limite = POR_PAGINA_MC; clearTimeout(tBuscaMC); tBuscaMC = setTimeout(desenharListaMC, 180); return; }
     if (k === 'ed-h' && MC.ed) { MC.ed.h = t.value; const d = $('#mc-ed-dica'); if (d) d.textContent = dicaDonoMC(t.value); const x = $('#mc-ed-erro'); if (x) x.hidden = true; return; }
     if (k === 'ed-n' && MC.ed) { MC.ed.n = t.value; const x = $('#mc-ed-erro'); if (x) x.hidden = true; return; }
+    if (k === 'ed-f' && MC.ed) { const v = soDigitosMC(t.value, 4); if (t.value !== v) t.value = v; MC.ed.f = v; const x = $('#mc-ed-erro'); if (x) x.hidden = true; return; }
+    if (String(k).indexOf('cr-') === 0) {      /* a janela de criar o set */
+      const x = $('#mc-m-erro'); if (x) x.hidden = true; t.removeAttribute('aria-invalid');
+      if (k === 'cr-num') { const v = soDigitosMC(t.value, 5); if (t.value !== v) t.value = v; dicaCriarMC(); return; }
+      if (k === 'cr-qtd') {      /* a quantidade abre (ou fecha) as linhas; o que já foi digitado nas linhas fica guardado, mesmo se a quantidade diminuir e aumentar de novo */
+        const v = soDigitosMC(t.value, 2); if (t.value !== v) t.value = v;
+        const f = MC.nv; if (f) { const q = qtdDigitadaMC(v); f.qtd = q >= 1 && q <= MAX_ITENS_MC ? q : 0; while (f.itens.length < f.qtd) f.itens.push(linhaVaziaMC()); const c = $('#mc-c-linhas'); if (c) c.innerHTML = htmlLinhasCriarMC(); }
+        dicaCriarMC(); return;
+      }
+      const i = parseInt(t.getAttribute('data-i'), 10);
+      if ((k === 'cr-h' || k === 'cr-n' || k === 'cr-f') && MC.nv && MC.nv.itens[i]) {
+        if (k === 'cr-f') { const v = soDigitosMC(t.value, 4); if (t.value !== v) t.value = v; MC.nv.itens[i].f = v; } else MC.nv.itens[i][k === 'cr-h' ? 'h' : 'n'] = t.value;
+      }
+      return;
+    }
+    if (k === 'fin') { const x = $('#mc-m-erro'); if (x) x.hidden = true; const v = soDigitosMC(t.value, 4); if (t.value !== v) t.value = v; return; }
     if (k === 'm') { const x = $('#mc-m-erro'); if (x) x.hidden = true; }
   });
   document.addEventListener('change', (e) => {
@@ -9327,11 +9503,17 @@ const NAV = [
   document.addEventListener('keydown', (e) => {
     const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-mc'); if (!k) return;
     if (e.key === 'Enter') {
-      if (k === 'ed-h' || k === 'ed-n') { e.preventDefault(); if (k === 'ed-h') { const h = normHandleSC(t.value); const p = h && DB.pessoasOk ? IX.pessoaPorHandle.get(h) : null; if (p && p.nome && MC.ed && !limparNomeMC(MC.ed.n)) { MC.ed.n = p.nome; const n = $('#mc-ed-n'); if (n) n.value = p.nome; } } salvarDonoMC(false); return; }
-      if (k === 'm') { e.preventDefault(); const b = $('.fundo-modal .g-btn.primario'); if (b && !b.disabled) b.click(); }
-    } else if (e.key === 'Escape' && (k === 'ed-h' || k === 'ed-n')) { cancelarDonoMC(); }
+      if (k === 'ed-h' || k === 'ed-n' || k === 'ed-f') { e.preventDefault(); if (k === 'ed-h') { const h = normHandleSC(t.value); const p = h && DB.pessoasOk ? IX.pessoaPorHandle.get(h) : null; if (p && p.nome && MC.ed && !limparNomeMC(MC.ed.n)) { MC.ed.n = p.nome; const n = $('#mc-ed-n'); if (n) n.value = p.nome; } } salvarDonoMC(false); return; }
+      if (String(k).indexOf('cr-') === 0) {      /* na janela de criar o set: Enter passa para o campo seguinte; no último campo (o link), ou com Ctrl/Cmd+Enter em qualquer um, cria o set */
+        e.preventDefault();
+        if (e.ctrlKey || e.metaKey || k === 'cr-link') { const b = $('.fundo-modal .g-btn.primario'); if (b && !b.disabled) b.click(); return; }
+        const campos = Array.from(document.querySelectorAll('.fundo-modal [data-mc^="cr-"]')); const p = campos.indexOf(t);
+        if (p >= 0 && campos[p + 1]) campos[p + 1].focus(); return;
+      }
+      if (k === 'm' || k === 'fin') { e.preventDefault(); const b = $('.fundo-modal .g-btn.primario'); if (b && !b.disabled) b.click(); }
+    } else if (e.key === 'Escape' && (k === 'ed-h' || k === 'ed-n' || k === 'ed-f')) { cancelarDonoMC(); }
   });
-  Object.assign(window.__real, { MC, normCalcMC, filtradosMC, htmlSetMC, lerMC, proximoNumeroMC, erroLinkMC, urlFotoMC, dicaDonoMC, contagemMC });   /* ganchos de leitura para os testes */
+  Object.assign(window.__real, { MC, normCalcMC, filtradosMC, htmlSetMC, lerMC, proximoNumeroMC, erroLinkMC, urlFotoMC, dicaDonoMC, contagemMC, lerClaimMC, lerCriarMC, erroIdPedidoMC, erroFinalMC, finalItemMC, idPedidoMC, comClaimsMC, faltaSql37MC });   /* ganchos de leitura para os testes */
 
   window.__ir = ir; window.__rota = () => ROTA;
 
