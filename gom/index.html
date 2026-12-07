@@ -626,6 +626,27 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
   .mc-ed input,.mc-c-linha input,.mc-c-topo input{height:44px}
   .mc-c-linha .mc-n{grid-column:1;grid-row:1 / span 3;align-self:start}
 }
+/* ───── Mercari: PEDIDOS INDIVIDUAIS (SQL 39): pedidos que a pessoa pagou pela calculadora; a GOM compra e aceita (ou recusa) ───── */
+.pd-card{gap:14px}
+.pd-card.pd-novo{border-color:var(--primary)}
+.pd-cab{display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px 16px}
+.pd-cab h2{margin:0}
+.pd-chips{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.pd-grade{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+.pd-bloco{display:flex;flex-direction:column;align-items:flex-start;gap:6px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.pd-link{font-size:13.5px;overflow-wrap:anywhere}
+.pd-dec{margin:0}
+.pd-motivo{margin:0;padding:10px 12px;border-radius:10px;background:var(--bad-bg);color:var(--bad-ink);font-size:13.5px;line-height:1.5;overflow-wrap:anywhere}
+.pd-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.pd-resumo-jan{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.pd-motivos{display:flex;flex-wrap:wrap;gap:6px}
+.pd-msg{display:block;width:100%;box-sizing:border-box;min-height:150px;padding:12px 14px;border:1px solid var(--field-line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;line-height:1.5;resize:vertical}
+.pd-msg:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.modal textarea[aria-invalid=true],.modal input[aria-invalid=true]{border-color:var(--coral-dark)}
+@media(max-width:680px){
+  .pd-acoes .g-btn{flex:1 1 100%}
+  .pd-acoes .sc-mini,.pd-motivos .sc-mini{min-height:44px}
+}
 .g-sem-perm{max-width:620px;margin:60px auto;text-align:center}
 @media (max-width:900px){
   .g-shell{flex-direction:column;align-items:stretch;gap:16px}
@@ -2143,7 +2164,7 @@ const NAV = [
   }
   /* "Ver como ADM" (l4_acessos.js): enquanto VC existe, a página só olha. Só passam estas funções do banco, que apenas leem e não gravam nada; todo o resto é recusado aqui, antes de sair para a rede. */
   let VC = null;
-  const LEITURAS_VC = new Set(['gom_comprovantes', 'gom_cobranca_lotes_resumo', 'gom_cobranca_lote_detalhe', 'gom_cobranca_links_abertos', 'gom_fotos_pobs', 'gom_fotos_cegs_lista', 'gom_repasse_foto', 'gom_repasses_liberado_ver', 'gom_mercari_listar']);
+  const LEITURAS_VC = new Set(['gom_comprovantes', 'gom_cobranca_lotes_resumo', 'gom_cobranca_lote_detalhe', 'gom_cobranca_links_abertos', 'gom_fotos_pobs', 'gom_fotos_cegs_lista', 'gom_repasse_foto', 'gom_repasses_liberado_ver', 'gom_mercari_listar', 'gom_mercari_pedidos_listar']);
   async function rpc(nome, args) {
     if (!SB) return { ok: false, msg: 'O banco não está conectado nesta página.' };
     if (VC && !LEITURAS_VC.has(nome)) return { ok: false, erro: { message: 'ver_como' }, msg: MSG_RPC.ver_como };
@@ -8779,7 +8800,7 @@ const NAV = [
   const ROT_FOTO_MC = { anuncio: 'Foto do anúncio', wh: 'Foto da warehouse' };
   const HANDLE_MC = /^[a-z0-9._-]{1,40}$/;
   const POR_PAGINA_MC = 20;
-  const MC = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'todos', busca: '', limite: POR_PAGINA_MC, ed: null, ocupado: new Map(), alvo: null, criando: false, calcOcupado: false, nv: null, tt: null };
+  const MC = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'todos', busca: '', limite: POR_PAGINA_MC, ed: null, ocupado: new Map(), alvo: null, criando: false, calcOcupado: false, nv: null, tt: null, vista: 'sets' };
   let tBuscaMC = 0;
   const podeMC = () => temPerm(S.sessao, 'mercari');
   const setDoMC = (id) => ((MC.dados && MC.dados.sets) || []).find((s) => s.id === id) || null;
@@ -8885,8 +8906,8 @@ const NAV = [
   /* o banco ainda não tem a parte da Mercari (o SQL 36 não rodou): o servidor responde que a função não existe */
   const semBancoMC = (r) => !!(r && r.erro && (r.erro.code === 'PGRST202' || r.erro.status === 404 || /could not find the function|schema cache/i.test(String(r.erro.message || ''))));
   function limparSensivelMC() {
-    MC.dados = null; MC.erro = ''; MC.semBanco = false; MC.token++; MC.filtro = 'todos'; MC.busca = ''; MC.limite = POR_PAGINA_MC; MC.ed = null; MC.ocupado.clear(); MC.alvo = null; MC.criando = false; MC.calcOcupado = false; MC.nv = null; MC.tt = null;
-    clearTimeout(tBuscaMC);
+    MC.dados = null; MC.erro = ''; MC.semBanco = false; MC.token++; MC.filtro = 'todos'; MC.busca = ''; MC.limite = POR_PAGINA_MC; MC.ed = null; MC.ocupado.clear(); MC.alvo = null; MC.criando = false; MC.calcOcupado = false; MC.nv = null; MC.tt = null; MC.vista = 'sets';
+    clearTimeout(tBuscaMC); limparPD();
   }
   function urlFotoMC(caminho) { try { return SB.storage.from(MC_BUCKET).getPublicUrl(caminho).data.publicUrl || ''; } catch (e) { return ''; } }
   /* o link: o mesmo que o banco confere (começa com http:// ou https://, de 10 a 500 caracteres, sem espaço nem caractere de controle). Vazio vale (= sem link). */
@@ -8907,23 +8928,27 @@ const NAV = [
     if ($('#mc-main')) desenharMC();
     return r.ok && !!MC.dados && !MC.erro;
   }
-  function ligarMercariReal() { if (!$('#mc-main')) return; lerMC(); }      /* sem a tela na página (ex.: "Sem permissão"), nem chama o banco */
+  function ligarMercariReal() { if (!$('#mc-main')) return; lerMC(); lerPD(); iniciarAutoPD(); }      /* sem a tela na página (ex.: "Sem permissão"), nem chama o banco */
   async function atualizarMC() {
-    const ok = await lerMC(); if (ok === null) return;      /* uma leitura mais nova está a caminho: é ela que mostra o aviso */
+    const pp = lerPD(); const ok = await lerMC(); const okp = await pp; if (ok === null) return;      /* uma leitura mais nova está a caminho: é ela que mostra o aviso */
+    if (MC.vista === 'pedidos') { if (okp === null) return; toast(PD.semBanco ? 'Os pedidos individuais ainda não estão instalados no banco.' : (okp ? 'Lista atualizada.' : 'Não consegui atualizar agora.')); return; }
     toast(MC.semBanco ? 'A caixa Mercari ainda não está instalada no banco.' : (ok ? 'Lista atualizada.' : 'Não consegui atualizar agora.'));
   }
 
   /* ---- a tela ---- */
   function htmlMercariReal() {
-    return '<main class="sc-main" id="mc-main"><header class="sc-cab"><div><h1>Mercari</h1><p class="sc-sub">Sets da caixa Mercari: itens numerados com a claim de cada um (@, nome e final do telefone), o ID do pedido, o link do anúncio, a foto do anúncio, a foto da warehouse e o status. Os sets mais novos aparecem primeiro.</p></div>' +
-      '<div class="mc-cab-bts"><button type="button" class="g-btn" data-acao="mc-atualizar">Atualizar</button>' + (podeMC() ? '<button type="button" class="g-btn primario" data-acao="mc-criar">Criar set</button>' : '') + '</div></header>' +
+    return '<main class="sc-main" id="mc-main"><header class="sc-cab"><div><h1>Mercari</h1><p class="sc-sub" id="mc-sub">' + esc(MC.vista === 'pedidos' ? SUB_PEDIDOS_PD : SUB_SETS_MC) + '</p></div>' +
+      '<div class="mc-cab-bts"><button type="button" class="g-btn" data-acao="mc-atualizar">Atualizar</button>' + (podeMC() ? '<button type="button" class="g-btn primario" id="mc-criar-bt" data-acao="mc-criar"' + (MC.vista === 'sets' ? '' : ' hidden') + '>Criar set</button>' : '') + '</div></header>' +
+      '<div id="mc-vistas">' + htmlVistasMC() + '</div>' +
       '<input id="mc-arquivo" type="file" accept="image/*" data-mc="arquivo" hidden>' +
+      '<div id="mc-vista-sets"' + (MC.vista === 'sets' ? '' : ' hidden') + '>' +
       '<div id="mc-aviso">' + htmlAvisoMC() + '</div>' +
       '<div id="mc-calc">' + htmlCalcMC() + '</div>' +
       '<div id="mc-resumo">' + htmlResumoMC() + '</div>' +
       '<div id="mc-abas">' + htmlAbasMC() + '</div>' +
       '<div class="cs-campo" id="mc-busca-cx"' + (MC.dados ? '' : ' hidden') + '><label for="mc-busca">Buscar por set, ID do pedido, @, nome, final do telefone ou status</label><input id="mc-busca" type="search" data-mc="busca" placeholder="Ex.: Set 3, @fulana, 1234, ID do pedido ou Comprado" value="' + esc(MC.busca) + '" autocomplete="off"></div>' +
-      '<div id="mc-lista" class="rp-lista">' + htmlListaMC() + '</div></main>';
+      '<div id="mc-lista" class="rp-lista">' + htmlListaMC() + '</div></div>' +
+      '<div id="mc-vista-pedidos"' + (MC.vista === 'pedidos' ? '' : ' hidden') + '>' + htmlPedidosPD() + '</div></main>';
   }
   function htmlAvisoMC() {
     if (MC.semBanco) return '<section class="sc-card" id="mc-semsql"><h2>A caixa Mercari ainda não está instalada no banco</h2><p style="margin:0">A parte do banco que guarda os sets da Mercari (o SQL 36) ainda não foi instalada. Depois que ela for instalada, use “Atualizar” aqui em cima.</p></section>';
@@ -9481,14 +9506,16 @@ const NAV = [
   }
 
   /* ---- os cliques, as digitações e o Enter desta tela ---- */
-  const LEITURA_MC = new Set(['mc-atualizar', 'mc-aba', 'mc-mais', 'mc-dono-cancelar']);
+  const LEITURA_MC = new Set(['mc-atualizar', 'mc-aba', 'mc-mais', 'mc-dono-cancelar', 'mc-vista']);
   function acaoMercari(acao, a) {
     if (String(acao).indexOf('mc-') !== 0) return false;
+    if (String(acao).indexOf('mc-pd-') === 0) return acaoPD(acao, a);      /* os pedidos individuais (l6_pedidos.js) conferem sozinhos o "Ver como" e a permissão */
     if (VC && !LEITURA_MC.has(acao)) { toast(MSG_RPC.ver_como); return true; }
     if (!LEITURA_MC.has(acao) && !podeMC()) { toast(MSG_RPC.sem_permissao); return true; }
     const id = parseInt(a.getAttribute('data-id'), 10) || 0; const tipo = a.getAttribute('data-tipo') || ''; const st = a.getAttribute('data-st') || '';
     switch (acao) {
       case 'mc-atualizar': atualizarMC(); return true;
+      case 'mc-vista': { const v = a.getAttribute('data-vista'); if (v === 'sets' || v === 'pedidos') { MC.vista = v; desenharVistasMC(); if (v === 'pedidos') lerPD(); } return true; }
       case 'mc-aba': { const k = a.getAttribute('data-aba'); if (k === 'todos' || ST_TODOS_MC.indexOf(k) >= 0) { MC.filtro = k; MC.limite = POR_PAGINA_MC; const ab = $('#mc-abas'); if (ab) ab.innerHTML = htmlAbasMC(); desenharListaMC(); } return true; }
       case 'mc-mais': MC.limite += POR_PAGINA_MC; desenharListaMC(); return true;
       case 'mc-calc': { const v = a.getAttribute('data-valor'); if (v === '1' || v === '0') pedirCalcMC(v === '1'); return true; }
@@ -9578,6 +9605,421 @@ const NAV = [
   });
   /* (a regra "janela só fecha pelo X ou pelos botões; clicar fora e Esc não fecham" vale para TODAS as janelas do painel desde 06/12 e está em abrirModal, no começo da página) */
   Object.assign(window.__real, { MC, normCalcMC, filtradosMC, htmlSetMC, lerMC, proximoNumeroMC, erroLinkMC, urlFotoMC, dicaDonoMC, contagemMC, lerClaimMC, lerCriarMC, conhecidoMC, decidirAutoMC, erroIdPedidoMC, erroFinalMC, finalItemMC, idPedidoMC, comClaimsMC, faltaSql37MC });   /* ganchos de leitura para os testes */
+
+  /* ================================================ Mercari: PEDIDOS INDIVIDUAIS (SQL 39) ================================================
+     Pedidos que a pessoa pagou DIRETO pela calculadora do site (botão SOLICITAR PEDIDO + InfinitePay). Eles só chegam aqui depois que o pagamento é confirmado (o banco nem entrega os que ainda esperam pagamento).
+     A GOM compra o item na Mercari e clica em PEDIDO ACEITO (a janela abre o WhatsApp da pessoa com uma mensagem pronta, que dá para mudar) ou em RECUSAR (o motivo é obrigatório; o dinheiro é devolvido por fora do painel).
+     Pagamento imediato: não tem prazo, multa nem "em atraso", e aceitar NÃO cria Set.
+     Tudo passa por funções do banco (gom_mercari_pedidos_listar, gom_mercari_pedido_status e gom_mercari_pedido_contato), que conferem a permissão "Mercari" (o WhatsApp completo também pede "Ver número completo") e anotam quem fez o quê.
+     O WhatsApp completo NUNCA vem na lista: só o final (4 números). Ele só é pedido ao banco na hora de abrir a conversa e vai direto para o endereço wa.me (nunca para o registro de ações nem para o armazenamento do navegador).
+     Cada decisão manda junto o status que a pessoa estava VENDO (p_de): se outra GOM decidiu antes, o banco recusa (status_mudou) e ninguém decide por cima de ninguém sem saber.
+     "Ver como ADM" só olha: ler a lista vale, mas aceitar, recusar, voltar e abrir o WhatsApp não. */
+  const POR_PAGINA_PD = 20;
+  const AUTO_MS_PD = 60000;
+  const ST_PD = ['pago', 'aceito', 'recusado'];
+  const ROT_ST_PD = { pago: 'Novo', aceito: 'Aceito', recusado: 'Recusado' };
+  const CLASSE_ST_PD = { pago: 'aberto', aceito: 'ok', recusado: 'bad' };
+  const ABAS_PD = [['pago', 'Novos'], ['aceito', 'Aceitos'], ['recusado', 'Recusados'], ['todos', 'Todos']];
+  const LINK_CAIXA_PD = 'https://dazedcegs.com.br/cegs/';      /* o "link da caixa Mercari" da mensagem de aceito: por enquanto é a Área do Joiner (a dona ainda não confirmou) */
+  const MOTIVO_MIN_PD = 3;
+  const MOTIVO_MAX_PD = 300;
+  const MSG_MAX_PD = 1500;
+  const MOTIVOS_PD = ['O anúncio já foi vendido.', 'O preço do anúncio mudou.', 'O link está errado ou o anúncio saiu do ar.', 'O vendedor não envia para o proxy.'];
+  const LINK_OK_PD = /^https:\/\/jp\.mercari\.com\/(item\/m[0-9]{6,15}|shops\/product\/[A-Za-z0-9]{10,40})$/;      /* o mesmo formato que o banco aceita */
+  const SUB_SETS_MC = 'Sets da caixa Mercari: itens numerados com a claim de cada um (@, nome e final do telefone), o ID do pedido, o link do anúncio, a foto do anúncio, a foto da warehouse e o status. Os sets mais novos aparecem primeiro.';
+  const SUB_PEDIDOS_PD = 'Pedidos que as pessoas pagaram direto pela calculadora do site. Você compra o item na Mercari e aceita o pedido aqui (ou recusa, com o motivo). Os mais antigos esperando você aparecem primeiro.';
+  const PD = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'pago', busca: '', limite: POR_PAGINA_PD, tBusca: 0, tAuto: 0, jan: null, gravando: false };
+  const MSG_PD = {
+    pedido_inexistente: 'Esse pedido não existe mais. A lista foi atualizada.',
+    pedido_nao_pago: 'Esse pedido ainda não foi pago, então não dá para mexer nele.',
+    status_mudou: 'Outra pessoa já mexeu neste pedido. A lista foi atualizada: confira o status antes de decidir.',
+    motivo_obrigatorio: 'Escreva o motivo da recusa (de 3 a 300 letras).',
+    motivo_invalido: 'O motivo precisa ter de 3 a 300 letras, sem caracteres estranhos.',
+    status_invalido: 'Esse status não existe. Atualize a página.',
+    numero_apagado: 'O WhatsApp dessa pessoa já foi apagado (passaram mais de 90 dias), por isso o pedido não volta para “Novos”.',
+    sem_numero: 'O WhatsApp dessa pessoa já foi apagado (passaram mais de 90 dias): não dá para abrir a conversa.',
+    sem_zap: 'Você não pode abrir o WhatsApp deste pedido (falta a permissão “Ver número completo” ou o número já foi apagado).',
+    sem39: 'Falta instalar no banco a parte dos pedidos individuais (o SQL 39). Depois de instalar, use “Atualizar”.'
+  };
+  const ESTADO_PD = new Set(['status_mudou', 'pedido_inexistente', 'pedido_nao_pago', 'numero_apagado']);      /* o pedido mudou por fora: fecha a janela, avisa e lê a lista de novo */
+  function msgPD(r, contexto) {
+    const c = r && r.erro ? String(r.erro.message || '') : '';
+    if (c === 'sem_permissao') return contexto === 'contato' ? 'Para abrir o WhatsApp você precisa da permissão “Ver número completo”. Peça para a administradora.' : MSG_RPC.sem_permissao;
+    if (MSG_PD[c]) return MSG_PD[c];
+    if (semBancoMC(r)) return MSG_PD.sem39;
+    return (r && r.msg) || 'Não foi possível concluir agora.';
+  }
+  const txtPD = (v) => (typeof v === 'string' ? v : '');
+  const natPD = (v) => { const n = Number(v); return Number.isFinite(n) && n >= 0 ? Math.floor(n) : 0; };
+  const brlPD = (c) => brl((Number(c) || 0) / 100);
+  const ienesPD = (n) => '¥ ' + milhar(Number(n) || 0);
+  const linkOkPD = (l) => LINK_OK_PD.test(String(l || ''));
+  const podeZapPD = (p) => !!(p && p.tem_numero && PD.dados && PD.dados.pode_ver_numero === true);
+  const pedidoDoPD = (id) => ((PD.dados && PD.dados.pedidos) || []).find((p) => p.id === id) || null;
+  const limparMotivoPD = (t) => String(t == null ? '' : t).replace(/\s+/g, ' ').trim();
+  function erroMotivoPD(m) {      /* o mesmo que o banco confere: de 3 a 300 letras e sem caractere de controle (m já arrumado) */
+    if (!m) return MSG_PD.motivo_obrigatorio;
+    const n = Array.from(m).length;
+    if (n < MOTIVO_MIN_PD || n > MOTIVO_MAX_PD || /[\u0000-\u001f\u007f-\u009f]/.test(m)) return MSG_PD.motivo_invalido;
+    return '';
+  }
+  /* ---- ler a lista do banco (só ela; o banco confere a permissão) ---- */
+  function normPedidoPD(p) {
+    if (!p || typeof p !== 'object') return null;
+    const id = Number(p.id); const ienes = Number(p.ienes); const valor = Number(p.valor_centavos);
+    if (!Number.isSafeInteger(id) || id <= 0 || ST_PD.indexOf(p.status) < 0) return null;
+    if (!Number.isSafeInteger(ienes) || ienes <= 0 || !Number.isSafeInteger(valor) || valor <= 0) return null;
+    if (typeof p.handle !== 'string' || !HANDLE_MC.test(p.handle)) return null;
+    return {
+      id, criado_em: txtPD(p.criado_em), pago_em: txtPD(p.pago_em), handle: p.handle, whatsapp_final: /^\d{4}$/.test(txtPD(p.whatsapp_final)) ? p.whatsapp_final : '', tem_numero: p.tem_numero === true,
+      link: txtPD(p.link), ienes, valor_centavos: valor, status: p.status, status_em: txtPD(p.status_em), status_nome: txtPD(p.status_nome), recusa_motivo: txtPD(p.recusa_motivo)
+    };
+  }
+  /* devolve null se o banco respondeu algo que não é a lista; pedido que não passa na conferência não é mostrado, mas é contado em "ignorados" (a tela avisa) */
+  function normDadosPD(d) {
+    if (!d || typeof d !== 'object' || !Array.isArray(d.pedidos) || !d.contagens || typeof d.contagens !== 'object') return null;
+    const c = d.contagens; const lista = d.pedidos.map(normPedidoPD); const ok = lista.filter(Boolean);
+    return { pode_ver_numero: d.pode_ver_numero === true, contagens: { pago: natPD(c.pago), aceito: natPD(c.aceito), recusado: natPD(c.recusado), aguardando: natPD(c.aguardando) }, pedidos: ok, ignorados: lista.length - ok.length };
+  }
+  async function lerPD() {
+    const t = ++PD.token;
+    const r = await rpc('gom_mercari_pedidos_listar');
+    if (t !== PD.token) return null;      /* saiu uma leitura mais nova depois desta: só a mais nova vale (e só ela avisa) */
+    if (r.ok) {
+      const d = normDadosPD(r.dados);
+      if (d) { const antes = PD.dados; PD.dados = d; PD.erro = ''; PD.semBanco = false; avisarNovosPD(antes, d); }
+      else { PD.semBanco = false; PD.erro = 'O banco respondeu algo que não entendi.'; }
+    } else { PD.semBanco = semBancoMC(r); PD.erro = PD.semBanco ? '' : (r.msg || 'Não consegui ler os pedidos agora.'); }
+    if ($('#mc-main')) desenharPD();
+    return r.ok && !!PD.dados && !PD.erro;
+  }
+  function avisarNovosPD(antes, depois) {      /* pedido que chegou depois da leitura anterior (a primeira leitura não avisa) */
+    if (!antes) return;
+    const tinha = new Set(antes.pedidos.map((p) => p.id));
+    const n = depois.pedidos.filter((p) => p.status === 'pago' && !tinha.has(p.id)).length;
+    if (n > 0) toast(n === 1 ? 'Chegou 1 pedido novo em Pedidos individuais.' : 'Chegaram ' + n + ' pedidos novos em Pedidos individuais.');
+  }
+  function pararAutoPD() { clearInterval(PD.tAuto); PD.tAuto = 0; }
+  function iniciarAutoPD() {      /* a lista se lê sozinha de 1 em 1 minuto enquanto a tela está aberta e visível (e não há janela aberta nem gravação em andamento) */
+    pararAutoPD();
+    PD.tAuto = setInterval(() => {
+      if (!$('#mc-main')) { pararAutoPD(); return; }
+      if (document.hidden || $('.fundo-modal') || PD.gravando) return;
+      lerPD();
+    }, AUTO_MS_PD);
+  }
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#mc-main') && !$('.fundo-modal') && !PD.gravando) lerPD(); });
+  function limparPD() {      /* ao sair: nada daqui fica na memória da página (o WhatsApp completo nunca chegou a ficar) */
+    pararAutoPD(); clearTimeout(PD.tBusca);
+    PD.dados = null; PD.erro = ''; PD.semBanco = false; PD.token++; PD.filtro = 'pago'; PD.busca = ''; PD.limite = POR_PAGINA_PD; PD.jan = null; PD.gravando = false;
+  }
+
+  /* ---- a tela (dentro da aba Mercari, ao lado dos Sets) ---- */
+  const contagemPD = () => { const c = (PD.dados && PD.dados.contagens) || { pago: 0, aceito: 0, recusado: 0, aguardando: 0 }; return { pago: c.pago, aceito: c.aceito, recusado: c.recusado, aguardando: c.aguardando, todos: c.pago + c.aceito + c.recusado }; };
+  function htmlVistasMC() {      /* a chave "Sets | Pedidos individuais" (com a bolinha dos pedidos novos) */
+    const n = PD.dados ? PD.dados.contagens.pago : 0;
+    const bt = (k, t, marca) => '<button type="button" class="sc-modo-bt" data-acao="mc-vista" data-vista="' + k + '" aria-pressed="' + (MC.vista === k ? 'true' : 'false') + '">' + esc(t) + (marca > 0 ? '<span class="g-marca" aria-label="' + marca + (marca === 1 ? ' pedido novo' : ' pedidos novos') + '">' + esc(milhar(marca)) + '</span>' : '') + '</button>';
+    return '<div class="sc-modo" role="group" aria-label="Escolher a parte da Mercari">' + bt('sets', 'Sets', 0) + bt('pedidos', 'Pedidos individuais', n) + '</div>';
+  }
+  function desenharVistasMC() {
+    const v = $('#mc-vistas'); if (v) v.innerHTML = htmlVistasMC();
+    const s = $('#mc-vista-sets'); if (s) s.hidden = MC.vista !== 'sets';
+    const p = $('#mc-vista-pedidos'); if (p) p.hidden = MC.vista !== 'pedidos';
+    const c = $('#mc-criar-bt'); if (c) c.hidden = MC.vista !== 'sets';
+    const u = $('#mc-sub'); if (u) u.textContent = MC.vista === 'pedidos' ? SUB_PEDIDOS_PD : SUB_SETS_MC;
+  }
+  function htmlPedidosPD() {
+    return '<div id="pd-aviso">' + htmlAvisoPD() + '</div><div id="pd-resumo">' + htmlResumoPD() + '</div><div id="pd-abas">' + htmlAbasPD() + '</div>' +
+      '<div class="cs-campo" id="pd-busca-cx"' + (PD.dados ? '' : ' hidden') + '><label for="pd-busca">Buscar por número do pedido, @, final do telefone, status ou motivo</label><input id="pd-busca" type="search" data-pd="busca" placeholder="Ex.: 12, @fulana, 1234 ou Recusado" value="' + esc(PD.busca) + '" autocomplete="off"></div>' +
+      '<div id="pd-lista" class="rp-lista">' + htmlListaPD() + '</div>';
+  }
+  function htmlAvisoPD() {
+    if (PD.semBanco) return '<section class="sc-card" id="pd-semsql"><h2>Os pedidos individuais ainda não estão instalados no banco</h2><p style="margin:0">A parte do banco que guarda os pedidos pagos pela calculadora (o SQL 39) ainda não foi instalada. Depois que ela for instalada, use “Atualizar” aqui em cima.</p></section>';
+    if (!PD.dados) return '<section class="sc-card" aria-live="polite"><p style="margin:0">' + (PD.erro ? esc(PD.erro) + ' Use “Atualizar” aqui em cima. Se continuar assim, avise quem cuida do sistema.' : 'Carregando os pedidos…') + '</p></section>';
+    const d = PD.dados; const c = contagemPD(); let h = '';
+    if (PD.erro) h += '<div class="sc-nota warn">' + esc(PD.erro) + ' Estes dados podem estar desatualizados: use “Atualizar”.</div>';
+    h += '<div class="sc-nota">Aqui ficam os pedidos que a pessoa pagou direto pela calculadora do site. Só aparecem depois que o pagamento é confirmado. Compre o item na Mercari e clique em PEDIDO ACEITO; se não der para comprar, clique em RECUSAR e devolva o valor por fora do painel. Pagamento imediato: não tem prazo nem multa. A tela se atualiza sozinha a cada 1 minuto.</div>';
+    if (c.aguardando > 0) h += '<div class="sc-nota" id="pd-aguardando">' + esc(c.aguardando === 1 ? '1 pessoa começou um pedido nos últimos 2 dias e ainda não pagou.' : milhar(c.aguardando) + ' pessoas começaram um pedido nos últimos 2 dias e ainda não pagaram.') + ' Esses só aparecem aqui depois do pagamento.</div>';
+    if (!d.pode_ver_numero) h += '<div class="sc-nota warn" id="pd-sem-zap">Você não tem a permissão “Ver número completo”: dá para ver o final do telefone, mas não dá para abrir o WhatsApp daqui. Peça a permissão para a administradora.</div>';
+    if (d.ignorados > 0) h += '<div class="sc-nota warn" id="pd-ignorados">' + esc(plm(d.ignorados, 'pedido veio', 'pedidos vieram')) + ' num formato que não entendi e não aparece aqui. Avise quem cuida do sistema.</div>';
+    if (c.todos > d.pedidos.length + d.ignorados) h += '<div class="sc-nota" id="pd-cortado">A lista mostra só os ' + milhar(d.pedidos.length) + ' pedidos mais recentes de ' + milhar(c.todos) + ' (os novos esperando você sempre aparecem).</div>';
+    return h;
+  }
+  function htmlResumoPD() {
+    if (!PD.dados) return '';
+    const c = contagemPD(); const chip = (n, t) => '<div class="at-chip"><strong>' + esc(milhar(n)) + '</strong><span>' + esc(t) + '</span></div>';
+    return '<div class="at-chips" aria-label="Resumo dos pedidos individuais">' + chip(c.pago, c.pago === 1 ? 'novo esperando você' : 'novos esperando você') + chip(c.aceito, c.aceito === 1 ? 'aceito' : 'aceitos') + chip(c.recusado, c.recusado === 1 ? 'recusado' : 'recusados') + '</div>';
+  }
+  function htmlAbasPD() {
+    if (!PD.dados) return '';
+    const c = contagemPD();
+    return '<div class="sc-modo" role="group" aria-label="Filtrar os pedidos">' + ABAS_PD.map((a) => '<button type="button" class="sc-modo-bt" data-acao="mc-pd-aba" data-aba="' + a[0] + '" aria-pressed="' + (PD.filtro === a[0] ? 'true' : 'false') + '">' + esc(a[1]) + ' (' + (c[a[0]] || 0) + ')</button>').join('') + '</div>';
+  }
+  const textoBuscaPD = (p) => semAcento(['pedido', p.id, 'pedido ' + p.id, p.handle, p.whatsapp_final, ROT_ST_PD[p.status] || '', p.status_nome, p.recusa_motivo, p.link].join(' '));
+  function ordenarPD(l) {      /* os novos esperando vêm primeiro e o mais antigo no topo; o resto, o que foi decidido por último no topo */
+    const t = (x) => { const v = Date.parse(x); return isNaN(v) ? 0 : v; };
+    const novos = l.filter((p) => p.status === 'pago').sort((a, b) => t(a.pago_em) - t(b.pago_em) || a.id - b.id);
+    const resto = l.filter((p) => p.status !== 'pago').sort((a, b) => t(b.status_em) - t(a.status_em) || b.id - a.id);
+    return novos.concat(resto);
+  }
+  function filtradosPD() {
+    if (!PD.dados) return [];
+    const q = semAcento(PD.busca).trim().replace(/^[@#]+/, '').trim();
+    let l = PD.dados.pedidos.filter((p) => PD.filtro === 'todos' || p.status === PD.filtro);
+    if (q) l = l.filter((p) => textoBuscaPD(p).indexOf(q) >= 0);
+    return ordenarPD(l);
+  }
+  function htmlListaPD() {
+    if (!PD.dados) return '';
+    const todos = filtradosPD(); const mostrar = todos.slice(0, PD.limite);
+    if (!todos.length) {
+      const total = PD.dados.pedidos.length;
+      const txt = !total ? 'Ainda não chegou nenhum pedido pago pela calculadora.' : (PD.filtro === 'pago' && !PD.busca.trim() ? 'Nenhum pedido novo esperando você.' : 'Nenhum pedido encontrado com esse filtro ou essa busca.');
+      return '<section class="sc-card"><p class="g-muted" style="margin:0">' + esc(txt) + '</p></section>';
+    }
+    return mostrar.map(htmlPedidoPD).join('') + (todos.length > mostrar.length ? '<button type="button" class="g-btn" data-acao="mc-pd-mais">Mostrar mais (' + (todos.length - mostrar.length) + ')</button>' : '');
+  }
+  function desenharPD() {
+    const set = (id, h) => { const e = document.getElementById(id); if (e) e.innerHTML = h; };
+    set('pd-aviso', htmlAvisoPD()); set('pd-resumo', htmlResumoPD()); set('pd-abas', htmlAbasPD());
+    const cx = $('#pd-busca-cx'); if (cx) cx.hidden = !PD.dados;
+    desenharListaPD(); desenharVistasMC();
+  }
+  function desenharListaPD() { const l = $('#pd-lista'); if (l) l.innerHTML = htmlListaPD(); }
+  const htmlLinkPD = (l) => (linkOkPD(l) ? '<a class="g-link pd-link" href="' + esc(l) + '" target="_blank" rel="noopener noreferrer">' + esc(l) + '</a>' : '<span class="pd-link">' + esc(l) + '</span>');
+
+  /* ---- o cartão de cada pedido ---- */
+  function htmlPedidoPD(p) {
+    const novo = p.status === 'pago';
+    const chips = '<span class="g-chip ' + CLASSE_ST_PD[p.status] + '">' + esc(ROT_ST_PD[p.status]) + '</span><span class="g-chip">' + esc(ienesPD(p.ienes)) + '</span><span class="g-chip ok pd-valor">' + esc(brlPD(p.valor_centavos)) + '</span>';
+    const meta = 'Pago ' + esc(quandoRel(p.pago_em));
+    const quem = '<strong>@' + esc(p.handle) + '</strong>' + (p.whatsapp_final ? ' <span class="g-chip mc-final">final ' + esc(p.whatsapp_final) + '</span>' : '') + (p.tem_numero ? '' : ' <span class="g-chip warn">número apagado</span>');
+    const dec = novo ? '' : '<p class="ml-meta pd-dec">' + (p.status === 'aceito' ? 'Aceito' : 'Recusado') + (p.status_nome ? ' por ' + esc(p.status_nome) : '') + ' · ' + esc(quandoRel(p.status_em)) + '</p>';
+    const motivo = p.status === 'recusado' && p.recusa_motivo ? '<p class="pd-motivo"><strong>Motivo da recusa:</strong> ' + esc(p.recusa_motivo) + '</p>' : '';
+    return '<section class="sc-card rp-card pd-card' + (novo ? ' pd-novo' : '') + '" id="pd-' + p.id + '" aria-label="Pedido ' + p.id + '">' +
+      '<div class="pd-cab"><div><h2>Pedido #' + p.id + '</h2><div class="ml-meta">' + meta + '</div></div><div class="pd-chips">' + chips + '</div></div>' +
+      '<div class="pd-grade"><div class="pd-bloco"><span class="mc-rot">Pessoa</span><span>' + quem + '</span></div><div class="pd-bloco"><span class="mc-rot">Anúncio na Mercari</span>' + htmlLinkPD(p.link) + '</div></div>' +
+      dec + motivo + htmlAcoesPD(p) + '</section>';
+  }
+  function htmlAcoesPD(p) {
+    const zap = podeZapPD(p);
+    const b = (acao, cls, txt) => '<button type="button" class="' + cls + '" data-acao="' + acao + '" data-id="' + p.id + '">' + txt + '</button>';
+    let h;
+    if (p.status === 'pago') h = b('mc-pd-aceitar', 'g-btn primario', 'PEDIDO ACEITO') + b('mc-pd-recusar', 'g-btn cb-perigo', 'RECUSAR') + (zap ? b('mc-pd-avisar', 'sc-mini', 'Chamar no WhatsApp') : '');
+    else h = (zap ? b('mc-pd-avisar', 'sc-mini', 'Avisar no WhatsApp') : '') + (p.tem_numero ? b('mc-pd-voltar', 'sc-mini', 'Voltar para novo') : '');
+    return h ? '<div class="pd-acoes">' + h + '</div>' : '';
+  }
+
+  /* ---- as mensagens do WhatsApp (o texto vai pronto, mas a GOM pode mudar antes de abrir) ---- */
+  function msgAceitoPD(p) {
+    return 'Oi, @' + p.handle + '! Aqui é da Dazed CEGs 😊\n\nSeu pedido #' + p.id + ' da Mercari foi aceito ✅\nValor pago: ' + brlPD(p.valor_centavos) + '\n\nVocê acompanha tudo na Área do Joiner: ' + LINK_CAIXA_PD + '\n\nQualquer dúvida é só chamar!';
+  }
+  function msgRecusadoPD(p, motivo) {
+    return 'Oi, @' + p.handle + '! Aqui é da Dazed CEGs.\n\nInfelizmente não conseguimos fazer o seu pedido #' + p.id + ' da Mercari.' + (motivo ? '\nMotivo: ' + motivo : '') + '\n\nVamos devolver o valor que você pagou (' + brlPD(p.valor_centavos) + '). Se tiver qualquer dúvida, é só responder esta mensagem.';
+  }
+  function msgChamarPD(p) { return 'Oi, @' + p.handle + '! Aqui é da Dazed CEGs. Sobre o seu pedido #' + p.id + ' da Mercari: '; }
+  const msgDoStatusPD = (p) => (p.status === 'aceito' ? msgAceitoPD(p) : (p.status === 'recusado' ? msgRecusadoPD(p, p.recusa_motivo) : msgChamarPD(p)));
+  const urlZapPD = (digitos, texto) => 'https://wa.me/' + digitos + (texto ? '?text=' + encodeURIComponent(texto) : '');
+
+  /* ---- as janelas ---- */
+  const cabJanPD = (t) => '<div class="mc-c-cab"><h2>' + esc(t) + '</h2><button type="button" class="mc-x" data-acao="fechar" aria-label="Fechar" title="Fechar">×</button></div>';
+  const marcaJanPD = (tipo, id) => '<span id="pd-jan" data-tipo="' + tipo + '" data-id="' + id + '" hidden></span>';
+  const erroHtmlPD = '<p class="g-erro" id="pd-m-erro" role="alert" hidden></p>';
+  function resumoJanPD(p) {
+    return '<div class="pd-resumo-jan"><p style="margin:0"><strong>@' + esc(p.handle) + '</strong> · ' + esc(ienesPD(p.ienes)) + ' · <strong>' + esc(brlPD(p.valor_centavos)) + '</strong></p>' +
+      '<p class="ml-meta" style="margin:0">' + (p.whatsapp_final ? 'final ' + esc(p.whatsapp_final) + ' · ' : '') + 'pago ' + esc(quandoRel(p.pago_em)) + '</p><p class="ml-meta" style="margin:0">Anúncio: ' + htmlLinkPD(p.link) + '</p></div>';
+  }
+  const campoMsgPD = (txt) => '<div class="cs-campo"><label for="pd-msg">Mensagem do WhatsApp (você pode mudar)</label><textarea id="pd-msg" class="pd-msg" rows="8" maxlength="' + MSG_MAX_PD + '" data-pd="msg" autocomplete="off">' + esc(txt) + '</textarea></div>';
+  const erroJanPD = (t) => { const e = $('#pd-m-erro'); if (e) { e.textContent = t; e.hidden = false; } else toast(t); };
+  const travarJanPD = (on) => { document.querySelectorAll('.fundo-modal button, .fundo-modal textarea, .fundo-modal input').forEach((x) => { x.disabled = !!on; }); };
+  function janAbertaPD(tipo) {      /* a janela de agora é mesmo a deste tipo (e o estado dela bate com o que está na tela) */
+    const j = PD.jan; const m = $('#pd-jan');
+    if (!j || !m || j.tipo !== tipo || m.getAttribute('data-tipo') !== tipo || m.getAttribute('data-id') !== String(j.id)) return null;
+    return j;
+  }
+  /* o navegador só deixa abrir uma janela nova no CLIQUE; por isso ela é aberta (em branco) antes de qualquer espera e só depois recebe o endereço */
+  function abrirJanelaZapPD() { let wa = null; try { wa = window.open('about:blank', '_blank'); if (wa) wa.opener = null; } catch (e) { wa = null; } return wa; }
+  const fecharJanelaZapPD = (wa) => { try { if (wa) wa.close(); } catch (e) { /* ignora */ } };
+  async function levarAoZapPD(id, texto, wa) {      /* pede o número ao banco (fica anotado quem viu) e leva a janela em branco para o wa.me */
+    const r = await rpc('gom_mercari_pedido_contato', { p_id: id });
+    const dig = r.ok && typeof r.dados === 'string' ? r.dados.replace(/\D/g, '') : '';
+    if (!r.ok || !/^\d{12,15}$/.test(dig)) { fecharJanelaZapPD(wa); return { ok: false, msg: r.ok ? 'o banco devolveu um número que não entendi.' : msgPD(r, 'contato'), r }; }
+    const url = urlZapPD(dig, texto);
+    let abriu = false; try { if (wa && !wa.closed) { wa.location.href = url; abriu = true; } } catch (e) { abriu = false; }
+    if (!abriu) abrirModal(cabJanPD('Abrir o WhatsApp') + '<p style="margin:0">O navegador não deixou abrir a janela sozinho. Clique no botão para abrir a conversa.</p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Fechar</button><a class="g-btn primario" href="' + esc(url) + '" target="_blank" rel="noopener noreferrer">Abrir no WhatsApp</a></div>');
+    return { ok: true };
+  }
+  function falhaJanPD(r, contexto) {      /* erro de uma função do banco dentro de uma janela */
+    const c = r && r.erro ? String(r.erro.message || '') : '';
+    const t = msgPD(r, contexto);
+    if (ESTADO_PD.has(c)) { fecharModal(); toast(t); lerPD(); return; }
+    erroJanPD(t); travarJanPD(false);
+  }
+
+  /* aceitar */
+  function pedirAceitarPD(id) {
+    const p = pedidoDoPD(id); if (!p) return; if (p.status !== 'pago') { toast(MSG_PD.status_mudou); lerPD(); return; }
+    const zap = podeZapPD(p); PD.jan = { tipo: 'aceitar', id, mexeuMsg: false };
+    abrirModal(marcaJanPD('aceitar', id) + cabJanPD('Aceitar o pedido #' + id + '?') + resumoJanPD(p) +
+      '<ul class="at-regras"><li>O pedido sai de “Novos” e vai para “Aceitos”. Fica anotado quem aceitou e quando.</li><li>Não cria Set e não tem prazo nem multa: é pagamento imediato.</li><li>Confirme só depois de comprar (ou ter certeza de que vai comprar) o item na Mercari.</li>' +
+      (zap ? '<li>Se escolher abrir o WhatsApp, a mensagem abaixo vai pronta (dá para mudar antes).</li>' : '<li>Daqui não dá para abrir o WhatsApp (' + (p.tem_numero ? 'falta a permissão “Ver número completo”' : 'o número já foi apagado') + '): avise a pessoa por outro caminho.</li>') + '</ul>' +
+      (zap ? campoMsgPD(msgAceitoPD(p)) : '') + erroHtmlPD +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button>' +
+      (zap ? '<button type="button" class="g-btn" data-acao="mc-pd-aceitar-ok" data-zap="0">Só aceitar</button><button type="button" class="g-btn primario" data-acao="mc-pd-aceitar-ok" data-zap="1">Aceitar e abrir o WhatsApp</button>'
+        : '<button type="button" class="g-btn primario" data-acao="mc-pd-aceitar-ok" data-zap="0">Aceitar pedido</button>') + '</div>');
+  }
+  async function aceitarOkPD(comZap) {
+    const j = janAbertaPD('aceitar'); if (!j || PD.gravando) return;
+    const p = pedidoDoPD(j.id); if (!p) { fecharModal(); toast(MSG_PD.pedido_inexistente); return; }
+    const texto = comZap ? valorMC('pd-msg').trim() : '';
+    if (comZap && !podeZapPD(p)) return erroJanPD(MSG_PD.sem_zap);
+    if (comZap && !texto) return erroJanPD('Escreva a mensagem, ou use “Só aceitar”.');
+    const wa = comZap ? abrirJanelaZapPD() : null;      /* tem de ser aqui, ainda no clique */
+    PD.gravando = true; travarJanPD(true);
+    try {
+      const r = await rpc('gom_mercari_pedido_status', { p_id: j.id, p_status: 'aceito', p_de: 'pago' });
+      if (!r.ok) { fecharJanelaZapPD(wa); falhaJanPD(r, 'status'); return; }
+      const d = r.dados;
+      if (!d || d.ok !== true || typeof d.mudou !== 'boolean') { fecharJanelaZapPD(wa); fecharModal(); toast('Não consegui confirmar a mudança. Use “Atualizar” e confira o pedido.'); await lerPD(); return; }
+      if (d.mudou === false) {      /* já estava aceito (outra pessoa, ou um clique repetido): não avisa a pessoa de novo sem a GOM querer */
+        fecharJanelaZapPD(wa); fecharModal(); toast('O pedido #' + j.id + ' já estava aceito (talvez por outra pessoa). Não abri o WhatsApp. Para avisar a pessoa, use “Avisar no WhatsApp” na aba Aceitos.'); await lerPD(); return;
+      }
+      fecharModal();
+      let falhaZap = '';
+      if (comZap) { const z = await levarAoZapPD(j.id, texto, wa); if (!z.ok) falhaZap = z.msg; }
+      await lerPD();
+      toast('Pedido #' + j.id + ' aceito (agora está em “Aceitos”).' + (falhaZap ? ' Mas não consegui abrir o WhatsApp: ' + falhaZap + ' Use “Avisar no WhatsApp” na aba Aceitos.' : ''));
+    } finally { PD.gravando = false; }
+  }
+
+  /* recusar */
+  const msgJanelaRecusaPD = (p) => msgRecusadoPD(p, limparMotivoPD(valorMC('pd-motivo')));
+  function pedirRecusarPD(id) {
+    const p = pedidoDoPD(id); if (!p) return; if (p.status !== 'pago') { toast(MSG_PD.status_mudou); lerPD(); return; }
+    const zap = podeZapPD(p); PD.jan = { tipo: 'recusar', id, mexeuMsg: false };
+    abrirModal(marcaJanPD('recusar', id) + cabJanPD('Recusar o pedido #' + id + '?') + resumoJanPD(p) +
+      '<ul class="at-regras"><li>O pedido sai de “Novos” e vai para “Recusados”, com o motivo (as outras GOMs veem o motivo).</li><li><strong>O painel não devolve o dinheiro.</strong> Devolva ' + esc(brlPD(p.valor_centavos)) + ' por fora do painel e avise a pessoa.</li>' +
+      (zap ? '<li>Se escolher abrir o WhatsApp, a mensagem abaixo vai pronta (dá para mudar antes).</li>' : '<li>Daqui não dá para abrir o WhatsApp (' + (p.tem_numero ? 'falta a permissão “Ver número completo”' : 'o número já foi apagado') + '): avise a pessoa por outro caminho.</li>') + '</ul>' +
+      '<div class="cs-campo"><label for="pd-motivo">Motivo da recusa (de 3 a 300 letras)</label><input id="pd-motivo" type="text" maxlength="' + MOTIVO_MAX_PD + '" data-pd="motivo" autocomplete="off" placeholder="Ex.: O anúncio já foi vendido."></div>' +
+      '<div class="pd-motivos" role="group" aria-label="Motivos prontos">' + MOTIVOS_PD.map((m, i) => '<button type="button" class="sc-mini" data-acao="mc-pd-motivo" data-i="' + i + '">' + esc(m.replace(/\.$/, '')) + '</button>').join('') + '</div>' +
+      (zap ? campoMsgPD(msgRecusadoPD(p, '')) : '') + erroHtmlPD +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button>' +
+      (zap ? '<button type="button" class="g-btn cb-perigo" data-acao="mc-pd-recusar-ok" data-zap="0">Só recusar</button><button type="button" class="g-btn primario" data-acao="mc-pd-recusar-ok" data-zap="1">Recusar e abrir o WhatsApp</button>'
+        : '<button type="button" class="g-btn primario" data-acao="mc-pd-recusar-ok" data-zap="0">Recusar pedido</button>') + '</div>');
+    const m = $('#pd-motivo'); if (m) m.focus();
+  }
+  function escolherMotivoPD(i) {
+    const j = janAbertaPD('recusar'); const m = $('#pd-motivo'); if (!j || !m || !(i >= 0 && i < MOTIVOS_PD.length)) return;
+    m.value = MOTIVOS_PD[i]; const e = $('#pd-m-erro'); if (e) e.hidden = true; sincronizarMsgRecusaPD(); m.focus();
+  }
+  function sincronizarMsgRecusaPD() {      /* enquanto a GOM não mexeu na mensagem, ela acompanha o motivo digitado */
+    const j = janAbertaPD('recusar'); if (!j || j.mexeuMsg) return;
+    const p = pedidoDoPD(j.id); const m = $('#pd-msg'); if (p && m) m.value = msgJanelaRecusaPD(p);
+  }
+  async function recusarOkPD(comZap) {
+    const j = janAbertaPD('recusar'); if (!j || PD.gravando) return;
+    const p = pedidoDoPD(j.id); if (!p) { fecharModal(); toast(MSG_PD.pedido_inexistente); return; }
+    const motivo = limparMotivoPD(valorMC('pd-motivo')); const em = erroMotivoPD(motivo);
+    if (em) { const m = $('#pd-motivo'); if (m) m.setAttribute('aria-invalid', 'true'); return erroJanPD(em); }
+    const texto = comZap ? valorMC('pd-msg').trim() : '';
+    if (comZap && !podeZapPD(p)) return erroJanPD(MSG_PD.sem_zap);
+    if (comZap && !texto) return erroJanPD('Escreva a mensagem, ou use “Só recusar”.');
+    const wa = comZap ? abrirJanelaZapPD() : null;      /* tem de ser aqui, ainda no clique */
+    PD.gravando = true; travarJanPD(true);
+    try {
+      const r = await rpc('gom_mercari_pedido_status', { p_id: j.id, p_status: 'recusado', p_motivo: motivo, p_de: 'pago' });
+      if (!r.ok) { fecharJanelaZapPD(wa); falhaJanPD(r, 'status'); return; }
+      const d = r.dados;
+      if (!d || d.ok !== true || typeof d.mudou !== 'boolean') { fecharJanelaZapPD(wa); fecharModal(); toast('Não consegui confirmar a mudança. Use “Atualizar” e confira o pedido.'); await lerPD(); return; }
+      if (d.mudou === false) { fecharJanelaZapPD(wa); fecharModal(); toast('O pedido #' + j.id + ' já estava recusado com esse motivo (talvez por outra pessoa). Não abri o WhatsApp. Para avisar a pessoa, use “Avisar no WhatsApp” na aba Recusados.'); await lerPD(); return; }
+      fecharModal();
+      let falhaZap = '';
+      if (comZap) { const z = await levarAoZapPD(j.id, texto, wa); if (!z.ok) falhaZap = z.msg; }
+      await lerPD();
+      toast('Pedido #' + j.id + ' recusado (agora está em “Recusados”). Lembre de devolver ' + brlPD(p.valor_centavos) + ' por fora do painel.' + (falhaZap ? ' Não consegui abrir o WhatsApp: ' + falhaZap : ''));
+    } finally { PD.gravando = false; }
+  }
+
+  /* chamar / avisar no WhatsApp (não muda o status do pedido) */
+  function pedirAvisarPD(id) {
+    const p = pedidoDoPD(id); if (!p) return;
+    if (!podeZapPD(p)) { toast(MSG_PD.sem_zap); return; }
+    PD.jan = { tipo: 'avisar', id, mexeuMsg: false };
+    abrirModal(marcaJanPD('avisar', id) + cabJanPD((p.status === 'pago' ? 'Chamar @' : 'Avisar @') + p.handle + ' no WhatsApp') + resumoJanPD(p) +
+      '<p class="ml-meta" style="margin:0">Pedido ' + esc((ROT_ST_PD[p.status] || '').toLowerCase()) + '. Abrir o WhatsApp não muda nada no pedido; fica anotado que você viu o número.</p>' +
+      campoMsgPD(msgDoStatusPD(p)) + erroHtmlPD +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-pd-avisar-ok">Abrir o WhatsApp</button></div>');
+  }
+  async function avisarOkPD() {
+    const j = janAbertaPD('avisar'); if (!j || PD.gravando) return;
+    const p = pedidoDoPD(j.id); if (!p) { fecharModal(); toast(MSG_PD.pedido_inexistente); return; }
+    const texto = valorMC('pd-msg').trim();
+    if (!podeZapPD(p)) return erroJanPD(MSG_PD.sem_zap);
+    if (!texto) return erroJanPD('Escreva a mensagem.');
+    const wa = abrirJanelaZapPD();      /* tem de ser aqui, ainda no clique */
+    PD.gravando = true; travarJanPD(true);
+    try {
+      const z = await levarAoZapPD(j.id, texto, wa);
+      if (!z.ok) { if (z.r && z.r.erro && ESTADO_PD.has(String(z.r.erro.message || ''))) { fecharModal(); toast(z.msg); lerPD(); } else { erroJanPD(z.msg.charAt(0).toUpperCase() + z.msg.slice(1)); travarJanPD(false); } return; }
+      if ($('#pd-jan')) fecharModal();      /* se o navegador bloqueou a janela, "levarAoZapPD" já trocou esta janela pela do botão */
+    } finally { PD.gravando = false; }
+  }
+
+  /* voltar para novo (desfazer um clique errado) */
+  function pedirVoltarPD(id) {
+    const p = pedidoDoPD(id); if (!p) return; if (p.status === 'pago') { toast(MSG_PD.status_mudou); lerPD(); return; }
+    if (!p.tem_numero) { toast(MSG_PD.numero_apagado); return; }
+    PD.jan = { tipo: 'voltar', id, de: p.status };
+    abrirModal(marcaJanPD('voltar', id) + cabJanPD('Voltar o pedido #' + id + ' para “Novos”?') + resumoJanPD(p) +
+      '<ul class="at-regras"><li>Use só se clicou sem querer. O pedido sai de “' + esc(ROT_ST_PD[p.status] + 's') + '” e volta para “Novos”, esperando uma decisão.</li><li>Isso fica anotado (quem e quando).</li><li>A mensagem que já foi mandada no WhatsApp não é desfeita' + (p.status === 'recusado' ? ', e o motivo da recusa é apagado' : '') + '.</li></ul>' + erroHtmlPD +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-pd-voltar-ok">Voltar para novo</button></div>');
+  }
+  async function voltarOkPD() {
+    const j = janAbertaPD('voltar'); if (!j || PD.gravando) return;
+    PD.gravando = true; travarJanPD(true);
+    try {
+      const r = await rpc('gom_mercari_pedido_status', { p_id: j.id, p_status: 'pago', p_de: j.de });
+      if (!r.ok) { falhaJanPD(r, 'status'); return; }
+      const d = r.dados;
+      if (!d || d.ok !== true || typeof d.mudou !== 'boolean') { fecharModal(); toast('Não consegui confirmar a mudança. Use “Atualizar” e confira o pedido.'); await lerPD(); return; }
+      fecharModal(); await lerPD();
+      toast(d.mudou ? 'Pedido #' + j.id + ' voltou para “Novos”.' : 'O pedido #' + j.id + ' já estava em “Novos”.');
+    } finally { PD.gravando = false; }
+  }
+
+  /* ---- os cliques, as digitações e o Enter desta parte ---- */
+  const LEITURA_PD = new Set(['mc-pd-aba', 'mc-pd-mais']);
+  function acaoPD(acao, a) {
+    if (VC && !LEITURA_PD.has(acao)) { toast(MSG_RPC.ver_como); return true; }
+    if (!LEITURA_PD.has(acao) && !podeMC()) { toast(MSG_RPC.sem_permissao); return true; }
+    const id = parseInt(a.getAttribute('data-id'), 10) || 0;
+    switch (acao) {
+      case 'mc-pd-aba': { const k = a.getAttribute('data-aba'); if (ABAS_PD.some((x) => x[0] === k)) { PD.filtro = k; PD.limite = POR_PAGINA_PD; const ab = $('#pd-abas'); if (ab) ab.innerHTML = htmlAbasPD(); desenharListaPD(); } return true; }
+      case 'mc-pd-mais': PD.limite += POR_PAGINA_PD; desenharListaPD(); return true;
+      case 'mc-pd-aceitar': pedirAceitarPD(id); return true;
+      case 'mc-pd-aceitar-ok': aceitarOkPD(a.getAttribute('data-zap') === '1'); return true;
+      case 'mc-pd-recusar': pedirRecusarPD(id); return true;
+      case 'mc-pd-recusar-ok': recusarOkPD(a.getAttribute('data-zap') === '1'); return true;
+      case 'mc-pd-motivo': escolherMotivoPD(parseInt(a.getAttribute('data-i'), 10)); return true;
+      case 'mc-pd-avisar': pedirAvisarPD(id); return true;
+      case 'mc-pd-avisar-ok': avisarOkPD(); return true;
+      case 'mc-pd-voltar': pedirVoltarPD(id); return true;
+      case 'mc-pd-voltar-ok': voltarOkPD(); return true;
+      default: return false;
+    }
+  }
+  document.addEventListener('input', (e) => {
+    const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-pd'); if (!k) return;
+    if (k === 'busca') { PD.busca = t.value; PD.limite = POR_PAGINA_PD; clearTimeout(PD.tBusca); PD.tBusca = setTimeout(desenharListaPD, 180); return; }
+    const x = $('#pd-m-erro'); if (x) x.hidden = true; t.removeAttribute('aria-invalid');
+    if (k === 'motivo') { sincronizarMsgRecusaPD(); return; }
+    if (k === 'msg' && PD.jan) PD.jan.mexeuMsg = true;      /* a GOM mexeu na mensagem: ela deixa de acompanhar o motivo */
+  });
+  document.addEventListener('keydown', (e) => {
+    const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-pd');
+    if (e.key === 'Enter' && k === 'motivo') e.preventDefault();      /* Enter no motivo não recusa sozinho: recusar é sempre um clique */
+  });
+  Object.assign(window.__real, { PD, normDadosPD, normPedidoPD, filtradosPD, ordenarPD, msgAceitoPD, msgRecusadoPD, msgChamarPD, erroMotivoPD, urlZapPD, limparMotivoPD, contagemPD, linkOkPD });      /* ganchos de leitura para os testes */
 
   window.__ir = ir; window.__rota = () => ROTA;
 
