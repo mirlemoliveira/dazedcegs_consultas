@@ -1646,6 +1646,21 @@
 
   .pay-status-msg.error { color: var(--coral-dark); }
 
+  /* Pix + comprovante para fretes e taxas abaixo de R$ 1,00 (o InfinitePay não aceita) */
+  .pix-manual { display: none; background: var(--purple-tint); border: 1px solid var(--line); border-radius: 14px; padding: 14px; margin: 0 0 12px; }
+  .pix-manual.is-open { display: block; }
+  .pix-manual h3 { font-size: 14px; margin: 0 0 4px; color: var(--ink); }
+  .pix-manual p { font-size: 12px; color: var(--ink-soft); margin: 0 0 10px; }
+  .pix-manual .pix-manual-valor { font-family: 'Poppins', 'Outfit', 'Nunito', sans-serif; font-size: 20px; font-weight: 700; color: var(--ink); margin: 0 0 10px; }
+  .pix-manual textarea { width: 100%; box-sizing: border-box; font-size: 11px; font-family: monospace; padding: 8px; border-radius: 10px; border: 1px solid var(--line); resize: none; height: 64px; background: #fff; }
+  .pix-manual label { display: block; font-size: 12px; font-weight: 600; color: var(--ink); margin: 12px 0 6px; }
+  .pix-manual input[type="file"] { font-size: 12px; width: 100%; }
+  .pix-manual-acoes { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+  .pix-manual-acoes button { padding: 8px 14px; border-radius: 999px; border: none; font-size: 12px; font-weight: 600; cursor: pointer; background: var(--purple); color: #fff; }
+  .pix-manual-acoes button.secundario { background: #fff; color: var(--purple-dark); border: 1px solid var(--purple); }
+  .pix-manual-acoes button:disabled { opacity: .5; cursor: default; }
+  .pay-item-badge-validacao { color: #8a5a00 !important; background: rgba(240,170,40,0.18) !important; }
+
 
   @media (max-width: 760px) {
     main { padding: 32px 18px 70px; }
@@ -1887,6 +1902,22 @@
     <h2>Frete e taxas pendentes</h2>
     <p class="pay-subtitle">Selecione o que você quer pagar agora pelo InfinitePay.</p>
     <p class="pay-status-msg" id="freteTaxaStatusMsg"></p>
+    <div class="pix-manual" id="pixManualBox">
+      <h3>Pague por Pix e envie o comprovante</h3>
+      <p>Valores abaixo de R$ 1,00 não podem ser pagos pelo InfinitePay. Faça um Pix com o valor exato abaixo e envie o comprovante: a gente confere e dá baixa.</p>
+      <p class="pix-manual-valor" id="pixManualValor">R$ 0,00</p>
+      <p style="margin:0 0 6px">Pix copia e cola (já com o valor):</p>
+      <textarea id="pixManualCodigo" readonly></textarea>
+      <div class="pix-manual-acoes">
+        <button type="button" id="pixManualCopiar">Copiar código Pix</button>
+      </div>
+      <label for="pixManualArquivo">Comprovante (foto ou PDF, até 5 MB)</label>
+      <input type="file" id="pixManualArquivo" accept="image/jpeg,image/png,image/webp,application/pdf">
+      <div class="pix-manual-acoes">
+        <button type="button" id="pixManualEnviar">Enviar comprovante</button>
+        <button type="button" class="secundario" id="pixManualVoltar">Voltar</button>
+      </div>
+    </div>
     <div class="pay-list" id="freteTaxaList"></div>
     <div class="pay-footer">
       <div>
@@ -3722,6 +3753,20 @@
       if (l.valorTaxa > 0) partes.push('Taxa: ' + formatMoney(l.valorTaxa));
 
 
+      if (l.emValidacao) {
+        return `
+          <div class="pay-item">
+            <div class="pay-item-info">
+              <p class="pay-item-title">${l.membro || 'Frete e taxa'}</p>
+              <p class="pay-item-sub">${l.ceg || ''} · ${partes.join(' · ')}</p>
+              <span class="pay-item-badge pay-item-badge-validacao">Comprovante enviado · em validação</span>
+            </div>
+            <div class="pay-item-valor">${formatMoney(l.valor)}</div>
+          </div>
+        `;
+      }
+
+
       if (emProcessamento) {
         const ehUnicoItem = linhasEmProcessamento.size <= 1;
         const tituloRemover = ehUnicoItem
@@ -3765,6 +3810,7 @@
       chk.addEventListener('change', () => {
         const chave = chk.dataset.key;
         const item = chk.closest('.pay-item');
+        if (pixManualBox.classList.contains('is-open')) fecharPixManual();
         if (chk.checked) {
           freteTaxaSelected.add(chave);
           if (item) item.classList.add('is-selecionado');
@@ -3820,6 +3866,7 @@
     freteTaxaSelected = new Set();
     linhasEmProcessamento = new Set();
     pagamentoAtivoAtual = null;
+    if (typeof fecharPixManual === 'function') fecharPixManual();
     freteTaxaStatusMsg.textContent = '';
     freteTaxaStatusMsg.classList.remove('error');
 
@@ -3852,8 +3899,132 @@
   });
 
 
+  // ---------- Pix + comprovante (abaixo de R$ 1,00) ----------
+  // O InfinitePay não aceita pagamento abaixo de R$ 1,00. Quando o que foi marcado soma menos que isso
+  // (e é tudo frete/taxa novo do painel), a página mostra o Pix copia e cola com o valor e pede o comprovante,
+  // que vai para a aba "TAXA ABAIXO DE R$1,00" da planilha de comprovantes.
+  const PIX_MANUAL_CHAVE = '34cdce6d-1a2c-494c-ab49-3ec0196744be';
+  const PIX_MANUAL_NOME = 'DAZED CEGS';
+  const PIX_MANUAL_CIDADE = 'SAO PAULO';
+  const PIX_MANUAL_LIMITE = 1;
+  const pixManualBox = document.getElementById('pixManualBox');
+  const pixManualValor = document.getElementById('pixManualValor');
+  const pixManualCodigo = document.getElementById('pixManualCodigo');
+  const pixManualArquivo = document.getElementById('pixManualArquivo');
+  const pixManualEnviar = document.getElementById('pixManualEnviar');
+  let pixManualChaves = [];
+
+  function pixCampo(id, valor) { return id + String(valor.length).padStart(2, '0') + valor; }
+  function pixCrc16(texto) {
+    let crc = 0xFFFF;
+    for (let i = 0; i < texto.length; i++) {
+      crc ^= texto.charCodeAt(i) << 8;
+      for (let j = 0; j < 8; j++) crc = (crc & 0x8000) ? ((crc << 1) ^ 0x1021) & 0xFFFF : (crc << 1) & 0xFFFF;
+    }
+    return crc.toString(16).toUpperCase().padStart(4, '0');
+  }
+  function pixCopiaECola(valor) {
+    const conta = pixCampo('00', 'br.gov.bcb.pix') + pixCampo('01', PIX_MANUAL_CHAVE);
+    const corpo = pixCampo('00', '01') + pixCampo('26', conta) + pixCampo('52', '0000') + pixCampo('53', '986') +
+      pixCampo('54', Number(valor).toFixed(2)) + pixCampo('58', 'BR') + pixCampo('59', PIX_MANUAL_NOME) + pixCampo('60', PIX_MANUAL_CIDADE) +
+      pixCampo('62', pixCampo('05', '***')) + '6304';
+    return corpo + pixCrc16(corpo);
+  }
+  function fecharPixManual() {
+    pixManualBox.classList.remove('is-open');
+    pixManualChaves = [];
+    pixManualArquivo.value = '';
+    freteTaxaSubmitBtn.disabled = freteTaxaSelected.size === 0;
+  }
+  function abrirPixManual(chaves, total) {
+    pixManualChaves = chaves;
+    pixManualValor.textContent = formatMoney(total);
+    pixManualCodigo.value = pixCopiaECola(total);
+    pixManualArquivo.value = '';
+    pixManualEnviar.disabled = false;
+    pixManualEnviar.textContent = 'Enviar comprovante';
+    freteTaxaStatusMsg.textContent = '';
+    freteTaxaStatusMsg.classList.remove('error');
+    freteTaxaSubmitBtn.disabled = true;
+    pixManualBox.classList.add('is-open');
+    pixManualBox.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
+  document.getElementById('pixManualCopiar').addEventListener('click', () => {
+    const btnCopiar = document.getElementById('pixManualCopiar');
+    const ok = () => { btnCopiar.textContent = 'Copiado!'; setTimeout(() => { btnCopiar.textContent = 'Copiar código Pix'; }, 2000); };
+    if (navigator.clipboard) navigator.clipboard.writeText(pixManualCodigo.value).then(ok).catch(() => { pixManualCodigo.select(); document.execCommand('copy'); ok(); });
+    else { pixManualCodigo.select(); document.execCommand('copy'); ok(); }
+  });
+  document.getElementById('pixManualVoltar').addEventListener('click', fecharPixManual);
+  function lerArquivoBase64(arquivo) {
+    return new Promise((resolve, reject) => {
+      const leitor = new FileReader();
+      leitor.onload = () => resolve(String(leitor.result).replace(/^data:[^;,]*;base64,/, ''));
+      leitor.onerror = () => reject(leitor.error);
+      leitor.readAsDataURL(arquivo);
+    });
+  }
+  pixManualEnviar.addEventListener('click', async () => {
+    const arquivo = pixManualArquivo.files && pixManualArquivo.files[0];
+    if (!arquivo) {
+      freteTaxaStatusMsg.textContent = 'Escolha o arquivo do comprovante antes de enviar.';
+      freteTaxaStatusMsg.classList.add('error');
+      return;
+    }
+    if (arquivo.size > 5 * 1024 * 1024) {
+      freteTaxaStatusMsg.textContent = 'O arquivo é grande demais (máximo 5 MB). Tente um print do comprovante.';
+      freteTaxaStatusMsg.classList.add('error');
+      return;
+    }
+    pixManualEnviar.disabled = true;
+    pixManualEnviar.textContent = 'Enviando...';
+    freteTaxaStatusMsg.textContent = '';
+    freteTaxaStatusMsg.classList.remove('error');
+    try {
+      const base64 = await lerArquivoBase64(arquivo);
+      const res = await fetch('https://dazedcegs-backend.onrender.com/comprovante-manual', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ at: currentHandle, linhas: pixManualChaves.join(','), arquivo: base64 })
+      });
+      let data = {};
+      try { data = await res.json(); } catch (e) { data = {}; }
+      if (!res.ok || data.error || !data.ok) {
+        freteTaxaStatusMsg.textContent = data.error || 'Não consegui enviar o comprovante agora. Tente de novo em instantes.';
+        freteTaxaStatusMsg.classList.add('error');
+        pixManualEnviar.disabled = false;
+        pixManualEnviar.textContent = 'Enviar comprovante';
+        return;
+      }
+      const enviadas = new Set(pixManualChaves);
+      (freteTaxasData.linhas || []).forEach(l => { if (enviadas.has(l.chave)) l.emValidacao = true; });
+      freteTaxaSelected = new Set();
+      fecharPixManual();
+      renderFreteTaxaList();
+      freteTaxaStatusMsg.textContent = 'Comprovante enviado! Ele está em validação: assim que conferirmos, o pagamento aparece como pago.';
+      freteTaxaStatusMsg.classList.remove('error');
+    } catch (err) {
+      freteTaxaStatusMsg.textContent = 'Não consegui enviar o comprovante agora. Tente de novo em instantes.';
+      freteTaxaStatusMsg.classList.add('error');
+      pixManualEnviar.disabled = false;
+      pixManualEnviar.textContent = 'Enviar comprovante';
+    }
+  });
+
   freteTaxaSubmitBtn.addEventListener('click', async () => {
     if (!freteTaxaSelected.size || !currentHandle) return;
+
+    // abaixo de R$ 1,00 (só fretes e taxas novos do painel): Pix + comprovante, sem InfinitePay
+    {
+      const chavesSel = Array.from(freteTaxaSelected);
+      const totalSel = Math.round(calcularTotalSelecionadoFreteTaxa() * 100) / 100;
+      if (totalSel > 0 && totalSel < PIX_MANUAL_LIMITE) {
+        if (chavesSel.every(c => /::gomcob-\d+$/.test(c))) { abrirPixManual(chavesSel, totalSel); return; }
+        freteTaxaStatusMsg.textContent = 'O total marcado é menor que R$ 1,00, que é o mínimo do InfinitePay. Marque mais itens para pagar junto ou fale com a gente.';
+        freteTaxaStatusMsg.classList.add('error');
+        return;
+      }
+    }
 
 
     freteTaxaSubmitBtn.disabled = true;
