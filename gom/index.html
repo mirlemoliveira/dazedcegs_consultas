@@ -7161,7 +7161,7 @@ const NAV = [
   const cbFormVazio = () => ({ modo: 'planilha', titulo: '', tipo: 'frete_internacional', ceg: '', venc: '', hora: '23:59', multa: '1,00', porItem: true, texto: '', handle: '', nome: '', valor: '', itens: '1', pob: '', descricao: '' });
   const CB = { lotes: null, erroLista: '', semBanco: false, tokenLista: 0, vista: 'lista', filtro: 'todos', busca: '', mostrar: CB_LOTES_POR_PAGINA,
     loteId: 0, det: null, erroDet: '', tokenDet: 0, fCobr: 'todas', buscaCobr: '', sel: new Set(), limite: CB_POR_PAGINA, form: cbFormVazio(), ocupado: false,
-    abertos: new Map(), abertosOk: false, sem29: false, aviso: '' };
+    abertos: new Map(), abertosOk: false, sem29: false, aviso: '', pendVal: new Map(), pendValOk: false };
   const t29 = (novo, velho) => (CB.sem29 ? velho : novo);   /* textos que dependem de o banco ter (ou não) a parte 29 */
   const MSG_LOTE_PUBLICADO = { novo: 'Esse lote já foi publicado: o @ não muda mais. Para corrigir valor, itens, nome, POB ou descrição, use “Editar” na linha da cobrança.', velho: 'Esse lote já foi publicado: @, valor e itens não mudam mais. Para corrigir, cancele a cobrança e faça outra.' };   /* abertos: cobrança -> quando alguém abriu o pagamento (últimas 24 h, ainda não concluído); sem29: o banco ainda não tem a parte 29 (os botões novos ficam escondidos); aviso: fica na tela até fechar */
   const podeCB = () => temPerm(S.sessao, 'frete_taxa');
@@ -7320,8 +7320,72 @@ const NAV = [
     else { CB.semBanco = semBancoCB(r); CB.erroLista = CB.semBanco ? '' : r.msg; }
     if ($('#cb-main') && (CB.vista === 'lista' || CB.semBanco || (CB.erroLista && !CB.lotes))) desenharCB();
   }
+  /* ---- Pendente de validação: comprovantes de Pix enviados no site para fretes e taxas abaixo de R$ 1,00 (o InfinitePay não aceita menos que isso).
+     A lista vem do servidor (aba "TAXA ABAIXO DE R$1,00" da planilha de comprovantes). Validar = marcar como pago na mão (função de sempre do banco) + Status VALIDADO na aba.
+     Recusar = Status RECUSADO na aba: a cobrança volta a aparecer para a pessoa pagar. ---- */
+  const API_CV = 'https://dazedcegs-backend.onrender.com';
+  async function servidorCV(metodo, caminho, corpo) {
+    if (!SB) return { ok: false, msg: 'O banco não está conectado nesta página.' };
+    let token = '';
+    try { const s = await SB.auth.getSession(); token = (s && s.data && s.data.session && s.data.session.access_token) || ''; } catch (e) { token = ''; }
+    if (!token) return { ok: false, msg: 'Sua sessão venceu. Saia e entre de novo.' };
+    try {
+      const r = await fetch(API_CV + caminho, { method: metodo, headers: Object.assign({ Authorization: 'Bearer ' + token }, corpo ? { 'Content-Type': 'application/json' } : {}), body: corpo ? JSON.stringify(corpo) : undefined, cache: 'no-store', credentials: 'omit' });
+      let j = null; try { j = await r.json(); } catch (e) { j = null; }
+      if (r.ok && j && j.ok === true) return { ok: true, dados: j };
+      if (r.status === 404) return { ok: false, msg: 'A parte do servidor dos comprovantes ainda não foi publicada.' };
+      if (r.status === 401 || r.status === 403) return { ok: false, msg: 'Sem permissão para isso (ou a sessão venceu: saia e entre de novo).' };
+      if (r.status === 409) return { ok: false, msg: 'Esse comprovante mudou na planilha. Use “Atualizar” e tente de novo.' };
+      return { ok: false, msg: 'Não consegui falar com o servidor agora. Tente de novo em instantes.' };
+    } catch (e) { return { ok: false, msg: 'Sem conexão com o servidor. Confira a internet e tente de novo.' }; }
+  }
+  async function lerPendentesValidacaoCB() {
+    const r = await servidorCV('GET', '/gom/comprovantes-manuais');
+    const m = new Map();
+    if (r.ok && Array.isArray(r.dados.lista)) r.dados.lista.forEach((x) => { if (x && Array.isArray(x.ids)) x.ids.forEach((id) => m.set(Number(id), x)); });
+    CB.pendVal = m; CB.pendValOk = r.ok;
+  }
+  const pendValCB = (c) => (!c.cancelada && !c.pago && CB.pendVal.has(Number(c.id))) ? CB.pendVal.get(Number(c.id)) : null;
+  const urlComprovanteOk = (u) => typeof u === 'string' && /^https:\/\/[A-Za-z0-9.-]+\.supabase\.co\//.test(u);
+  function pedirValidarCB(id) {
+    const d = CB.det; const c = d && d.cobrancas.find((x) => x.id === id); const reg = c && pendValCB(c); if (!reg) return toast('Esse comprovante não está mais pendente. Use “Atualizar”.');
+    if (!podePagoCB()) return toast(MSG_RPC.sem_permissao);
+    abrirModal('<h2>Validar comprovante?</h2><p style="margin:0">@' + esc(reg.handle) + ' · ' + esc(reg.valor) + (reg.ids.length > 1 ? ' · ' + reg.ids.length + ' cobranças' : '') + '</p>' +
+      '<ul class="at-regras"><li>Confira no extrato se o Pix caiu com esse valor.</li><li>A cobrança fica como paga na mão (motivo: Pix direto, comprovante validado) e a linha da planilha vira VALIDADO.</li></ul>' +
+      (urlComprovanteOk(reg.url) ? '<p style="margin:0"><a class="ml-lnk" href="' + esc(reg.url) + '" target="_blank" rel="noopener">Abrir o comprovante</a></p>' : '') +
+      botoesModalCB('cb-validar-ok', 'Validar e marcar como pago', id));
+  }
+  async function validarCB(id) {
+    const d = CB.det; if (!d || CB.ocupado) return; const c = d.cobrancas.find((x) => x.id === id); const reg = c && pendValCB(c); if (!reg) return fecharModal();
+    CB.ocupado = true; travarModalCB('Validando…');
+    try {
+      const r = await rpc('gom_cobranca_marcar_pago_mao', { p_ids: reg.ids, p_motivo: 'Pix direto: comprovante validado (TAXA ABAIXO DE R$1,00)' });
+      if (!r.ok) return falhaModalCB(r.msg, 'Validar e marcar como pago', d.lote.id);
+      const s = await servidorCV('POST', '/gom/comprovantes-manuais/status', { linha: reg.linha, ids: reg.ids, status: 'VALIDADO' });
+      fecharModal(); toast(s.ok ? 'Comprovante validado e cobrança marcada como paga.' : 'Marquei como paga, mas não consegui escrever VALIDADO na planilha: ' + s.msg);
+      await lerPendentesValidacaoCB(); await depoisDeGravarCB(d.lote.id);
+    } finally { CB.ocupado = false; }
+  }
+  function pedirRecusarCB(id) {
+    const d = CB.det; const c = d && d.cobrancas.find((x) => x.id === id); const reg = c && pendValCB(c); if (!reg) return toast('Esse comprovante não está mais pendente. Use “Atualizar”.');
+    if (!podePagoCB() && !podeCB()) return toast(MSG_RPC.sem_permissao);
+    abrirModal('<h2>Recusar comprovante?</h2><p style="margin:0">@' + esc(reg.handle) + ' · ' + esc(reg.valor) + '</p>' +
+      '<ul class="at-regras"><li>A cobrança volta a aparecer para a pessoa pagar e enviar outro comprovante.</li><li>A linha da planilha vira RECUSADO, com o motivo.</li></ul>' +
+      '<div class="cs-campo"><label for="cb-m-motivo">Motivo (obrigatório)</label><input id="cb-m-motivo" type="text" maxlength="200" placeholder="Ex.: valor errado, Pix não caiu" autocomplete="off"></div>' + botoesModalCB('cb-recusar-ok', 'Recusar comprovante', id));
+  }
+  async function recusarCB(id) {
+    const d = CB.det; if (!d || CB.ocupado) return; const c = d.cobrancas.find((x) => x.id === id); const reg = c && pendValCB(c); if (!reg) return fecharModal();
+    const motivo = String(valorCampoCB('cb-m-motivo')).trim(); if (!motivo) return erroModalCB(MSG_RPC.motivo_vazio);
+    CB.ocupado = true; travarModalCB('Recusando…');
+    try {
+      const s = await servidorCV('POST', '/gom/comprovantes-manuais/status', { linha: reg.linha, ids: reg.ids, status: 'RECUSADO', motivo });
+      if (!s.ok) { soltarModalCB('Recusar comprovante'); return erroModalCB(s.msg); }
+      fecharModal(); toast('Comprovante recusado. A cobrança voltou para a pessoa pagar.');
+      await lerPendentesValidacaoCB(); if ($('#cb-main') && CB.vista === 'lote') desenharCB();
+    } finally { CB.ocupado = false; }
+  }
   async function lerLoteCB(id) {
-    const t = ++CB.tokenDet; const [r, ab] = await Promise.all([rpc('gom_cobranca_lote_detalhe', { p_lote: id }), rpc('gom_cobranca_links_abertos', { p_lote: id })]);
+    const t = ++CB.tokenDet; const [r, ab] = await Promise.all([rpc('gom_cobranca_lote_detalhe', { p_lote: id }), rpc('gom_cobranca_links_abertos', { p_lote: id }), lerPendentesValidacaoCB()]);
     if (t !== CB.tokenDet || CB.loteId !== id) return;
     /* pagamentos abertos (SQL 29). Se der erro, a tela segue sem o aviso (e os janelinhas avisam que não deu para conferir); se a função nem existe, o banco ainda não tem a parte 29 e os botões Editar e Excluir ficam escondidos */
     if (ab.ok && Array.isArray(ab.dados)) { CB.abertos = new Map(ab.dados.filter((x) => x && x.id != null).map((x) => [Number(x.id), String(x.desde || '')])); CB.abertosOk = true; CB.sem29 = false; }
@@ -7513,6 +7577,7 @@ const NAV = [
       const k = catCB(c);
       if (CB.fCobr === 'abertas' && k !== 'aberta') return false;
       if (CB.fCobr === 'atraso' && !(k === 'aberta' && !c.em_confirmacao && Number(c.dias_atraso) > 0)) return false;
+      if (CB.fCobr === 'validacao' && !pendValCB(c)) return false;
       if (CB.fCobr === 'pagas' && k !== 'paga') return false;
       if (CB.fCobr === 'canceladas' && k !== 'cancelada') return false;
       if (CB.fCobr === 'erros' && !c.erro) return false;
@@ -7553,8 +7618,8 @@ const NAV = [
   }
   function htmlFiltrosCB(d) {
     const rasc = d.lote.estado === 'rascunho'; const cs = d.cobrancas;
-    const n = { todas: cs.length, abertas: cs.filter((c) => catCB(c) === 'aberta').length, atraso: cs.filter((c) => catCB(c) === 'aberta' && !c.em_confirmacao && Number(c.dias_atraso) > 0).length, pagas: cs.filter((c) => catCB(c) === 'paga').length, canceladas: cs.filter((c) => catCB(c) === 'cancelada').length, erros: cs.filter((c) => !!c.erro).length };
-    const abas = rasc ? [['todas', 'Todas'], ['erros', 'Com erro']] : [['todas', 'Todas'], ['abertas', 'Em aberto'], ['atraso', 'Em atraso'], ['pagas', 'Pagas'], ['canceladas', 'Canceladas']];
+    const n = { todas: cs.length, abertas: cs.filter((c) => catCB(c) === 'aberta').length, atraso: cs.filter((c) => catCB(c) === 'aberta' && !c.em_confirmacao && Number(c.dias_atraso) > 0).length, pagas: cs.filter((c) => catCB(c) === 'paga').length, canceladas: cs.filter((c) => catCB(c) === 'cancelada').length, validacao: cs.filter((c) => !!pendValCB(c)).length, erros: cs.filter((c) => !!c.erro).length };
+    const abas = rasc ? [['todas', 'Todas'], ['erros', 'Com erro']] : [['todas', 'Todas'], ['abertas', 'Em aberto'], ['atraso', 'Em atraso'], ['validacao', 'Pendente de validação'], ['pagas', 'Pagas'], ['canceladas', 'Canceladas']];
     return '<div class="sc-modo" role="group" aria-label="Filtrar cobranças">' + abas.map((a) => '<button type="button" class="sc-modo-bt" data-acao="cb-fcobr" data-f="' + a[0] + '" aria-pressed="' + (CB.fCobr === a[0] ? 'true' : 'false') + '">' + a[1] + ' (' + n[a[0]] + ')</button>').join('') + '</div>' +
       '<div class="cs-campo"><label for="cb-busca-c">Buscar por @, nome, POB ou descrição</label><input id="cb-busca-c" type="search" data-cb="busca-cobr" placeholder="Ex.: @fulana" value="' + esc(CB.buscaCobr) + '" autocomplete="off"></div>';
   }
@@ -7570,6 +7635,8 @@ const NAV = [
     if (c.pago) return '<span class="g-chip ok" title="' + esc(c.pago_por_nome ? 'Marcada por ' + c.pago_por_nome : (c.pago_via === 'site' ? 'Pelo site (InfinitePay)' : '')) + '">' + (c.pago_via === 'mao' ? 'Paga na mão' : 'Paga pelo site') + (c.pago_em ? ' em ' + esc(dataBrasiliaCB(c.pago_em).slice(0, 5)) : '') + '</span>' +
       (pagouMenosCB(c) ? ' <span class="g-chip warn" title="' + esc('A pessoa pagou ' + brl(c.pago_valor) + ', menos que o valor atual de ' + brl(c.valor) + ': o valor mudou depois que ela abriu o pagamento. Confira se falta cobrar a diferença.') + '">Pagou menos que o valor atual</span>' : '');
     if (c.em_confirmacao) return '<span class="g-chip aberto">Pagamento em confirmação</span>';
+    const pv = pendValCB(c);
+    if (pv) return '<span class="g-chip warn" title="' + esc('Comprovante de Pix enviado em ' + pv.data + ' (' + pv.valor + ')') + '">Pendente de validação</span>' + (urlComprovanteOk(pv.url) ? '<div class="ml-meta"><a class="ml-lnk" href="' + esc(pv.url) + '" target="_blank" rel="noopener">Ver comprovante</a></div>' : '');
     if (Number(c.dias_atraso) > 0) return '<span class="g-chip bad">Em atraso · ' + esc(plm(Number(c.dias_atraso), 'dia', 'dias')) + '</span>' + chipAbertoCB(c.id);
     return '<span class="g-chip violeta">Em aberto</span>' + chipAbertoCB(c.id);
   }
@@ -7581,7 +7648,7 @@ const NAV = [
     }
     const k = catCB(c); const sel = selecionavelCB(c) && (pode || podePagoCB());
     const chk = sel ? '<label class="cb-hit"><input type="checkbox" class="mlp-check" data-cb="sel" value="' + c.id + '"' + (CB.sel.has(c.id) ? ' checked' : '') + ' aria-label="Marcar a cobrança de ' + esc(c.handle) + '"></label>' : '';
-    const acoes = (pode && !CB.sem29 && !c.cancelada && !c.pago && !c.em_confirmacao ? '<button type="button" class="sc-mini" data-acao="cb-cob-editar" data-id="' + c.id + '" aria-label="Corrigir a cobrança de ' + esc(c.handle) + '">Editar</button>' : '') +
+    const acoes = (pendValCB(c) && (podePagoCB() || pode) ? (podePagoCB() ? '<button type="button" class="sc-mini" data-acao="cb-validar" data-id="' + c.id + '" aria-label="Validar o comprovante de ' + esc(c.handle) + '">Validar</button>' : '') + '<button type="button" class="sc-mini" data-acao="cb-recusar" data-id="' + c.id + '" aria-label="Recusar o comprovante de ' + esc(c.handle) + '">Recusar</button>' : '') + (pode && !CB.sem29 && !c.cancelada && !c.pago && !c.em_confirmacao ? '<button type="button" class="sc-mini" data-acao="cb-cob-editar" data-id="' + c.id + '" aria-label="Corrigir a cobrança de ' + esc(c.handle) + '">Editar</button>' : '') +
       (ehDonaCB() && !CB.sem29 && !c.em_confirmacao ? '<button type="button" class="sc-mini cb-perigo" data-acao="cb-cob-excluir" data-id="' + c.id + '" aria-label="Excluir a cobrança de ' + esc(c.handle) + '">Excluir</button>' : '');
     let agora;
     if (k === 'paga') agora = esc(brl(c.pago_valor != null ? c.pago_valor : c.valor)) + '<div class="ml-meta">valor pago</div>';
@@ -7901,6 +7968,10 @@ const NAV = [
       case 'cb-cancelar': pedirCancelarCB(); return true;
       case 'cb-cancelar-ok': cancelarCB(); return true;
       case 'cb-desfazer': pedirDesfazerCB(id); return true;
+      case 'cb-validar': pedirValidarCB(id); return true;
+      case 'cb-validar-ok': validarCB(id); return true;
+      case 'cb-recusar': pedirRecusarCB(id); return true;
+      case 'cb-recusar-ok': recusarCB(id); return true;
       case 'cb-desfazer-ok': desfazerCB(id); return true;
       case 'cb-cob-editar': abrirEditarCobCB(id); return true;
       case 'cb-cob-editar-ok': salvarEditarCobCB(id); return true;
