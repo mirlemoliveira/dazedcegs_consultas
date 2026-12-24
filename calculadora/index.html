@@ -510,6 +510,129 @@
     .calc-grid { grid-template-columns: 1fr; }
     .info-card { max-width: 100%; }
   }
+
+  /* ---------- MERCARI: cartão "Em breve" até a calculadora ser ligada pelo painel ---------- */
+  #card-mercari[data-estado="fechada"] .so-aberta { display: none !important; }
+  #card-mercari[data-estado="aberta"] .so-fechada { display: none !important; }
+  #calc-accordion[hidden] { display: none !important; }
+
+  /* ---------- MERCARI: botão e janela "Solicitar pedido" ---------- */
+  .pd-acao { margin-top: 16px; }
+  .pd-acao .btn { width: 100%; justify-content: center; }
+  .pd-so-inteiro { margin: 14px 0 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); text-align: center; }
+
+  .pd-fundo {
+    position: fixed; inset: 0; z-index: 200;
+    background: rgba(43,43,51,0.48);
+    display: none; align-items: flex-start; justify-content: center;
+    padding: 24px 16px; overflow-y: auto; -webkit-overflow-scrolling: touch;
+  }
+  .pd-fundo.aberta { display: flex; }
+  body.pd-aberto { overflow: hidden; }
+
+  .pd-janela {
+    position: relative; margin: auto; width: 100%; max-width: 460px;
+    background: #fff; border-radius: 24px; padding: 22px;
+    box-shadow: 0 24px 70px rgba(43,43,51,0.35);
+    font-family: 'Poppins', 'Outfit', 'Nunito', 'Inter', -apple-system, sans-serif;
+    color: var(--ink);
+  }
+  .pd-topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 16px; }
+  .pd-topo h3 { margin: 0; font-size: 17px; font-weight: 700; color: var(--ink); }
+  .pd-x {
+    flex: none; width: 44px; height: 44px; border-radius: 50%;
+    border: 1px solid var(--line); background: #fff; color: var(--ink-soft);
+    display: inline-flex; align-items: center; justify-content: center; cursor: pointer;
+    transition: background 0.15s ease;
+  }
+  .pd-x:hover { background: var(--purple-tint); }
+  .pd-x svg { width: 16px; height: 16px; }
+
+  .pd-resumo { background: var(--green-bg); border-radius: 16px; padding: 16px; color: var(--green); font-size: 14px; }
+  .pd-resumo div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+  .pd-resumo div + div { margin-top: 8px; }
+  .pd-resumo b { font-weight: 700; }
+
+  .pd-lista { margin: 14px 0 6px; padding: 0 0 0 18px; font-size: 12.5px; line-height: 1.55; color: var(--ink-soft); }
+  .pd-lista li + li { margin-top: 4px; }
+
+  .pd-campo { margin-top: 14px; }
+  .pd-campo .field-label { margin-bottom: 8px; }
+  .pd-entrada {
+    width: 100%; height: 46px; padding: 0 16px; font-size: 15px;
+    border: 1px solid var(--line); border-radius: 999px; background: #fff; color: var(--ink);
+    font-family: 'Poppins', 'Outfit', 'Nunito', 'Inter', sans-serif;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+  }
+  .pd-entrada::placeholder { color: var(--ink-faint); opacity: 0.8; }
+  .pd-entrada:focus { outline: none; border-color: var(--purple); box-shadow: 0 0 0 3px rgba(111,112,161,0.15); }
+  .pd-entrada[aria-invalid="true"] { border-color: var(--coral-dark); }
+  .pd-erro { display: none; margin-top: 6px; padding: 0 6px; font-size: 12px; line-height: 1.4; color: var(--coral-dark); }
+  .pd-erro.mostra { display: block; }
+
+  .pd-r-nota { margin: 10px 0 0; font-size: 12px; line-height: 1.45; color: var(--green); opacity: 0.85; }
+  .pd-r-nota[hidden] { display: none; }
+
+  .pd-itens { margin-top: 6px; }
+  .pd-item { margin-top: 14px; }
+  .pd-itens.varios .pd-item { padding: 14px; border: 1px solid var(--line); border-radius: 18px; background: #FBFBFD; }
+  .pd-item-topo { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 22px; margin-bottom: 8px; }
+  .pd-item-topo .field-label { margin: 0; }
+  .pd-remover {
+    border: 0; background: transparent; padding: 4px 8px; margin: -4px -8px -4px 0; border-radius: 999px; cursor: pointer;
+    font-family: inherit; font-size: 11.5px; font-weight: 600; letter-spacing: 0.4px; color: var(--coral-dark);
+  }
+  .pd-remover:hover { background: #FDECEE; }
+  .pd-remover[hidden] { display: none; }
+  .pd-rotulo-preco { margin: 14px 0 8px; }
+  .pd-item-linha2 { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; }
+  .pd-preco-caixa { position: relative; flex: 0 1 190px; min-width: 120px; }
+  .pd-preco-caixa .pd-yen { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-weight: 600; color: var(--purple); pointer-events: none; }
+  .pd-preco-caixa .pd-entrada { padding-left: 34px; }
+  .pd-item-total { margin-left: auto; text-align: right; font-size: 14px; font-weight: 700; color: var(--green); white-space: nowrap; }
+  .pd-item-total small { display: block; font-size: 10.5px; font-weight: 600; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ink-faint); }
+
+  .pd-mais {
+    display: block; width: 100%; margin-top: 14px; height: 44px; border-radius: 999px; cursor: pointer;
+    border: 1.5px dashed rgba(111,112,161,0.55); background: transparent; color: var(--purple-dark);
+    font-family: inherit; font-size: 12.5px; font-weight: 600; letter-spacing: 0.4px;
+    transition: background 0.15s ease;
+  }
+  .pd-mais:hover { background: var(--purple-tint); }
+  .pd-mais[disabled] { opacity: 0.55; cursor: not-allowed; background: transparent; }
+
+  .pd-foto { display: flex; align-items: center; gap: 14px; margin-top: 12px; }
+  .pd-foto[hidden] { display: none; }
+  .pd-foto-quadro {
+    flex: none; width: 96px; height: 96px; border-radius: 14px; overflow: hidden;
+    background: var(--purple-tint); border: 1px solid var(--line);
+  }
+  .pd-foto-quadro[hidden] { display: none; }
+  .pd-foto-quadro img { display: block; width: 100%; height: 100%; object-fit: cover; }
+  .pd-foto p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-soft); }
+  .pd-itens.varios .pd-foto { margin-top: 10px; }
+  .pd-itens.varios .pd-foto-quadro { width: 72px; height: 72px; }
+
+  .pd-aviso { display: none; margin-top: 14px; padding: 12px 14px; border-radius: 14px; font-size: 13px; line-height: 1.5; }
+  .pd-aviso.mostra { display: block; }
+  .pd-aviso.erro { background: #FDECEE; color: var(--coral-dark); }
+  .pd-aviso.info { background: var(--purple-tint); color: var(--purple-dark); }
+
+  .pd-botoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+  .pd-botoes .btn { flex: 1 1 130px; justify-content: center; height: 46px; padding: 0 18px; }
+  .pd-botoes .btn[disabled] { opacity: 0.6; cursor: not-allowed; transform: none; }
+  .pd-voltar { background: #fff; color: var(--ink-soft); border: 1px solid var(--line); }
+  .pd-voltar:hover { background: var(--purple-tint); }
+  .pd-rodape { margin: 12px 0 0; font-size: 11.5px; line-height: 1.5; color: var(--ink-faint); text-align: center; }
+
+  @media (max-width: 480px) {
+    .pd-fundo { padding: 12px 10px; }
+    .pd-janela { padding: 18px 16px; border-radius: 20px; }
+    .pd-foto-quadro { width: 84px; height: 84px; }
+    .pd-itens.varios .pd-foto-quadro { width: 64px; height: 64px; }
+    .pd-itens.varios .pd-item { padding: 12px; }
+    .pd-preco-caixa { flex: 1 1 130px; }
+  }
 </style>
 </head>
 <body>
@@ -564,21 +687,33 @@
   </div>
 
   <div class="calc-grid">
-    <div class="calc-card" id="card-mercari">
+    <div class="calc-card locked" id="card-mercari" data-estado="fechada">
       <div class="calc-card-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"/></svg>
+        <svg class="so-aberta" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.7 13.4a2 2 0 002 1.6h9.7a2 2 0 002-1.6L23 6H6"/></svg>
+        <svg class="so-fechada" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
       </div>
-      <span class="calc-badge available">Disponível</span>
+      <span class="calc-badge available so-aberta">Disponível</span>
+      <span class="calc-badge soon so-fechada">Em breve</span>
       <h3>Mercari Japão</h3>
-      <p class="desc">Faça cálculos de valores de itens do Mercari Japão.</p>
-      <ul class="calc-features">
+      <p class="desc so-aberta">Faça cálculos de valores de itens do Mercari Japão.</p>
+      <p class="desc so-fechada">Em breve você poderá calcular valores de itens do Mercari Japão.</p>
+      <ul class="calc-features so-aberta">
         <li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg> Conversão de moeda (JPY)</li>
         <li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg> Taxas DAZED aplicadas</li>
         <li class="ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M20 6L9 17l-5-5"/></svg> Cálculo automático</li>
       </ul>
-      <button type="button" class="btn btn-primary calc-btn-trigger" id="btn-mercari" onclick="toggleCalculadora('mercari')">
+      <ul class="calc-features so-fechada">
+        <li class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> Conversão de moeda (JPY)</li>
+        <li class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> Taxas DAZED aplicadas</li>
+        <li class="lock"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg> Cálculo automático</li>
+      </ul>
+      <button type="button" class="btn btn-primary calc-btn-trigger so-aberta" id="btn-mercari" onclick="toggleCalculadora('mercari')">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01"/></svg>
         Abrir Calculadora
+      </button>
+      <button type="button" class="btn btn-locked calc-btn-trigger so-fechada" id="btn-mercari-breve" disabled>
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+        Em breve
       </button>
     </div>
 
@@ -645,6 +780,13 @@
           <div class="result-label">Total</div>
           <div class="result-val" id="m-brl">—</div>
           <p class="calc-footer-note">O total inclui todas as taxas internas da DAZED, calculadas automaticamente.</p>
+          <div class="pd-acao" id="pd-acao" style="display:none">
+            <button type="button" class="btn btn-primary" id="btn-solicitar-pedido" onclick="abrirPedido()">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><path d="M3 6h18"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+              Solicitar pedido
+            </button>
+          </div>
+          <p class="pd-so-inteiro" id="pd-so-inteiro" style="display:none">Para solicitar o pedido, digite o preço do anúncio em ienes só com números inteiros (de 1 a 9.999.999).</p>
         </div>
 
         <div class="detail-toggle-wrap" id="btn-detalhamento">
@@ -678,8 +820,51 @@
 
 </main>
 
+<div class="pd-fundo" id="pd-fundo" aria-hidden="true">
+  <div class="pd-janela" id="pd-janela" role="dialog" aria-modal="true" aria-labelledby="pd-titulo">
+    <div class="pd-topo">
+      <h3 id="pd-titulo">Solicitar pedido</h3>
+      <button type="button" class="pd-x" id="pd-x" aria-label="Fechar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M18 6L6 18M6 6l12 12"/></svg></button>
+    </div>
+
+    <div class="pd-resumo">
+      <div><span id="pd-r-rotulo">Preço do anúncio</span><b id="pd-r-ienes">—</b></div>
+      <div><span>Total a pagar</span><b id="pd-r-total">—</b></div>
+      <p class="pd-r-nota" id="pd-r-nota" hidden>Cada link paga a sua taxa. O total é a soma de todos os links.</p>
+    </div>
+
+    <ul class="pd-lista">
+      <li>Confira se o preço em ienes é o mesmo que está no anúncio.</li>
+      <li>Depois que o pagamento for confirmado, a equipe compra o item na Mercari e avisa você pelo WhatsApp.</li>
+      <li>Se não der para comprar (anúncio vendido, preço diferente ou link errado), o valor pago é devolvido.</li>
+    </ul>
+
+    <div class="pd-campo">
+      <label class="field-label" for="pd-at">Seu @</label>
+      <input class="pd-entrada" id="pd-at" type="text" autocomplete="off" autocapitalize="off" spellcheck="false" maxlength="42" placeholder="@seunome">
+      <div class="pd-erro" id="pd-at-erro" role="alert"></div>
+    </div>
+    <div class="pd-campo">
+      <label class="field-label" for="pd-zap">Seu WhatsApp (com DDD)</label>
+      <input class="pd-entrada" id="pd-zap" type="tel" inputmode="tel" autocomplete="tel" maxlength="40" placeholder="(11) 98765-1234">
+      <div class="pd-erro" id="pd-zap-erro" role="alert"></div>
+    </div>
+
+    <div class="pd-itens" id="pd-itens"></div>
+    <button type="button" class="pd-mais" id="pd-mais">+ Adicionar outro link</button>
+
+    <div class="pd-aviso" id="pd-aviso" role="alert"></div>
+
+    <div class="pd-botoes">
+      <button type="button" class="btn pd-voltar" id="pd-voltar">Voltar</button>
+      <button type="button" class="btn btn-primary" id="pd-pagar">Pagar</button>
+    </div>
+    <p class="pd-rodape">O pagamento é feito na página segura do InfinitePay. Nada é cobrado antes de você pagar lá.</p>
+  </div>
+</div>
+
 <script>
-  var _c = [0.0360, 200, 50, 2.50, 1.50];
+  var _c = [0.0360, 200, 50, 2.50, 1.50, 5.00];   // o ultimo (5.00) = R$ 5,00 fixos por link, somados no fim (23/12/2026)
   var desbloqueado = false;
 
   function fmt(v) {
@@ -703,7 +888,7 @@
 
     var tj = p + _c[1];
     var base = tj * _c[0];
-    var total = base <= _c[2] ? base + _c[3] : base + _c[4];
+    var total = (base <= _c[2] ? base + _c[3] : base + _c[4]) + _c[5];
 
     document.getElementById('m-brl').textContent = 'R$ ' + fmt(total);
     document.getElementById('r-produto').textContent = '¥' + fmt(p);
@@ -761,6 +946,488 @@
       }, 150);
     }
   }
+</script>
+
+<script>
+// ---------- MERCARI: estado da calculadora (aberta / "Em breve") e janela "Solicitar pedido" (1 a 10 links) ----------
+// A conta daqui é a MESMA do servidor (src/mercariCalc.js), só com números inteiros (micro-reais): o valor que a pessoa vê é o valor cobrado, sem 1 centavo de diferença.
+// As constantes vêm da lista _c lá de cima (cotação, taxa, limite, taxas em reais e os R$ 5,00 por link), para existir um lugar só para mudar.
+// Cada link do pedido leva a conta inteira dele (preço + taxa de ¥200 + taxa em reais + R$ 5,00). O total do pedido é a SOMA dos totais de cada link (cada um já arredondado em centavos).
+var MERCARI_API = 'https://dazedcegs-backend.onrender.com';
+var _m = { cot: Math.round(_c[0] * 1e6), fix: _c[1], lim: Math.round(_c[2] * 1e6), baixa: Math.round(_c[3] * 1e6), alta: Math.round(_c[4] * 1e6), link: Math.round(_c[5] * 1e6) };
+function centavosDoPedido(ienes) {
+  var base = (ienes + _m.fix) * _m.cot;
+  var total = base + (base <= _m.lim ? _m.baixa : _m.alta) + _m.link;
+  return Math.floor((total + 5000) / 10000);
+}
+function reaisEmTexto(centavos) { var c = centavos % 100; return 'R$ ' + Math.floor(centavos / 100).toLocaleString('pt-BR') + ',' + (c < 10 ? '0' : '') + c; }
+function ienesEmTexto(n) { return '¥ ' + n.toLocaleString('pt-BR'); }
+
+var _rotuloAbrirCalculadora = document.getElementById('btn-mercari').innerHTML;
+
+// Chamada pela trava (consulta ao servidor): liga ou desliga a calculadora da Mercari nesta página.
+function mercariAplicarEstado(ligada) {
+  var card = document.getElementById('card-mercari');
+  var acc = document.getElementById('calc-accordion');
+  if (ligada) {
+    card.setAttribute('data-estado', 'aberta');
+    card.classList.remove('locked');
+    acc.hidden = false;
+    return;
+  }
+  fecharPedido(true);                                           // fecha a janela de pedido (e apaga o que foi digitado nela)
+  acc.classList.remove('open');
+  acc.hidden = true;
+  var btn = document.getElementById('btn-mercari');
+  btn.classList.remove('is-open');
+  btn.innerHTML = _rotuloAbrirCalculadora;
+  document.getElementById('preco').value = '';
+  calcular();                                                   // esconde o total e o botão de pedido
+  card.setAttribute('data-estado', 'fechada');
+  card.classList.add('locked');
+}
+
+(function () {
+  var MAX_LINKS = 10, MAX_IENES = 9999999;
+  var $ = function (id) { return document.getElementById(id); };
+  var fundo = $('pd-fundo'), janela = $('pd-janela'), caixaItens = $('pd-itens');
+  var campos = { at: $('pd-at'), zap: $('pd-zap') };
+  var btnPagar = $('pd-pagar'), btnVoltar = $('pd-voltar'), btnX = $('pd-x'), btnMais = $('pd-mais'), aviso = $('pd-aviso');
+  var linhas = [];                 // uma por link: { n, raiz, rotulo, btnRemover, link, ienes, erroLink, erroIenes, totalTxt, foto, quadro, img, fotoTxt, timerFoto, fotoDe, auto }
+  var contador = 0;                // só para dar ids únicos aos campos
+  var override = null;             // valores que o SERVIDOR mandou depois de um "o valor mudou": { chave, total, porLinha }
+  var enviando = false, abrindoPagamento = false, ultimoFoco = null;
+
+  function el(tag, classe) { var e = document.createElement(tag); if (classe) e.className = classe; return e; }
+
+  // ----- o botão "Solicitar pedido" só aparece com um preço inteiro de 1 a 9.999.999 -----
+  function precoInteiro(texto) {
+    var p = parseFloat(texto);
+    return (p && p > 0 && Math.floor(p) === p && p <= MAX_IENES) ? p : null;
+  }
+  var calcularDaPagina = calcular;
+  calcular = function () {                                      // (o que a página já fazia, mais a decisão sobre o botão)
+    calcularDaPagina();
+    var texto = $('preco').value, p = parseFloat(texto);
+    var tem = !!p && p > 0;
+    var inteiro = tem ? precoInteiro(texto) : null;
+    $('pd-acao').style.display = inteiro ? 'block' : 'none';
+    $('pd-so-inteiro').style.display = (tem && !inteiro) ? 'block' : 'none';
+  };
+
+  // ----- conferência dos campos (as mesmas regras do servidor) -----
+  function arrobaOk(bruto) {
+    var s = String(bruto || '').trim().replace(/^@+/, '').trim().toLowerCase();
+    return /^[a-z0-9._-]{1,40}$/.test(s);
+  }
+  function zapOk(bruto) {
+    var s = String(bruto || '').trim();
+    var digitos = s.replace(/\D/g, '').replace(/^0+/, '');
+    return s.length <= 40 && /^[0-9]{10,15}$/.test(digitos);
+  }
+  function linkCanonico(bruto) {
+    var s = String(bruto || '').trim();
+    if (!s || s.length > 400 || /[\s\u0000-\u001f\u007f]/.test(s)) return null;
+    var m = /^(?:https:\/\/)?([^/?#]+)(\/[^?#]*)?(?:[?#].*)?$/i.exec(s);
+    if (!m || m[1].toLowerCase() !== 'jp.mercari.com') return null;
+    var caminho = (m[2] || '').replace(/\/+$/, '').replace(/^\/en(?=\/)/, '');
+    if (!/^\/item\/m[0-9]{6,15}$/.test(caminho) && !/^\/shops\/product\/[A-Za-z0-9]{10,40}$/.test(caminho)) return null;
+    var link = 'https://jp.mercari.com' + caminho;
+    return (link.length >= 30 && link.length <= 120) ? link : null;
+  }
+  // preço em ienes escrito pela pessoa: "3000" ou "3.000" (ponto só como separador de milhar); qualquer outra coisa não vale
+  function ienesDoTexto(bruto) {
+    var s = String(bruto == null ? '' : bruto).trim();
+    var n;
+    if (/^[0-9]{1,7}$/.test(s)) n = parseInt(s, 10);
+    else if (/^[0-9]{1,3}(\.[0-9]{3})+$/.test(s)) n = parseInt(s.replace(/\./g, ''), 10);
+    else return null;
+    return (n >= 1 && n <= MAX_IENES) ? n : null;
+  }
+  var MSG = {
+    at: 'Escreva o seu @ (só letras, números, ponto, traço e sublinhado).',
+    zap: 'Escreva o seu WhatsApp com DDD (exemplo: 11 91234-5678).',
+    link: 'Cole o link do anúncio da Mercari (ele começa com https://jp.mercari.com/item/...).',
+    ienes: 'Digite o preço do anúncio em ienes, só com números inteiros (de 1 a 9.999.999).',
+    soma: 'A soma dos preços passou de ¥ 9.999.999. Tire algum link ou faça outro pedido.'
+  };
+  function mostrarAviso(tipo, texto) {
+    aviso.textContent = texto || '';
+    aviso.className = 'pd-aviso' + (texto ? ' mostra ' + tipo : '');
+  }
+  function erroGeral(qual, texto) {                             // qual = 'at' ou 'zap'
+    var e = $('pd-' + qual + '-erro');
+    e.textContent = texto || '';
+    e.classList.toggle('mostra', !!texto);
+    campos[qual].setAttribute('aria-invalid', texto ? 'true' : 'false');
+  }
+  function erroLinha(L, qual, texto) {                          // qual = 'link' ou 'ienes'
+    var e = qual === 'link' ? L.erroLink : L.erroIenes, campo = qual === 'link' ? L.link : L.ienes;
+    e.textContent = texto || '';
+    e.classList.toggle('mostra', !!texto);
+    campo.setAttribute('aria-invalid', texto ? 'true' : 'false');
+  }
+  function limparErros() {
+    erroGeral('at', ''); erroGeral('zap', '');
+    linhas.forEach(function (L) { erroLinha(L, 'link', ''); erroLinha(L, 'ienes', ''); });
+    mostrarAviso('', '');
+  }
+
+  // ----- os valores: por link e o total (soma) -----
+  function lerLinhas() {
+    var itens = [], soma = 0, total = 0, ok = true, partes = [];
+    linhas.forEach(function (L) {
+      var p = ienesDoTexto(L.ienes.value);
+      if (p === null) { ok = false; itens.push({ L: L, ienes: null, centavos: null }); return; }
+      partes.push(p); soma += p;
+      var c = centavosDoPedido(p);
+      total += c;
+      itens.push({ L: L, ienes: p, centavos: c });
+    });
+    var chave = ok ? partes.join(',') : null;
+    if (ok && override && override.chave === chave) {           // o servidor já disse o valor certo para estes preços
+      total = override.total;
+      itens.forEach(function (it, i) { it.centavos = override.porLinha ? override.porLinha[i] : null; });
+    }
+    return { itens: itens, soma: soma, total: total, ok: ok, chave: chave };
+  }
+  function recalcular() {
+    var d = lerLinhas(), n = linhas.length;
+    d.itens.forEach(function (it) { it.L.totalTxt.textContent = it.centavos == null ? '—' : reaisEmTexto(it.centavos); });
+    $('pd-r-rotulo').textContent = n === 1 ? 'Preço do anúncio' : 'Soma dos preços (' + n + ' links)';
+    $('pd-r-ienes').textContent = d.ok ? ienesEmTexto(d.soma) : '—';
+    $('pd-r-total').textContent = d.ok ? reaisEmTexto(d.total) : '—';
+    $('pd-r-nota').hidden = n < 2;
+    btnPagar.textContent = d.ok ? 'Pagar ' + reaisEmTexto(d.total) : 'Pagar';
+    return d;
+  }
+
+  // ----- a telinha do anúncio (ajuda a pessoa a conferir se colou o link certo) -----
+  function codigoDaFoto(linkCan) {
+    var m = /^https:\/\/jp\.mercari\.com\/item\/(m[0-9]{9,14})$/.exec(linkCan || '');
+    return m ? m[1] : null;
+  }
+  var TXT_FOTO_OK = 'Confira se este é o item que você quer.', TXT_FOTO_SEM = 'Não consegui mostrar a foto, mas o link está certo.';
+  function atualizarFoto(L) {
+    var can = linkCanonico(L.link.value);
+    if (!can) { L.foto.hidden = true; L.fotoDe = null; L.img.removeAttribute('src'); return; }
+    var codigo = codigoDaFoto(can);
+    L.foto.hidden = false;
+    if (!codigo) { L.quadro.hidden = true; L.img.removeAttribute('src'); L.fotoDe = null; L.fotoTxt.textContent = TXT_FOTO_SEM; return; }
+    if (L.fotoDe === codigo) return;
+    L.fotoDe = codigo;
+    L.quadro.hidden = false;
+    L.fotoTxt.textContent = TXT_FOTO_OK;
+    L.img.onload = function () { L.quadro.hidden = false; L.fotoTxt.textContent = TXT_FOTO_OK; };
+    L.img.onerror = function () { L.quadro.hidden = true; L.img.removeAttribute('src'); L.fotoTxt.textContent = TXT_FOTO_SEM; };
+    L.img.src = 'https://static.mercdn.net/thumb/photos/' + codigo + '_1.jpg';
+  }
+
+  // ----- as linhas (um link + o preço dele) -----
+  function criarLinha(ienesInicial) {
+    contador += 1;
+    var n = contador;
+    var L = { n: n, timerFoto: null, fotoDe: null, auto: null };
+    L.raiz = el('div', 'pd-item'); L.raiz.setAttribute('role', 'group');
+
+    var topo = el('div', 'pd-item-topo');
+    L.rotulo = el('label', 'field-label'); L.rotulo.htmlFor = 'pd-link-' + n;
+    L.btnRemover = el('button', 'pd-remover'); L.btnRemover.type = 'button'; L.btnRemover.textContent = 'Remover'; L.btnRemover.hidden = true;
+    topo.appendChild(L.rotulo); topo.appendChild(L.btnRemover);
+
+    L.link = el('input', 'pd-entrada'); L.link.id = 'pd-link-' + n; L.link.type = 'text';
+    L.link.setAttribute('data-campo', 'link'); L.link.setAttribute('inputmode', 'url');
+    L.link.setAttribute('autocomplete', 'off'); L.link.setAttribute('autocapitalize', 'off'); L.link.setAttribute('spellcheck', 'false');
+    L.link.maxLength = 400; L.link.placeholder = 'https://jp.mercari.com/item/m...';
+    L.erroLink = el('div', 'pd-erro'); L.erroLink.setAttribute('role', 'alert');
+
+    var rotuloPreco = el('label', 'field-label pd-rotulo-preco'); rotuloPreco.htmlFor = 'pd-ienes-' + n; rotuloPreco.textContent = 'Preço no anúncio (em ienes)';
+    var linha2 = el('div', 'pd-item-linha2');
+    var caixa = el('div', 'pd-preco-caixa');
+    var yen = el('span', 'pd-yen'); yen.textContent = '¥'; yen.setAttribute('aria-hidden', 'true');
+    L.ienes = el('input', 'pd-entrada'); L.ienes.id = 'pd-ienes-' + n; L.ienes.type = 'text';
+    L.ienes.setAttribute('data-campo', 'ienes'); L.ienes.setAttribute('inputmode', 'numeric');
+    L.ienes.setAttribute('autocomplete', 'off'); L.ienes.maxLength = 11; L.ienes.placeholder = '3000';
+    if (ienesInicial != null) { L.ienes.value = String(ienesInicial); L.auto = String(ienesInicial); }
+    caixa.appendChild(yen); caixa.appendChild(L.ienes);
+    var tot = el('div', 'pd-item-total');
+    var peq = el('small'); peq.textContent = 'Total deste link';
+    L.totalTxt = el('span'); L.totalTxt.textContent = '—';
+    tot.appendChild(peq); tot.appendChild(L.totalTxt);
+    linha2.appendChild(caixa); linha2.appendChild(tot);
+    L.erroIenes = el('div', 'pd-erro'); L.erroIenes.setAttribute('role', 'alert');
+
+    L.foto = el('div', 'pd-foto'); L.foto.hidden = true;
+    L.quadro = el('div', 'pd-foto-quadro');
+    L.img = el('img'); L.img.alt = ''; L.img.setAttribute('referrerpolicy', 'no-referrer'); L.img.decoding = 'async';
+    L.quadro.appendChild(L.img);
+    L.fotoTxt = el('p'); L.fotoTxt.textContent = TXT_FOTO_OK;
+    L.foto.appendChild(L.quadro); L.foto.appendChild(L.fotoTxt);
+
+    [topo, L.link, L.erroLink, rotuloPreco, linha2, L.erroIenes, L.foto].forEach(function (x) { L.raiz.appendChild(x); });
+
+    L.link.addEventListener('input', function () { clearTimeout(L.timerFoto); L.timerFoto = setTimeout(function () { atualizarFoto(L); }, 300); erroLinha(L, 'link', ''); });
+    L.ienes.addEventListener('input', function () { L.auto = null; erroLinha(L, 'ienes', ''); mostrarAvisoSeSoma(); recalcular(); });
+    [L.link, L.ienes].forEach(function (c) { c.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); pagar(); } }); });
+    L.btnRemover.addEventListener('click', function () { if (!enviando) removerLinha(L); });
+    return L;
+  }
+  function mostrarAvisoSeSoma() { if (aviso.classList.contains('mostra') && aviso.textContent === MSG.soma) mostrarAviso('', ''); }
+  function organizar() {                                        // rótulos, botões "Remover", limite de 10 e total
+    var n = linhas.length;
+    caixaItens.classList.toggle('varios', n > 1);
+    linhas.forEach(function (L, i) {
+      L.rotulo.textContent = n === 1 ? 'Link do anúncio na Mercari' : 'Link ' + (i + 1) + ' do anúncio';
+      L.raiz.setAttribute('aria-label', n === 1 ? 'Link do anúncio' : 'Link ' + (i + 1));
+      L.btnRemover.hidden = n === 1;
+      L.btnRemover.setAttribute('aria-label', 'Remover o link ' + (i + 1));
+    });
+    var cheio = n >= MAX_LINKS;
+    btnMais.disabled = cheio || enviando;
+    btnMais.textContent = cheio ? 'Limite de ' + MAX_LINKS + ' links por pedido' : '+ Adicionar outro link';
+    recalcular();
+  }
+  function adicionarLinha(ienesInicial) {
+    if (linhas.length >= MAX_LINKS) return null;
+    var L = criarLinha(ienesInicial);
+    linhas.push(L);
+    caixaItens.appendChild(L.raiz);
+    organizar();
+    return L;
+  }
+  function removerLinha(L) {
+    if (linhas.length <= 1) return;
+    var i = linhas.indexOf(L);
+    if (i < 0) return;
+    clearTimeout(L.timerFoto);
+    L.img.onload = null; L.img.onerror = null;
+    linhas.splice(i, 1);
+    if (L.raiz.parentNode) L.raiz.parentNode.removeChild(L.raiz);
+    limparErros();
+    organizar();
+    var alvo = linhas[Math.max(0, i - 1)];
+    if (alvo) alvo.link.focus();
+  }
+  function limparLinhas() {
+    linhas.forEach(function (L) { clearTimeout(L.timerFoto); L.img.onload = null; L.img.onerror = null; });
+    linhas = [];
+    while (caixaItens.firstChild) caixaItens.removeChild(caixaItens.firstChild);
+    override = null;
+  }
+  campos.at.addEventListener('input', function () { erroGeral('at', ''); });
+  campos.zap.addEventListener('input', function () { erroGeral('zap', ''); });
+  [campos.at, campos.zap].forEach(function (c) { c.addEventListener('keydown', function (ev) { if (ev.key === 'Enter') { ev.preventDefault(); pagar(); } }); });
+  btnMais.addEventListener('click', function () {
+    if (enviando) return;
+    var L = adicionarLinha(null);
+    if (L) { L.link.focus(); if (L.raiz.scrollIntoView) { try { L.raiz.scrollIntoView({ block: 'nearest' }); } catch (e) { /* tudo bem */ } } }
+  });
+
+  // ----- travar os campos enquanto o pedido é criado (assim o que foi enviado é o que está na tela) -----
+  function travar(sim) {
+    enviando = !!sim;
+    campos.at.readOnly = !!sim; campos.zap.readOnly = !!sim;
+    linhas.forEach(function (L) { L.link.readOnly = !!sim; L.ienes.readOnly = !!sim; L.btnRemover.disabled = !!sim; });
+    btnPagar.disabled = !!sim; btnVoltar.disabled = !!sim; btnMais.disabled = !!sim || linhas.length >= MAX_LINKS;
+  }
+
+  // ----- abrir e fechar -----
+  window.abrirPedido = function () {
+    var inteiro = precoInteiro($('preco').value);
+    if (!inteiro || enviando) return;
+    ultimoFoco = document.activeElement;
+    if (!linhas.length) adicionarLinha(inteiro);
+    else if (linhas[0].auto !== null && linhas[0].ienes.value === linhas[0].auto) {   // o 1º preço ainda é o que veio da calculadora: acompanha a calculadora
+      linhas[0].ienes.value = String(inteiro); linhas[0].auto = String(inteiro);
+    }
+    limparErros();
+    abrindoPagamento = false;
+    travar(false);
+    organizar();
+    fundo.classList.add('aberta');
+    fundo.setAttribute('aria-hidden', 'false');
+    document.body.classList.add('pd-aberto');
+    linhas.forEach(atualizarFoto);
+    var primeiro = !campos.at.value ? campos.at : (!campos.zap.value ? campos.zap : null);
+    if (!primeiro) {
+      for (var i = 0; i < linhas.length && !primeiro; i++) {
+        if (!linhas[i].link.value) primeiro = linhas[i].link;
+        else if (!linhas[i].ienes.value) primeiro = linhas[i].ienes;
+      }
+    }
+    (primeiro || btnPagar).focus();
+  };
+  // forcado = a calculadora fechou (apaga o que foi digitado na janela); senão, só fecha e guarda o que foi digitado
+  window.fecharPedido = function (forcado) {
+    if (forcado) { campos.at.value = ''; campos.zap.value = ''; limparLinhas(); limparErros(); abrindoPagamento = false; travar(false); organizar(); }
+    if (!fundo.classList.contains('aberta')) return;
+    fundo.classList.remove('aberta');
+    fundo.setAttribute('aria-hidden', 'true');
+    document.body.classList.remove('pd-aberto');
+    if (!forcado && ultimoFoco && typeof ultimoFoco.focus === 'function') { try { ultimoFoco.focus(); } catch (e) { /* tudo bem */ } }
+  };
+  btnX.addEventListener('click', function () { if (!enviando) window.fecharPedido(false); });
+  btnVoltar.addEventListener('click', function () { if (!enviando) window.fecharPedido(false); });
+  document.addEventListener('keydown', function (ev) {
+    if (!fundo.classList.contains('aberta')) return;
+    if (ev.key === 'Escape') { if (!enviando) window.fecharPedido(false); return; }
+    if (ev.key !== 'Tab') return;
+    var itens = Array.prototype.filter.call(janela.querySelectorAll('button, input'), function (e) { return !e.disabled && e.offsetParent !== null; });
+    if (!itens.length) return;
+    var primeiro = itens[0], ultimo = itens[itens.length - 1];
+    if (ev.shiftKey && document.activeElement === primeiro) { ev.preventDefault(); ultimo.focus(); }
+    else if (!ev.shiftKey && document.activeElement === ultimo) { ev.preventDefault(); primeiro.focus(); }
+  });
+  // (clicar fora da janela NÃO fecha: assim ninguém perde o que digitou sem querer)
+
+  // ----- pagar -----
+  function pagar() {
+    if (enviando || abrindoPagamento || !linhas.length) return;
+    limparErros();
+    var texto = { at: campos.at.value, zap: campos.zap.value };
+    var ruim = null;                                              // o primeiro campo com problema (na ordem da tela)
+    if (!arrobaOk(texto.at)) { erroGeral('at', MSG.at); ruim = ruim || campos.at; }
+    if (!zapOk(texto.zap)) { erroGeral('zap', MSG.zap); ruim = ruim || campos.zap; }
+    var vistos = {}, itens = [], soma = 0;
+    linhas.forEach(function (L, i) {
+      var can = linkCanonico(L.link.value), p = ienesDoTexto(L.ienes.value);
+      if (!can) { erroLinha(L, 'link', MSG.link); ruim = ruim || L.link; }
+      else if (vistos[can] !== undefined) { erroLinha(L, 'link', 'Este link já está no pedido (é o mesmo do link ' + (vistos[can] + 1) + '). Cada link só pode entrar uma vez.'); ruim = ruim || L.link; }
+      else vistos[can] = i;
+      if (p === null) { erroLinha(L, 'ienes', MSG.ienes); ruim = ruim || L.ienes; }
+      else soma += p;
+      itens.push({ link: can, ienes: p });
+    });
+    if (!ruim && soma > MAX_IENES) { mostrarAviso('erro', MSG.soma); ruim = linhas[linhas.length - 1].ienes; }
+    if (ruim) { ruim.focus(); return; }
+
+    var d = lerLinhas();                                          // o valor que a pessoa está vendo agora
+    var enviado = { total: d.total, chave: d.chave, n: itens.length };
+    var corpo = { at: texto.at.trim(), whatsapp: texto.zap.trim(), valor_centavos: d.total };
+    if (itens.length === 1) { corpo.link = itens[0].link; corpo.ienes = itens[0].ienes; }      // 1 link: o mesmo formato de sempre
+    else corpo.itens = itens;
+
+    travar(true);
+    mostrarAviso('info', 'Criando o seu pagamento… isso pode levar alguns segundos.');
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var limite = setTimeout(function () { if (ctl) ctl.abort(); }, 45000);
+    var opcoes = { method: 'POST', cache: 'no-store', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(corpo) };
+    if (ctl) opcoes.signal = ctl.signal;
+    fetch(MERCARI_API + '/mercari/pedido', opcoes)
+      .then(function (r) { return r.json().then(function (j) { return { status: r.status, corpo: j }; }, function () { return { status: r.status, corpo: null }; }); })
+      .then(function (x) { tratar(x, enviado); })
+      .catch(function () { travar(false); mostrarAviso('erro', 'Não consegui falar com o servidor. Nada foi cobrado. Confira a internet e tente de novo em instantes.'); })
+      .then(function () { clearTimeout(limite); });
+  }
+  // o servidor disse um valor diferente do que a pessoa viu: mostra o novo valor e pede para confirmar de novo
+  function valorMudou(c, enviado) {
+    var por = null, ok = function (v) { return Number.isSafeInteger(v) && v > 0; };
+    if (Array.isArray(c.itens_centavos) && c.itens_centavos.length === enviado.n && c.itens_centavos.every(ok) &&
+        c.itens_centavos.reduce(function (a, b) { return a + b; }, 0) === c.valor_centavos) por = c.itens_centavos.slice();
+    else if (enviado.n === 1) por = [c.valor_centavos];
+    override = { chave: enviado.chave, total: c.valor_centavos, porLinha: por };
+    var d = recalcular();
+    mostrarAviso('erro', 'O valor mudou. Confira o novo total (' + reaisEmTexto(d.total) + ') e clique em Pagar de novo para confirmar.');
+  }
+  function tratar(x, enviado) {
+    var c = x.corpo || {};
+    var valorNovo = Number.isSafeInteger(c.valor_centavos) && c.valor_centavos > 0;
+    if (x.status === 200 && c.ok === true && typeof c.url === 'string' && /^https:\/\/[^\s]+$/.test(c.url)) {
+      if (c.valor_centavos === enviado.total) {
+        abrindoPagamento = true;                                // (os botões continuam parados: não dá para pedir duas vezes)
+        mostrarAviso('info', 'Pedido criado! Abrindo a página de pagamento do InfinitePay…');
+        window.location.assign(c.url);
+        setTimeout(function () {                                // se a página de pagamento não abriu, Pagar de novo continua o MESMO pedido (o servidor devolve o mesmo link)
+          if (!abrindoPagamento) return;
+          abrindoPagamento = false; travar(false);
+          mostrarAviso('info', 'Se a página de pagamento não abriu, clique em Pagar de novo: o seu pedido continua o mesmo, ninguém é cobrado duas vezes.');
+        }, 8000);
+        return;
+      }
+      travar(false);                                            // (não deveria acontecer) o servidor devolveu um valor que a pessoa não viu: não abre o pagamento
+      if (valorNovo) { valorMudou(c, enviado); return; }
+    }
+    travar(false);
+    if (x.status === 409 && c.codigo === 'valor_mudou' && valorNovo) { valorMudou(c, enviado); return; }
+    if (x.status === 409 && c.codigo === 'valor_mudou') { mostrarAviso('erro', 'O valor mudou. Atualize esta página e tente de novo.'); return; }   // (sem o valor novo não dá para confirmar)
+    if (x.status === 409 && c.codigo === 'calculadora_desligada') {
+      mostrarAviso('erro', typeof c.erro === 'string' && c.erro ? c.erro : 'A calculadora da Mercari está fechada no momento.');
+      if (typeof window.mercariPerguntarAgora === 'function') window.mercariPerguntarAgora();
+      return;
+    }
+    var texto = typeof c.erro === 'string' && c.erro && c.erro.length <= 300 ? c.erro : '';
+    if (x.status === 400 && c.codigo === 'handle_invalido') { erroGeral('at', texto || MSG.at); campos.at.focus(); return; }
+    if (x.status === 400 && c.codigo === 'whatsapp_invalido') { erroGeral('zap', texto || MSG.zap); campos.zap.focus(); return; }
+    var porLinha = { link_invalido: ['link', MSG.link], link_repetido: ['link', 'Este link já está no pedido. Cada link só pode entrar uma vez.'], ienes_invalido: ['ienes', MSG.ienes] };
+    if (x.status === 400 && porLinha[c.codigo]) {
+      var i = Number.isInteger(c.indice) && c.indice >= 0 && c.indice < linhas.length ? c.indice : (linhas.length === 1 ? 0 : -1);
+      if (i >= 0) {
+        var L = linhas[i], qual = porLinha[c.codigo][0];
+        erroLinha(L, qual, texto || porLinha[c.codigo][1]);
+        (qual === 'link' ? L.link : L.ienes).focus();
+        return;
+      }
+    }
+    mostrarAviso('erro', texto || 'Não consegui registrar o seu pedido agora. Nada foi cobrado. Tente de novo em instantes.');
+  }
+  btnPagar.addEventListener('click', pagar);
+  // voltou do pagamento pelo botão "voltar" do navegador: libera de novo (o mesmo pedido, se for de menos de 10 minutos, continua o mesmo pagamento)
+  window.addEventListener('pageshow', function (ev) { if (ev && ev.persisted && abrindoPagamento) { abrindoPagamento = false; travar(false); mostrarAviso('', ''); } });
+})();
+</script>
+
+<script>
+// ---------- MERCARI: a calculadora só abre quando a administradora liga o botão "Ligar calculadora" do painel (aba Mercari do /gom) ----------
+// Pergunta ao servidor (GET /mercari/calculadora -> { ok: true, ligada: true | false }) e chama mercariAplicarEstado(true | false), que cada página define.
+//  - Até o servidor responder, a calculadora fica "Em breve" (na dúvida, fechada; nunca finge que está ligada).
+//  - Resposta ruim, demora ou internet fora do ar: NÃO muda nada (se estava aberta, continua aberta; se estava "Em breve", continua) e tenta de novo em 10, 20, 40 e depois de 60 em 60 segundos.
+//  - "ligada: false" (ou o servidor dizendo "pausado"): fecha a calculadora, apaga o valor digitado e volta para "Em breve".
+//  - Pergunta de novo a cada 1 minuto, ao voltar para a aba, ao voltar pelo botão "voltar" do navegador e quando a internet volta. Aba escondida não pergunta.
+(function () {
+  var URL_TRAVA = 'https://dazedcegs-backend.onrender.com/mercari/calculadora';
+  var NORMAL = 60 * 1000;
+  var ESPERAS = [10000, 20000, 40000, 60000];
+  var TEMPO_MAX = 20 * 1000;
+  var atual = null;          // null = ainda não sei; true = ligada; false = desligada
+  var timer = null, falhas = 0, perguntando = false;
+
+  function agendar(ms) { clearTimeout(timer); timer = setTimeout(perguntar, ms); }
+  function definir(nova) {
+    if (nova === atual) return;
+    atual = nova;
+    try { mercariAplicarEstado(nova); } catch (e) { /* a página nunca quebra por causa da trava */ }
+  }
+  function falhou() { var ms = ESPERAS[Math.min(falhas, ESPERAS.length - 1)]; falhas++; agendar(ms); }
+
+  function perguntar() {
+    clearTimeout(timer);
+    if (perguntando) return;
+    if (document.hidden) { agendar(NORMAL); return; }          // aba escondida: espera (ao voltar, pergunta na hora)
+    perguntando = true;
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var limite = setTimeout(function () { if (ctl) ctl.abort(); }, TEMPO_MAX);
+    var opcoes = { cache: 'no-store' };
+    if (ctl) opcoes.signal = ctl.signal;
+    fetch(URL_TRAVA, opcoes)
+      .then(function (r) {
+        return r.json().then(function (j) { return { status: r.status, corpo: j }; }, function () { return { status: r.status, corpo: null }; });
+      })
+      .then(function (x) {
+        var c = x.corpo;
+        if (x.status === 200 && c && c.ok === true && typeof c.ligada === 'boolean') { falhas = 0; definir(c.ligada); agendar(NORMAL); return; }
+        if (x.status === 503 && c && c.codigo === 'pausado') { falhas = 0; definir(false); agendar(NORMAL); return; }
+        falhou();
+      })
+      .catch(function () { falhou(); })
+      .then(function () { clearTimeout(limite); perguntando = false; });
+  }
+
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) perguntar(); });
+  window.addEventListener('pageshow', function (ev) { if (ev && ev.persisted) perguntar(); });
+  window.addEventListener('online', perguntar);
+  window.mercariPerguntarAgora = perguntar;      // a janela de pedido chama quando o servidor diz que a calculadora fechou
+  perguntar();
+})();
 </script>
 
 </body>

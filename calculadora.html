@@ -364,12 +364,12 @@
   </div>
 
   <div class="country-tabs">
-    <button type="button" class="country-tab active" data-country="mercari">Mercari</button>
+    <button type="button" class="country-tab disabled" data-country="mercari" disabled>Mercari<span class="soon">Em breve</span></button>
     <button type="button" class="country-tab disabled" data-country="indonesia" disabled>Indonésia<span class="soon">Em breve</span></button>
     <button type="button" class="country-tab disabled" data-country="filipinas" disabled>Filipinas<span class="soon">Em breve</span></button>
   </div>
 
-  <div class="panel active" id="panel-mercari">
+  <div class="panel" id="panel-mercari">
     <div class="card">
       <label class="field-label" for="preco">Valor do produto</label>
       <div class="yen-row">
@@ -409,6 +409,10 @@
     </div>
   </div>
 
+  <div class="panel active" id="panel-mercari-breve">
+    <div class="empty-state">Calculadora da Mercari chegando em breve.</div>
+  </div>
+
   <div class="panel" id="panel-indonesia">
     <div class="empty-state">Calculadora da Indonésia chegando em breve.</div>
   </div>
@@ -419,7 +423,7 @@
 </main>
 
 <script>
-  var _c = [0.0360, 200, 50, 2.50, 1.50];
+  var _c = [0.0360, 200, 50, 2.50, 1.50, 5.00];   // o ultimo (5.00) = R$ 5,00 fixos por link, somados no fim (23/12/2026)
   var desbloqueado = false;
 
   function fmt(v) {
@@ -443,7 +447,7 @@
 
     var tj = p + _c[1];
     var base = tj * _c[0];
-    var total = base <= _c[2] ? base + _c[3] : base + _c[4];
+    var total = (base <= _c[2] ? base + _c[3] : base + _c[4]) + _c[5];
 
     document.getElementById('m-brl').textContent = 'R$ ' + fmt(total);
     document.getElementById('r-produto').textContent = '¥' + fmt(p);
@@ -493,6 +497,88 @@
       document.getElementById('panel-' + tab.dataset.country).classList.add('active');
     });
   });
+</script>
+
+<script>
+// ---------- MERCARI: estado da calculadora livre (aberta / "Em breve") ----------
+// Chamada pela trava (consulta ao servidor): liga ou desliga a calculadora da Mercari nesta página.
+function mercariAplicarEstado(ligada) {
+  var aba = document.querySelector('.country-tab[data-country="mercari"]');
+  var painel = document.getElementById('panel-mercari');
+  var breve = document.getElementById('panel-mercari-breve');
+  var selo = aba.querySelector('.soon');
+  document.querySelectorAll('.panel').forEach(function (p) { p.classList.remove('active'); });
+  if (ligada) {
+    aba.disabled = false;
+    aba.classList.remove('disabled');
+    if (selo) selo.parentNode.removeChild(selo);
+    tabs.forEach(function (t) { t.classList.remove('active'); });
+    aba.classList.add('active');
+    painel.classList.add('active');
+    return;
+  }
+  aba.disabled = true;
+  aba.classList.add('disabled');
+  aba.classList.remove('active');
+  if (!selo) { selo = document.createElement('span'); selo.className = 'soon'; selo.textContent = 'Em breve'; aba.appendChild(selo); }
+  document.getElementById('preco').value = '';
+  calcular();                                                   // esconde o total
+  breve.classList.add('active');
+}
+</script>
+
+<script>
+// ---------- MERCARI: a calculadora só abre quando a administradora liga o botão "Ligar calculadora" do painel (aba Mercari do /gom) ----------
+// Pergunta ao servidor (GET /mercari/calculadora -> { ok: true, ligada: true | false }) e chama mercariAplicarEstado(true | false), que cada página define.
+//  - Até o servidor responder, a calculadora fica "Em breve" (na dúvida, fechada; nunca finge que está ligada).
+//  - Resposta ruim, demora ou internet fora do ar: NÃO muda nada (se estava aberta, continua aberta; se estava "Em breve", continua) e tenta de novo em 10, 20, 40 e depois de 60 em 60 segundos.
+//  - "ligada: false" (ou o servidor dizendo "pausado"): fecha a calculadora, apaga o valor digitado e volta para "Em breve".
+//  - Pergunta de novo a cada 1 minuto, ao voltar para a aba, ao voltar pelo botão "voltar" do navegador e quando a internet volta. Aba escondida não pergunta.
+(function () {
+  var URL_TRAVA = 'https://dazedcegs-backend.onrender.com/mercari/calculadora';
+  var NORMAL = 60 * 1000;
+  var ESPERAS = [10000, 20000, 40000, 60000];
+  var TEMPO_MAX = 20 * 1000;
+  var atual = null;          // null = ainda não sei; true = ligada; false = desligada
+  var timer = null, falhas = 0, perguntando = false;
+
+  function agendar(ms) { clearTimeout(timer); timer = setTimeout(perguntar, ms); }
+  function definir(nova) {
+    if (nova === atual) return;
+    atual = nova;
+    try { mercariAplicarEstado(nova); } catch (e) { /* a página nunca quebra por causa da trava */ }
+  }
+  function falhou() { var ms = ESPERAS[Math.min(falhas, ESPERAS.length - 1)]; falhas++; agendar(ms); }
+
+  function perguntar() {
+    clearTimeout(timer);
+    if (perguntando) return;
+    if (document.hidden) { agendar(NORMAL); return; }          // aba escondida: espera (ao voltar, pergunta na hora)
+    perguntando = true;
+    var ctl = typeof AbortController === 'function' ? new AbortController() : null;
+    var limite = setTimeout(function () { if (ctl) ctl.abort(); }, TEMPO_MAX);
+    var opcoes = { cache: 'no-store' };
+    if (ctl) opcoes.signal = ctl.signal;
+    fetch(URL_TRAVA, opcoes)
+      .then(function (r) {
+        return r.json().then(function (j) { return { status: r.status, corpo: j }; }, function () { return { status: r.status, corpo: null }; });
+      })
+      .then(function (x) {
+        var c = x.corpo;
+        if (x.status === 200 && c && c.ok === true && typeof c.ligada === 'boolean') { falhas = 0; definir(c.ligada); agendar(NORMAL); return; }
+        if (x.status === 503 && c && c.codigo === 'pausado') { falhas = 0; definir(false); agendar(NORMAL); return; }
+        falhou();
+      })
+      .catch(function () { falhou(); })
+      .then(function () { clearTimeout(limite); perguntando = false; });
+  }
+
+  document.addEventListener('visibilitychange', function () { if (!document.hidden) perguntar(); });
+  window.addEventListener('pageshow', function (ev) { if (ev && ev.persisted) perguntar(); });
+  window.addEventListener('online', perguntar);
+  window.mercariPerguntarAgora = perguntar;      // a janela de pedido chama quando o servidor diz que a calculadora fechou
+  perguntar();
+})();
 </script>
 
 </body>
