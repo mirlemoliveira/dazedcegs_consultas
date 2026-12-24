@@ -600,12 +600,15 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 .mc-cont{margin:0}
 .mc-cont.ruim{color:var(--coral-dark);font-weight:600}
 .mc-final{white-space:nowrap}
+.mc-valor-lin{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px}
+.mc-valor-txt{font-weight:700}
 /* a janela de criar o set (SQL 37): número do set e itens lado a lado; uma linha de claim por item (@, nome, final do telefone) */
 .mc-c-topo{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,2fr);gap:12px}
 .mc-c-linhas{display:flex;flex-direction:column;gap:10px}
 .mc-c-linhas:empty{display:none}
 .mc-c-linha{display:grid;grid-template-columns:auto minmax(0,5fr) minmax(0,5fr) minmax(0,3fr);gap:8px 10px;align-items:end;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
 .mc-c-linha .mc-n{align-self:center}
+.mc-c-linha.mc-c-com-valor{grid-template-columns:auto minmax(0,5fr) minmax(0,5fr) minmax(0,3fr) minmax(0,3fr)}
 .mc-c-linha input,.mc-c-topo input{height:38px}
 .modal input[aria-invalid=true]{border-color:var(--coral-dark);box-shadow:0 0 0 2px rgba(194,52,64,.18)}
 /* o X da janela de criar o set (ela só fecha no X ou em Cancelar) */
@@ -625,6 +628,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
   .mc-c-linha{grid-template-columns:auto minmax(0,1fr)}
   .mc-ed input,.mc-c-linha input,.mc-c-topo input{height:44px}
   .mc-c-linha .mc-n{grid-column:1;grid-row:1 / span 3;align-self:start}
+  .mc-c-linha.mc-c-com-valor{grid-template-columns:auto minmax(0,1fr)}
+  .mc-c-linha.mc-c-com-valor .mc-n{grid-row:1 / span 4}
 }
 /* ───── Mercari: PEDIDOS INDIVIDUAIS (SQL 39): pedidos que a pessoa pagou pela calculadora; a GOM compra e aceita (ou recusa) ───── */
 .pd-card{gap:14px}
@@ -640,6 +645,15 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 .pd-acoes{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
 .pd-resumo-jan{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
 .pd-motivos{display:flex;flex-wrap:wrap;gap:6px}
+.pd-links{display:flex;flex-direction:column;gap:10px}
+.pd-lk{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.pd-lk.ok{background:var(--ok-bg);border-color:transparent}
+.pd-lk.bad{background:var(--bad-bg);border-color:transparent}
+.pd-lk-cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.pd-lk .pd-motivo{padding:0;background:transparent}
+.pd-lk .pd-dec{margin:0}
+.pd-soma{margin:0;font-size:13.5px;line-height:1.5}
+.pd-lks{display:flex;flex-direction:column;gap:6px}
 .pd-msg{display:block;width:100%;box-sizing:border-box;min-height:150px;padding:12px 14px;border:1px solid var(--field-line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;line-height:1.5;resize:vertical}
 .pd-msg:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .modal textarea[aria-invalid=true],.modal input[aria-invalid=true]{border-color:var(--coral-dark)}
@@ -2164,7 +2178,7 @@ const NAV = [
   }
   /* "Ver como ADM" (l4_acessos.js): enquanto VC existe, a página só olha. Só passam estas funções do banco, que apenas leem e não gravam nada; todo o resto é recusado aqui, antes de sair para a rede. */
   let VC = null;
-  const LEITURAS_VC = new Set(['gom_comprovantes', 'gom_cobranca_lotes_resumo', 'gom_cobranca_lote_detalhe', 'gom_cobranca_links_abertos', 'gom_fotos_pobs', 'gom_fotos_cegs_lista', 'gom_repasse_foto', 'gom_repasses_liberado_ver', 'gom_mercari_listar', 'gom_mercari_pedidos_listar']);
+  const LEITURAS_VC = new Set(['gom_comprovantes', 'gom_cobranca_lotes_resumo', 'gom_cobranca_lote_detalhe', 'gom_cobranca_links_abertos', 'gom_fotos_pobs', 'gom_fotos_cegs_lista', 'gom_repasse_foto', 'gom_repasses_liberado_ver', 'gom_mercari_listar', 'gom_mercari_pedidos_listar', 'gom_mercari_valores_listar', 'gom_mercari_pedidos_links_listar']);
   async function rpc(nome, args) {
     if (!SB) return { ok: false, msg: 'O banco não está conectado nesta página.' };
     if (VC && !LEITURAS_VC.has(nome)) return { ok: false, erro: { message: 'ver_como' }, msg: MSG_RPC.ver_como };
@@ -8871,7 +8885,7 @@ const NAV = [
   const ROT_FOTO_MC = { anuncio: 'Foto do anúncio', wh: 'Foto da warehouse' };
   const HANDLE_MC = /^[a-z0-9._-]{1,40}$/;
   const POR_PAGINA_MC = 20;
-  const MC = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'todos', busca: '', limite: POR_PAGINA_MC, ed: null, ocupado: new Map(), alvo: null, criando: false, calcOcupado: false, nv: null, tt: null, vista: 'sets' };
+  const MC = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'todos', busca: '', limite: POR_PAGINA_MC, ed: null, ocupado: new Map(), alvo: null, criando: false, calcOcupado: false, nv: null, tt: null, vista: 'sets', valores: new Map(), valoresOk: false, valoresSem: false, ev: null };
   let tBuscaMC = 0;
   const podeMC = () => temPerm(S.sessao, 'mercari');
   const setDoMC = (id) => ((MC.dados && MC.dados.sets) || []).find((s) => s.id === id) || null;
@@ -8880,6 +8894,48 @@ const NAV = [
   const proximoNumeroMC = () => ((MC.dados && MC.dados.sets) || []).reduce((m, s) => Math.max(m, Number(s.numero) || 0), 0) + 1;
   const limparNomeMC = (s) => String(s == null ? '' : s).replace(/\s+/g, ' ').trim();
   const valorMC = (id) => { const e = document.getElementById(id); return e ? String(e.value == null ? '' : e.value) : ''; };
+  /* ---- o VALOR de cada item (SQL 40) ----
+     A GOM pode guardar o valor de cada item, em reais (opcional): ao criar o set (um campo "Valor (R$)" em cada linha) e depois no próprio item ("Colocar valor", "Trocar valor", "Tirar valor").
+     Digita-se como no dia a dia: 121,70 (ou 121.70, 1.234,56, 1234 ou R$ 121,70); o banco guarda em centavos, de R$ 0,01 a R$ 999.999,99. Só as GOMs veem o valor: nenhuma tela do site dos joiners lê isso.
+     Sem o SQL 40 no banco, nada disto aparece (e uma faixa avisa). Set cancelado não muda (nem o valor). */
+  const VALOR_MAX_MC = 99999999;
+  const brlMC = (c) => brl((Number(c) || 0) / 100);
+  const textoValorMC = (c) => Math.floor(c / 100) + ',' + String(c % 100).padStart(2, '0');
+  function valorDoTextoMC(t) {      /* devolve { vazio: true } (sem valor), { centavos } ou { erro } */
+    const x = String(t == null ? '' : t).replace(/\s+/g, '').replace(/^R\$/i, '');
+    if (!x) return { vazio: true };
+    const cents = (s) => (s ? parseInt(s.length === 1 ? s + '0' : s, 10) : 0);
+    let m = null; let reais = ''; let cent = 0;
+    if ((m = /^(\d{1,9})$/.exec(x))) reais = m[1];
+    else if ((m = /^(\d{1,9})[.,](\d{1,2})$/.exec(x))) { reais = m[1]; cent = cents(m[2]); }
+    else if ((m = /^(\d{1,3}(?:\.\d{3})+)(?:,(\d{1,2}))?$/.exec(x))) { reais = m[1].replace(/\./g, ''); cent = cents(m[2]); }
+    else return { erro: MSG_MC.valor_formato };
+    const c = parseInt(reais, 10) * 100 + cent;
+    if (c < 1) return { erro: MSG_MC.valor_zero };
+    if (c > VALOR_MAX_MC) return { erro: MSG_MC.valor_grande };
+    return { centavos: c };
+  }
+  const dicaValorMC = (t) => { const r = valorDoTextoMC(t); return r.centavos ? 'Vai ficar ' + brlMC(r.centavos) + '.' : 'Digite em reais, com vírgula nos centavos (ex.: 121,70). Só as GOMs veem este valor.'; };
+  function somaValoresMC(s) {      /* { total (centavos), com (itens com valor), sem (itens sem valor) } */
+    const r = { total: 0, com: 0, sem: 0 };
+    ((s && s.itens) || []).forEach((it) => { const v = MC.valoresOk ? MC.valores.get(it.id) : 0; if (v) { r.total += v; r.com += 1; } else r.sem += 1; });
+    return r;
+  }
+  const chipValorSetMC = (s) => { const z = somaValoresMC(s); return MC.valoresOk && z.com ? '<span class="g-chip ok" title="Soma dos valores dos itens que têm valor">' + esc('Valor: ' + brlMC(z.total) + (z.sem ? ' (faltam ' + z.sem + ')' : '')) + '</span>' : ''; };
+  function notaValoresMC() {
+    if (MC.valoresSem) return '<div class="sc-nota warn" id="mc-sem40">Falta instalar no banco a parte dos valores dos itens (o SQL 40). Enquanto isso o painel funciona normalmente, mas não mostra nem guarda o valor de cada item. Depois de instalar, use “Atualizar”.</div>';
+    if (!MC.valoresOk) return '<div class="sc-nota warn" id="mc-sem-valores">Não consegui ler os valores dos itens agora. Os sets aparecem normalmente. Use “Atualizar” para tentar de novo.</div>';
+    return '';
+  }
+  function aplicarValoresMC(rv) {      /* rv: o que o banco respondeu em gom_mercari_valores_listar; qualquer coisa estranha vale como "não li" (nada de valor errado na tela) */
+    const it = rv && rv.ok && rv.dados && typeof rv.dados === 'object' ? rv.dados.itens : null;
+    if (it && typeof it === 'object' && !Array.isArray(it)) {
+      const m = new Map(); let ruim = false;
+      Object.keys(it).forEach((k) => { const id = Number(k); const c = Number(it[k]); if (Number.isSafeInteger(id) && id > 0 && Number.isSafeInteger(c) && c >= 1 && c <= VALOR_MAX_MC) m.set(id, c); else ruim = true; });
+      if (!ruim) { MC.valores = m; MC.valoresOk = true; MC.valoresSem = false; return; }
+    }
+    MC.valores = new Map(); MC.valoresOk = false; MC.valoresSem = !!(rv && !rv.ok && semBancoMC(rv));
+  }
   /* ---- as CLAIMS dos itens e o ID do pedido (SQL 37) ----
      Criar o set: o NÚMERO é digitado (de 1 a 99999, sem repetir), o campo ITENS (de 1 a 50) abre uma linha por item e, em cada linha, a claim: @ da pessoa, nome da pessoa e final do telefone (4 números).
      Tudo é opcional em cada item: a linha vazia é um item sem dono. As regras são as mesmas do banco: sem @ não vale nome nem final; o @ só tem letras, números, ponto, traço e sublinhado (até 40);
@@ -8958,6 +9014,13 @@ const NAV = [
     numero_repetido: 'Já existe um set com esse número (outra pessoa pode ter acabado de criar). A lista foi atualizada: escolha outro número.',
     id_pedido_invalido: 'O ID do pedido pode ter até 60 letras, sem caracteres estranhos.',
     final_invalido: 'O final do telefone precisa ter 4 números.',
+    valor_formato: 'Escreva o valor em reais, por exemplo 121,70 (vírgula nos centavos).',
+    valor_zero: 'O valor precisa ser maior que zero. Para ficar sem valor, deixe o campo vazio (ou use “Tirar valor”).',
+    valor_grande: 'O valor passou do limite (R$ 999.999,99).',
+    valor_invalido: 'O valor precisa ser de R$ 0,01 a R$ 999.999,99.',
+    valores_invalidos: 'O banco não aceitou os valores do set. Coloque o valor direto em cada item.',
+    sem40: 'Falta instalar no banco a parte dos valores dos itens (o SQL 40). Depois de instalar, use “Atualizar”.',
+    valores_nao_lidos: 'Não consegui ler os valores dos itens agora. Use “Atualizar” e tente de novo.',
     sem37: 'Falta instalar no banco a parte dos claims dos itens e do ID do pedido (o SQL 37). Depois de instalar, use “Atualizar”.',
     ultimo_item: 'O set precisa ficar com pelo menos 1 item.', item_com_dono: 'O último item tem dono. Tire o dono dele antes de tirar o item.',
     link_invalido: 'O link precisa começar com http:// ou https://, ter de 10 a 500 caracteres e não pode ter espaço.',
@@ -8967,17 +9030,17 @@ const NAV = [
     imagem_invalida: 'A foto não foi aceita (tamanho ou dimensões fora do limite). Tente outra imagem.',
     arquivo_inexistente: 'A foto não chegou ao espaço de imagens. Tente enviar de novo.', foto_inexistente: 'Essa foto já foi removida. A lista foi atualizada.'
   };
-  function msgMC(r, aoExcluir) {
+  function msgMC(r, aoExcluir, parte) {
     const c = r && r.erro ? String(r.erro.message || '') : '';
     if (c === 'sem_permissao' && aoExcluir) return 'Você não tem a permissão "Excluir sets da Mercari". Peça para a administradora.';
     if (MSG_MC[c]) return MSG_MC[c];
-    if (semBancoMC(r)) return MSG_MC.sem37;      /* a lista já veio do banco, então só pode faltar a parte dos claims e do ID do pedido (SQL 37) */
+    if (semBancoMC(r)) return parte === '40' ? MSG_MC.sem40 : MSG_MC.sem37;      /* a lista já veio do banco, então só pode faltar a parte dos claims e do ID do pedido (SQL 37) */
     return (r && r.msg) || 'Não foi possível concluir agora.';
   }
   /* o banco ainda não tem a parte da Mercari (o SQL 36 não rodou): o servidor responde que a função não existe */
   const semBancoMC = (r) => !!(r && r.erro && (r.erro.code === 'PGRST202' || r.erro.status === 404 || /could not find the function|schema cache/i.test(String(r.erro.message || ''))));
   function limparSensivelMC() {
-    MC.dados = null; MC.erro = ''; MC.semBanco = false; MC.token++; MC.filtro = 'todos'; MC.busca = ''; MC.limite = POR_PAGINA_MC; MC.ed = null; MC.ocupado.clear(); MC.alvo = null; MC.criando = false; MC.calcOcupado = false; MC.nv = null; MC.tt = null; MC.vista = 'sets';
+    MC.dados = null; MC.erro = ''; MC.semBanco = false; MC.token++; MC.filtro = 'todos'; MC.busca = ''; MC.limite = POR_PAGINA_MC; MC.ed = null; MC.ocupado.clear(); MC.alvo = null; MC.criando = false; MC.calcOcupado = false; MC.nv = null; MC.tt = null; MC.vista = 'sets'; MC.valores = new Map(); MC.valoresOk = false; MC.valoresSem = false; MC.ev = null;
     clearTimeout(tBuscaMC); limparPD();
   }
   function urlFotoMC(caminho) { try { return SB.storage.from(MC_BUCKET).getPublicUrl(caminho).data.publicUrl || ''; } catch (e) { return ''; } }
@@ -8992,9 +9055,9 @@ const NAV = [
   /* ---- ler do banco ---- */
   async function lerMC() {
     const t = ++MC.token;
-    const r = await rpc('gom_mercari_listar');
+    const [r, rv] = await Promise.all([rpc('gom_mercari_listar'), rpc('gom_mercari_valores_listar')]);      /* os valores dos itens (SQL 40) vêm numa segunda função; se ela não existir, o resto funciona igual */
     if (t !== MC.token) return null;      /* saiu uma leitura mais nova depois desta: só a mais nova vale (e só ela avisa) */
-    if (r.ok && r.dados && Array.isArray(r.dados.sets)) { MC.dados = r.dados; MC.erro = ''; MC.semBanco = false; if (MC.ed && !itemDoMC(MC.ed.item)) MC.ed = null; }
+    if (r.ok && r.dados && Array.isArray(r.dados.sets)) { MC.dados = r.dados; MC.erro = ''; MC.semBanco = false; aplicarValoresMC(rv); if (MC.ed && !itemDoMC(MC.ed.item)) MC.ed = null; if (MC.ev && !itemDoMC(MC.ev.item)) MC.ev = null; }
     else { MC.semBanco = semBancoMC(r); MC.erro = MC.semBanco ? '' : (r.ok ? 'O banco respondeu algo que não entendi.' : (r.msg || 'Não consegui ler os sets agora.')); }
     if ($('#mc-main')) desenharMC();
     return r.ok && !!MC.dados && !MC.erro;
@@ -9025,7 +9088,7 @@ const NAV = [
     if (MC.semBanco) return '<section class="sc-card" id="mc-semsql"><h2>A caixa Mercari ainda não está instalada no banco</h2><p style="margin:0">A parte do banco que guarda os sets da Mercari (o SQL 36) ainda não foi instalada. Depois que ela for instalada, use “Atualizar” aqui em cima.</p></section>';
     if (!MC.dados) return '<section class="sc-card" aria-live="polite"><p style="margin:0">' + (MC.erro ? esc(MC.erro) + ' Use “Atualizar” aqui em cima. Se continuar assim, avise quem cuida do sistema.' : 'Carregando os sets…') + '</p></section>';
     const sem37 = comClaimsMC() ? '' : '<div class="sc-nota warn" id="mc-sem37">Falta instalar no banco a parte dos claims dos itens e do ID do pedido (o SQL 37). Enquanto isso, dá para ver os sets e mexer em status, link, fotos e itens, mas não dá para criar set, mexer em donos nem no ID do pedido. Depois de instalar, use “Atualizar”.</div>';
-    return sem37 + (MC.erro ? '<div class="sc-nota warn">' + esc(MC.erro) + ' Estes dados podem estar desatualizados: use “Atualizar”.</div>' : '<div class="sc-nota">O link do anúncio e o ID do pedido só aparecem aqui, no painel das GOMs: eles não vão para o site dos joiners nem para o registro de ações.</div>');
+    return sem37 + notaValoresMC() + (MC.erro ? '<div class="sc-nota warn">' + esc(MC.erro) + ' Estes dados podem estar desatualizados: use “Atualizar”.</div>' : '<div class="sc-nota">O link do anúncio e o ID do pedido só aparecem aqui, no painel das GOMs: eles não vão para o site dos joiners nem para o registro de ações.</div>');
   }
   function htmlResumoMC() {
     const d = MC.dados; if (!d) return '';
@@ -9082,7 +9145,7 @@ const NAV = [
     const canc = s.status === 'cancelado'; const ocu = MC.ocupado.get(s.id); const dis = ocu ? ' disabled' : ''; const itens = s.itens || [];
     const sem = itens.filter((i) => !i.dono_handle).length; const pos = ST_MC.findIndex((x) => x[0] === s.status);
     const chips = '<span class="g-chip' + (CLASSE_ST_MC[s.status] ? ' ' + CLASSE_ST_MC[s.status] : '') + '">' + esc(ROT_ST_MC[s.status] || s.status) + '</span><span class="g-chip">' + esc(itensTxtMC(itens.length)) + '</span>' +
-      (sem ? '<span class="g-chip warn">' + esc(sem + ' sem dono') + '</span>' : '');
+      (sem ? '<span class="g-chip warn">' + esc(sem + ' sem dono') + '</span>' : '') + chipValorSetMC(s);
     const meta = 'Criado ' + esc(quandoRel(s.criado_em)) + (s.status_nome ? ' · Status mudou ' + esc(quandoRel(s.status_em)) + ', por ' + esc(s.status_nome) : '');
     const passos = '<div class="mc-passos" role="group" aria-label="Status do Set ' + s.numero + '">' + ST_MC.map((x, i) =>
       '<button type="button" class="sc-modo-bt mc-passo' + (pos >= 0 && i < pos ? ' feita' : '') + '" data-acao="mc-status" data-id="' + s.id + '" data-st="' + x[0] + '" aria-pressed="' + (x[0] === s.status ? 'true' : 'false') + '"' + dis + '>' + esc(x[1]) + '</button>').join('') +
@@ -9125,8 +9188,14 @@ const NAV = [
   }
   function htmlItemMC(s, it, canc, dis) {
     const editando = !!MC.ed && MC.ed.item === it.id && !canc;
+    const editandoV = !editando && !!MC.ev && MC.ev.item === it.id && !canc && MC.valoresOk;
     let corpo;
-    if (editando) {
+    if (editandoV) {
+      corpo = '<div class="mc-ed"><div class="cs-campo"><label for="mc-ev-v">Valor do item ' + it.numero + ' (em reais)</label><input id="mc-ev-v" type="text" inputmode="decimal" data-mc="ev-v" maxlength="16" placeholder="Ex.: 121,70" autocomplete="off" value="' + esc(MC.ev.v) + '"' + dis + '></div>' +
+        '<p class="ml-meta mc-cont" id="mc-ev-dica" style="margin:0">' + esc(dicaValorMC(MC.ev.v)) + '</p><p class="g-erro" id="mc-ev-erro" role="alert" hidden></p>' +
+        '<span class="mc-acoes"><button type="button" class="sc-mini mc-ok" data-acao="mc-valor-salvar"' + dis + '>Salvar</button><button type="button" class="sc-mini" data-acao="mc-valor-cancelar"' + dis + '>Cancelar</button>' +
+        (MC.valores.get(it.id) ? '<button type="button" class="sc-mini cb-perigo" data-acao="mc-valor-tirar"' + dis + '>Tirar valor</button>' : '') + '</span></div>';
+    } else if (editando) {
       corpo = '<div class="mc-ed"><div class="cs-campo"><label for="mc-ed-h">@ da pessoa</label><input id="mc-ed-h" type="text" data-mc="ed-h" maxlength="41" placeholder="@fulana" autocomplete="off" value="' + esc(MC.ed.h) + '"' + dis + '></div>' +
         '<div class="cs-campo"><label for="mc-ed-n">Nome da pessoa (opcional)</label><input id="mc-ed-n" type="text" data-mc="ed-n" maxlength="80" autocomplete="off" value="' + esc(MC.ed.n) + '"' + dis + '></div>' +
         '<div class="cs-campo"><label for="mc-ed-f">Final do telefone (opcional, 4 números)</label><input id="mc-ed-f" type="text" data-mc="ed-f" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" value="' + esc(MC.ed.f) + '"' + dis + '></div>' +
@@ -9136,7 +9205,10 @@ const NAV = [
     } else {
       const fin = finalItemMC(it);
       const dono = it.dono_handle ? '<strong>@' + esc(it.dono_handle) + '</strong>' + (it.dono_nome ? ' <span class="ml-meta">' + esc(it.dono_nome) + '</span>' : '') + (fin ? ' <span class="g-chip mc-final">final ' + esc(fin) + '</span>' : '') : '<span class="g-chip warn">sem dono</span>';
-      corpo = '<div>' + dono + '</div>' + (canc ? '' : '<span class="mc-acoes"><button type="button" class="sc-mini" data-acao="mc-dono" data-id="' + it.id + '"' + dis + '>' + (it.dono_handle ? 'Trocar dono' : 'Colocar dono') + '</button></span>');
+      const v = MC.valoresOk ? (MC.valores.get(it.id) || 0) : 0;
+      const linhaV = MC.valoresOk ? '<div class="mc-valor-lin"><span class="mc-rot">Valor</span>' + (v ? '<strong class="mc-valor-txt">' + esc(brlMC(v)) + '</strong>' : '<span class="g-muted">sem valor</span>') + '</div>' : '';
+      corpo = '<div>' + dono + '</div>' + linhaV + (canc ? '' : '<span class="mc-acoes"><button type="button" class="sc-mini" data-acao="mc-dono" data-id="' + it.id + '"' + dis + '>' + (it.dono_handle ? 'Trocar dono' : 'Colocar dono') + '</button>' +
+        (MC.valoresOk ? '<button type="button" class="sc-mini" data-acao="mc-valor" data-id="' + it.id + '"' + dis + '>' + (v ? 'Trocar valor' : 'Colocar valor') + '</button>' : '') + '</span>');
     }
     return '<div class="mc-item" role="listitem" id="mc-it-' + it.id + '"><span class="mc-n" aria-label="Item ' + it.numero + '">' + it.numero + '</span><div class="mc-corpo"><div class="mc-dono">' + corpo + '</div></div></div>';
   }
@@ -9165,7 +9237,7 @@ const NAV = [
     const lido = await lerMC(); if (sid) desenharSetMC(sid);
     toast(lido !== false ? txtOk : txtOk + ' Não consegui atualizar a tela: use “Atualizar”.');      /* null = uma leitura mais nova cuida da tela */
   }
-  async function falhouMC(r, aoExcluir) { const t = msgMC(r, aoExcluir); if ($('#mc-m-erro')) erroModalMC(t); else toast(t); await lerMC(); if ($('#mc-c-num')) dicaCriarMC(); }      /* com a janela de criar aberta, a dica do número passa a valer com a lista nova */
+  async function falhouMC(r, aoExcluir, parte) { const t = msgMC(r, aoExcluir, parte); if ($('#mc-m-erro')) erroModalMC(t); else toast(t); await lerMC(); if ($('#mc-c-num')) dicaCriarMC(); }      /* com a janela de criar aberta, a dica do número passa a valer com a lista nova */
 
   /* ---- A CALCULADORA NO SITE (SQL 36): o botão que liga e desliga o cartão "Mercari Japão" da página Calculadoras do site ----
          Desligada é o normal enquanto a caixa Mercari não abriu: o cartão aparece como "Em breve" e a calculadora não abre. Ligada, o cartão vira "Disponível".
@@ -9220,20 +9292,21 @@ const NAV = [
 
   /* ---- criar o set (SQL 37): o número é digitado, o campo ITENS abre uma linha de claim por item ---- */
   const novoFormMC = () => ({ qtd: 0, itens: [] });
-  const linhaVaziaMC = () => ({ h: '', n: '', f: '', an: '', af: '' });      /* an e af: o nome e o final que foram preenchidos sozinhos nesta linha */
+  const linhaVaziaMC = () => ({ h: '', n: '', f: '', v: '', an: '', af: '' });      /* an e af: o nome e o final que foram preenchidos sozinhos nesta linha */
   const numeroDigitadoMC = (t) => { const x = String(t == null ? '' : t).trim(); return /^\d{1,5}$/.test(x) ? parseInt(x, 10) : 0; };
   const qtdDigitadaMC = (t) => { const x = String(t == null ? '' : t).trim(); return /^\d{1,2}$/.test(x) ? parseInt(x, 10) : 0; };
   const existeSetMC = (n) => !!n && ((MC.dados && MC.dados.sets) || []).some((x) => Number(x.numero) === n);
   const ultimoNumeroMC = () => ((MC.dados && MC.dados.sets) || []).reduce((m, x) => Math.max(m, Number(x.numero) || 0), 0);
   function htmlLinhasCriarMC() {
     const f = MC.nv; if (!f || !f.qtd) return '';
-    let h = '';
+    f.cv = MC.valoresOk; let h = '';
     for (let i = 0; i < f.qtd; i++) {
       const L = f.itens[i] || linhaVaziaMC();
-      h += '<div class="mc-c-linha" role="group" aria-label="Item ' + (i + 1) + '"><span class="mc-n" aria-hidden="true">' + (i + 1) + '</span>' +
+      h += '<div class="mc-c-linha' + (f.cv ? ' mc-c-com-valor' : '') + '" role="group" aria-label="Item ' + (i + 1) + '"><span class="mc-n" aria-hidden="true">' + (i + 1) + '</span>' +
         '<div class="cs-campo"><label for="mc-c-h-' + i + '">@ da pessoa</label><input id="mc-c-h-' + i + '" type="text" maxlength="41" placeholder="@fulana" autocomplete="off" data-mc="cr-h" data-i="' + i + '" value="' + esc(L.h) + '"></div>' +
         '<div class="cs-campo"><label for="mc-c-n-' + i + '">Nome da pessoa</label><input id="mc-c-n-' + i + '" type="text" maxlength="80" autocomplete="off" data-mc="cr-n" data-i="' + i + '" value="' + esc(L.n) + '"></div>' +
-        '<div class="cs-campo mc-c-fin"><label for="mc-c-f-' + i + '">Final do telefone</label><input id="mc-c-f-' + i + '" type="text" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" data-mc="cr-f" data-i="' + i + '" value="' + esc(L.f) + '"></div></div>';
+        '<div class="cs-campo mc-c-fin"><label for="mc-c-f-' + i + '">Final do telefone</label><input id="mc-c-f-' + i + '" type="text" inputmode="numeric" maxlength="4" placeholder="0000" autocomplete="off" data-mc="cr-f" data-i="' + i + '" value="' + esc(L.f) + '"></div>' +
+        (f.cv ? '<div class="cs-campo mc-c-val"><label for="mc-c-v-' + i + '">Valor (R$)</label><input id="mc-c-v-' + i + '" type="text" inputmode="decimal" maxlength="16" placeholder="121,70" autocomplete="off" data-mc="cr-v" data-i="' + i + '" value="' + esc(L.v || '') + '"></div>' : '') + '</div>';
     }
     return h;
   }
@@ -9270,6 +9343,7 @@ const NAV = [
     dicaCriarMC(); const c = $('#mc-c-num'); if (c) c.focus();
     lerMC().then(() => {      /* outra GOM pode ter criado set: reconfere os números com o banco; e confere se o banco já tem o SQL 37 */
       dicaCriarMC(); if ($('#mc-c-num') && faltaSql37MC()) erroModalMC(MSG_MC.sem37);
+      const cl = $('#mc-c-linhas'); if (MC.nv && cl && MC.nv.cv !== MC.valoresOk) cl.innerHTML = htmlLinhasCriarMC();      /* os valores acabaram de ser lidos: abre (ou fecha) o campo de valor sem perder o que já foi digitado */
     });
   }
   /* lê o que está na janela e confere como o banco confere. Devolve { n, itens, idp, link } ou { erro, campo } (campo = id do campo com problema) */
@@ -9282,14 +9356,15 @@ const NAV = [
     if (!tq) return { erro: MSG_MC.itens_vazio, campo: 'mc-c-qtd' };
     if (q < 1 || q > MAX_ITENS_MC) return { erro: MSG_MC.itens_invalido, campo: 'mc-c-qtd' };
     const idp = limparNomeMC(valorMC('mc-c-idp')); const eid = erroIdPedidoMC(idp); if (eid) return { erro: eid, campo: 'mc-c-idp' };
-    const itens = [];
+    const itens = []; const valores = [];
     for (let i = 0; i < q; i++) {
       const c = lerClaimMC(valorMC('mc-c-h-' + i), valorMC('mc-c-n-' + i), valorMC('mc-c-f-' + i));
       if (c.erro) return { erro: 'Item ' + (i + 1) + ': ' + c.erro, campo: 'mc-c-' + c.campo + '-' + i };
       itens.push({ handle: c.h || null, nome: c.n || null, final: c.f || null });
+      if (MC.valoresOk) { const v = valorDoTextoMC(valorMC('mc-c-v-' + i)); if (v.erro) return { erro: 'Item ' + (i + 1) + ': ' + v.erro, campo: 'mc-c-v-' + i }; if (v.centavos) valores.push({ numero: i + 1, valor_centavos: v.centavos }); }
     }
     const link = valorMC('mc-c-link').trim(); const el = erroLinkMC(link); if (el) return { erro: el, campo: 'mc-c-link' };
-    return { n, itens, idp, link };
+    return { n, itens, idp, link, valores };
   }
   function erroCriarMC(L) {
     erroModalMC(L.erro);
@@ -9306,7 +9381,12 @@ const NAV = [
     if (!r.ok) { travarOkMC(false); return falhouMC(r); }
     fecharModal(); MC.nv = null; MC.filtro = 'todos'; MC.busca = ''; const b = $('#mc-busca'); if (b) b.value = '';
     const x = r.dados || {}; const com = L.itens.filter((i) => i.handle).length;
-    await depoisMC('Set ' + (x.numero || L.n) + ' criado com ' + itensTxtMC(x.itens || L.itens.length) + (com ? ' (' + com + ' com claim).' : '.'));
+    let avisoV = '';
+    if (L.valores.length) {      /* o set já existe: agora guarda os valores digitados (tudo ou nada); se falhar, o set fica e o aviso diz para colocar o valor em cada item */
+      const rv = x.id ? await chamarMC(0, 'gom_mercari_set_valores', { p_set: x.id, p_valores: L.valores }) : null;
+      avisoV = rv && rv.ok && rv.dados && rv.dados.ok === true ? ' Valores guardados: ' + L.valores.length + '.' : ' Mas os valores NÃO foram guardados' + (rv && !rv.ok ? ' (' + msgMC(rv, false, '40') + ')' : '') + '. Coloque o valor direto em cada item.';
+    }
+    await depoisMC('Set ' + (x.numero || L.n) + ' criado com ' + itensTxtMC(x.itens || L.itens.length) + (com ? ' (' + com + ' com claim).' : '.') + avisoV);
     const c = document.getElementById('mc-set-' + x.id); if (c && c.scrollIntoView) c.scrollIntoView({ block: 'start' });
   }
 
@@ -9381,8 +9461,10 @@ const NAV = [
     const x = itemDoMC(itemId); if (!x) return; if (x.set.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
     if (faltaSql37MC()) return toast(MSG_MC.sem37);
     const antes = MC.ed ? MC.ed.set : 0;
+    const antesV = MC.ev ? MC.ev.set : 0; MC.ev = null;      /* um editor aberto por vez: abrir o do dono fecha o do valor */
     MC.ed = { item: itemId, set: x.set.id, h: x.item.dono_handle ? '@' + x.item.dono_handle : '', n: x.item.dono_nome || '', f: finalItemMC(x.item), an: '', af: '', hf: normHandleSC(x.item.dono_handle || '') };
     if (antes && antes !== x.set.id) desenharSetMC(antes);
+    if (antesV && antesV !== x.set.id && antesV !== antes) desenharSetMC(antesV);
     desenharSetMC(x.set.id); const f = $('#mc-ed-h'); if (f) { f.focus(); try { f.select(); } catch (e) { /* ignora */ } }
   }
   function cancelarDonoMC() { const e = MC.ed; MC.ed = null; if (e) desenharSetMC(e.set); }
@@ -9400,6 +9482,32 @@ const NAV = [
     MC.ed = null;
     const mudou = !r.dados || r.dados.mudou !== false;
     await depoisMC(!mudou ? 'Nada mudou no item ' + nItem + ' do Set ' + num + '.' : (h ? 'Item ' + nItem + ' do Set ' + num + ': dono @' + h + '.' : 'Item ' + nItem + ' do Set ' + num + ': dono tirado.'), sid);
+  }
+  /* ---- o valor de UM item (a edição abre no próprio item) ---- */
+  function abrirValorMC(itemId) {
+    const x = itemDoMC(itemId); if (!x) return; if (x.set.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    if (!MC.valoresOk) return toast(MC.valoresSem ? MSG_MC.sem40 : MSG_MC.valores_nao_lidos);
+    const antesD = MC.ed ? MC.ed.set : 0; const antesV = MC.ev ? MC.ev.set : 0; const v = MC.valores.get(itemId);
+    MC.ed = null; MC.ev = { item: itemId, set: x.set.id, v: v ? textoValorMC(v) : '' };
+    if (antesD && antesD !== x.set.id) desenharSetMC(antesD);
+    if (antesV && antesV !== x.set.id) desenharSetMC(antesV);
+    desenharSetMC(x.set.id); const f = $('#mc-ev-v'); if (f) { f.focus(); try { f.select(); } catch (e) { /* ignora */ } }
+  }
+  function cancelarValorMC() { const e = MC.ev; MC.ev = null; if (e) desenharSetMC(e.set); }
+  const erroEvMC = (t) => { const e = $('#mc-ev-erro'); if (e) { e.textContent = t; e.hidden = false; } else toast(t); };
+  async function salvarValorMC(tirar) {
+    const e = MC.ev; if (!e) return; const x = itemDoMC(e.item); if (!x) { MC.ev = null; return toast(MSG_MC.item_inexistente); }
+    if (!MC.valoresOk) return erroEvMC(MC.valoresSem ? MSG_MC.sem40 : MSG_MC.valores_nao_lidos);
+    let c = null;
+    if (!tirar) { const r = valorDoTextoMC(e.v); if (r.erro) return erroEvMC(r.erro); c = r.vazio ? null : r.centavos; }
+    const atual = MC.valores.get(e.item) || null; const sid = x.set.id; const num = x.set.numero; const nItem = x.item.numero;
+    if (c === atual) { MC.ev = null; desenharSetMC(sid); return toast(c === null ? 'O item ' + nItem + ' do Set ' + num + ' já estava sem valor.' : 'Esse já é o valor do item ' + nItem + ' do Set ' + num + '.'); }
+    const r = await chamarMC(sid, 'gom_mercari_item_valor', { p_item: e.item, p_valor_centavos: c }, 'Salvando o valor…');
+    if (!r) return;
+    if (!r.ok) { MC.ev = null; await falhouMC(r, false, '40'); desenharSetMC(sid); return; }
+    MC.ev = null;
+    const mudou = !r.dados || r.dados.mudou !== false;
+    await depoisMC(!mudou ? 'Nada mudou no item ' + nItem + ' do Set ' + num + '.' : (c === null ? 'Item ' + nItem + ' do Set ' + num + ': valor tirado.' : 'Item ' + nItem + ' do Set ' + num + ': valor ' + brlMC(c) + '.'), sid);
   }
   function abrirDonoTodosMC(id) {
     const s = setDoMC(id); if (!s) return; if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
@@ -9577,7 +9685,7 @@ const NAV = [
   }
 
   /* ---- os cliques, as digitações e o Enter desta tela ---- */
-  const LEITURA_MC = new Set(['mc-atualizar', 'mc-aba', 'mc-mais', 'mc-dono-cancelar', 'mc-vista']);
+  const LEITURA_MC = new Set(['mc-atualizar', 'mc-aba', 'mc-mais', 'mc-dono-cancelar', 'mc-valor-cancelar', 'mc-vista']);
   function acaoMercari(acao, a) {
     if (String(acao).indexOf('mc-') !== 0) return false;
     if (String(acao).indexOf('mc-pd-') === 0) return acaoPD(acao, a);      /* os pedidos individuais (l6_pedidos.js) conferem sozinhos o "Ver como" e a permissão */
@@ -9605,6 +9713,10 @@ const NAV = [
       case 'mc-dono-salvar': salvarDonoMC(false); return true;
       case 'mc-dono-tirar': salvarDonoMC(true); return true;
       case 'mc-dono-cancelar': cancelarDonoMC(); return true;
+      case 'mc-valor': abrirValorMC(id); return true;
+      case 'mc-valor-salvar': salvarValorMC(false); return true;
+      case 'mc-valor-tirar': salvarValorMC(true); return true;
+      case 'mc-valor-cancelar': cancelarValorMC(); return true;
       case 'mc-dono-todos': abrirDonoTodosMC(id); return true;
       case 'mc-dono-todos-ok': donoTodosOkMC(id); return true;
       case 'mc-id': abrirIdMC(id); return true;
@@ -9629,6 +9741,7 @@ const NAV = [
     if (k === 'ed-h' && MC.ed) { MC.ed.h = t.value; const d = $('#mc-ed-dica'); if (d) d.textContent = dicaDonoMC(t.value); const x = $('#mc-ed-erro'); if (x) x.hidden = true; return; }
     if (k === 'ed-n' && MC.ed) { MC.ed.n = t.value; const x = $('#mc-ed-erro'); if (x) x.hidden = true; return; }
     if (k === 'ed-f' && MC.ed) { const v = soDigitosMC(t.value, 4); if (t.value !== v) t.value = v; MC.ed.f = v; const x = $('#mc-ed-erro'); if (x) x.hidden = true; return; }
+    if (k === 'ev-v' && MC.ev) { MC.ev.v = t.value; const d = $('#mc-ev-dica'); if (d) d.textContent = dicaValorMC(t.value); const x = $('#mc-ev-erro'); if (x) x.hidden = true; return; }
     if (String(k).indexOf('cr-') === 0) {      /* a janela de criar o set */
       const x = $('#mc-m-erro'); if (x) x.hidden = true; t.removeAttribute('aria-invalid');
       if (k === 'cr-num') { const v = soDigitosMC(t.value, 5); if (t.value !== v) t.value = v; dicaCriarMC(); return; }
@@ -9641,6 +9754,7 @@ const NAV = [
       if ((k === 'cr-h' || k === 'cr-n' || k === 'cr-f') && MC.nv && MC.nv.itens[i]) {
         if (k === 'cr-f') { const v = soDigitosMC(t.value, 4); if (t.value !== v) t.value = v; MC.nv.itens[i].f = v; } else MC.nv.itens[i][k === 'cr-h' ? 'h' : 'n'] = t.value;
       }
+      if (k === 'cr-v' && MC.nv && MC.nv.itens[i]) MC.nv.itens[i].v = t.value;
       return;
     }
     if (k === 'fin') { const x = $('#mc-m-erro'); if (x) x.hidden = true; const v = soDigitosMC(t.value, 4); if (t.value !== v) t.value = v; return; }
@@ -9664,6 +9778,7 @@ const NAV = [
     const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-mc'); if (!k) return;
     if (e.key === 'Enter') {
       if (k === 'ed-h' || k === 'ed-n' || k === 'ed-f') { e.preventDefault(); if (k === 'ed-h') autoEditorMC(); salvarDonoMC(false); return; }
+      if (k === 'ev-v') { e.preventDefault(); salvarValorMC(false); return; }
       if (String(k).indexOf('cr-') === 0) {      /* na janela de criar o set: Enter passa para o campo seguinte; no último campo (o link), ou com Ctrl/Cmd+Enter em qualquer um, cria o set */
         e.preventDefault();
         if (k === 'cr-h') autoLinhaCriarMC(parseInt(t.getAttribute('data-i'), 10));
@@ -9672,10 +9787,10 @@ const NAV = [
         if (p >= 0 && campos[p + 1]) campos[p + 1].focus(); return;
       }
       if (k === 'm' || k === 'fin') { e.preventDefault(); if (t.id === 'mc-t-h') autoTodosMC(); const b = $('.fundo-modal .g-btn.primario'); if (b && !b.disabled) b.click(); }
-    } else if (e.key === 'Escape' && (k === 'ed-h' || k === 'ed-n' || k === 'ed-f')) { cancelarDonoMC(); }
+    } else if (e.key === 'Escape' && (k === 'ed-h' || k === 'ed-n' || k === 'ed-f')) { cancelarDonoMC(); } else if (e.key === 'Escape' && k === 'ev-v') { cancelarValorMC(); }
   });
   /* (a regra "janela só fecha pelo X ou pelos botões; clicar fora e Esc não fecham" vale para TODAS as janelas do painel desde 06/12 e está em abrirModal, no começo da página) */
-  Object.assign(window.__real, { MC, normCalcMC, filtradosMC, htmlSetMC, lerMC, proximoNumeroMC, erroLinkMC, urlFotoMC, dicaDonoMC, contagemMC, lerClaimMC, lerCriarMC, conhecidoMC, decidirAutoMC, erroIdPedidoMC, erroFinalMC, finalItemMC, idPedidoMC, comClaimsMC, faltaSql37MC });   /* ganchos de leitura para os testes */
+  Object.assign(window.__real, { MC, normCalcMC, filtradosMC, htmlSetMC, lerMC, proximoNumeroMC, erroLinkMC, urlFotoMC, dicaDonoMC, contagemMC, lerClaimMC, lerCriarMC, conhecidoMC, decidirAutoMC, erroIdPedidoMC, erroFinalMC, finalItemMC, idPedidoMC, comClaimsMC, faltaSql37MC, valorDoTextoMC, textoValorMC, brlMC, somaValoresMC, aplicarValoresMC });   /* ganchos de leitura para os testes */
 
   /* ================================================ Mercari: PEDIDOS INDIVIDUAIS (SQL 39) ================================================
      Pedidos que a pessoa pagou DIRETO pela calculadora do site (botão SOLICITAR PEDIDO + InfinitePay). Eles só chegam aqui depois que o pagamento é confirmado (o banco nem entrega os que ainda esperam pagamento).
@@ -9689,6 +9804,9 @@ const NAV = [
   const AUTO_MS_PD = 60000;
   const ST_PD = ['pago', 'aceito', 'recusado'];
   const ROT_ST_PD = { pago: 'Novo', aceito: 'Aceito', recusado: 'Recusado' };
+  const ST_LK_PD = ['pendente', 'aceito', 'recusado'];      /* os estados de UM link de pedido com vários links (SQL 41) */
+  const ROT_LK_PD = { pendente: 'A decidir', aceito: 'Aceito', recusado: 'Recusado' };
+  const CLASSE_LK_PD = { pendente: 'aberto', aceito: 'ok', recusado: 'bad' };
   const CLASSE_ST_PD = { pago: 'aberto', aceito: 'ok', recusado: 'bad' };
   const ABAS_PD = [['pago', 'Novos'], ['aceito', 'Aceitos'], ['recusado', 'Recusados'], ['todos', 'Todos']];
   const LINK_CAIXA_PD = 'https://dazedcegs.com.br/cegs/';      /* o "link da caixa Mercari" da mensagem de aceito: por enquanto é a Área do Joiner (a dona ainda não confirmou) */
@@ -9699,7 +9817,7 @@ const NAV = [
   const LINK_OK_PD = /^https:\/\/jp\.mercari\.com\/(item\/m[0-9]{6,15}|shops\/product\/[A-Za-z0-9]{10,40})$/;      /* o mesmo formato que o banco aceita */
   const SUB_SETS_MC = 'Sets da caixa Mercari: itens numerados com a claim de cada um (@, nome e final do telefone), o ID do pedido, o link do anúncio, a foto do anúncio, a foto da warehouse e o status. Os sets mais novos aparecem primeiro.';
   const SUB_PEDIDOS_PD = 'Pedidos que as pessoas pagaram direto pela calculadora do site. Você compra o item na Mercari e aceita o pedido aqui (ou recusa, com o motivo). Os mais antigos esperando você aparecem primeiro.';
-  const PD = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'pago', busca: '', limite: POR_PAGINA_PD, tBusca: 0, tAuto: 0, jan: null, gravando: false };
+  const PD = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'pago', busca: '', limite: POR_PAGINA_PD, tBusca: 0, tAuto: 0, jan: null, gravando: false, sem41: false };
   const MSG_PD = {
     pedido_inexistente: 'Esse pedido não existe mais. A lista foi atualizada.',
     pedido_nao_pago: 'Esse pedido ainda não foi pago, então não dá para mexer nele.',
@@ -9710,14 +9828,16 @@ const NAV = [
     numero_apagado: 'O WhatsApp dessa pessoa já foi apagado (passaram mais de 90 dias), por isso o pedido não volta para “Novos”.',
     sem_numero: 'O WhatsApp dessa pessoa já foi apagado (passaram mais de 90 dias): não dá para abrir a conversa.',
     sem_zap: 'Você não pode abrir o WhatsApp deste pedido (falta a permissão “Ver número completo” ou o número já foi apagado).',
-    sem39: 'Falta instalar no banco a parte dos pedidos individuais (o SQL 39). Depois de instalar, use “Atualizar”.'
+    sem39: 'Falta instalar no banco a parte dos pedidos individuais (o SQL 39). Depois de instalar, use “Atualizar”.',
+    link_inexistente: 'Esse link não existe mais neste pedido. A lista foi atualizada.',
+    sem41: 'Falta instalar no banco a parte dos pedidos com vários links (o SQL 41). Depois de instalar, use “Atualizar”.'
   };
-  const ESTADO_PD = new Set(['status_mudou', 'pedido_inexistente', 'pedido_nao_pago', 'numero_apagado']);      /* o pedido mudou por fora: fecha a janela, avisa e lê a lista de novo */
+  const ESTADO_PD = new Set(['status_mudou', 'pedido_inexistente', 'pedido_nao_pago', 'numero_apagado', 'link_inexistente']);      /* o pedido mudou por fora: fecha a janela, avisa e lê a lista de novo */
   function msgPD(r, contexto) {
     const c = r && r.erro ? String(r.erro.message || '') : '';
     if (c === 'sem_permissao') return contexto === 'contato' ? 'Para abrir o WhatsApp você precisa da permissão “Ver número completo”. Peça para a administradora.' : MSG_RPC.sem_permissao;
     if (MSG_PD[c]) return MSG_PD[c];
-    if (semBancoMC(r)) return MSG_PD.sem39;
+    if (semBancoMC(r)) return contexto === 'link' ? MSG_PD.sem41 : MSG_PD.sem39;
     return (r && r.msg) || 'Não foi possível concluir agora.';
   }
   const txtPD = (v) => (typeof v === 'string' ? v : '');
@@ -9747,18 +9867,40 @@ const NAV = [
     };
   }
   /* devolve null se o banco respondeu algo que não é a lista; pedido que não passa na conferência não é mostrado, mas é contado em "ignorados" (a tela avisa) */
-  function normDadosPD(d) {
+  /* os links de UM pedido de vários links (SQL 41): de 2 a 10, em ordem, 1, 2, 3…; a soma dos ienes e dos centavos tem de bater com a do pedido e o primeiro link é o do pedido. Se algo não bate, devolve null. */
+  function normLinksPD(arr, p) {
+    if (!Array.isArray(arr) || arr.length < 2 || arr.length > 10) return null;
+    const out = []; let somaI = 0; let somaV = 0;
+    for (let i = 0; i < arr.length; i++) {
+      const k = arr[i]; if (!k || typeof k !== 'object') return null;
+      const ienes = Number(k.ienes); const valor = Number(k.valor_centavos);
+      if (Number(k.indice) !== i + 1 || !Number.isSafeInteger(ienes) || ienes <= 0 || !Number.isSafeInteger(valor) || valor <= 0 || ST_LK_PD.indexOf(k.status) < 0 || typeof k.link !== 'string') return null;
+      somaI += ienes; somaV += valor;
+      out.push({ indice: i + 1, link: k.link, ienes, valor_centavos: valor, status: k.status, recusa_motivo: txtPD(k.recusa_motivo), status_em: txtPD(k.status_em), status_nome: txtPD(k.status_nome) });
+    }
+    if (somaI !== p.ienes || somaV !== p.valor_centavos || out[0].link !== p.link) return null;
+    return out;
+  }
+  /* dl: o que o banco respondeu em gom_mercari_pedidos_links_listar (ou null/undefined se ele ainda não existe). Pedido que não tem links nessa lista é pedido de 1 link. */
+  function normDadosPD(d, dl) {
     if (!d || typeof d !== 'object' || !Array.isArray(d.pedidos) || !d.contagens || typeof d.contagens !== 'object') return null;
-    const c = d.contagens; const lista = d.pedidos.map(normPedidoPD); const ok = lista.filter(Boolean);
+    let mapa = null;
+    if (dl !== undefined && dl !== null) { if (typeof dl !== 'object' || !dl.pedidos || typeof dl.pedidos !== 'object' || Array.isArray(dl.pedidos)) return null; mapa = dl.pedidos; }
+    const c = d.contagens;
+    const lista = d.pedidos.map((p) => { const n = normPedidoPD(p); if (!n) return null; const arr = mapa ? mapa[String(n.id)] : undefined; if (arr === undefined) return n; const links = normLinksPD(arr, n); return links ? Object.assign(n, { links }) : null; });
+    const ok = lista.filter(Boolean);
     return { pode_ver_numero: d.pode_ver_numero === true, contagens: { pago: natPD(c.pago), aceito: natPD(c.aceito), recusado: natPD(c.recusado), aguardando: natPD(c.aguardando) }, pedidos: ok, ignorados: lista.length - ok.length };
   }
   async function lerPD() {
     const t = ++PD.token;
     const r = await rpc('gom_mercari_pedidos_listar');
+    const rl = r.ok ? await rpc('gom_mercari_pedidos_links_listar') : null;      /* os links vêm DEPOIS da lista: todo pedido de vários links que está na lista já tinha os links gravados antes */
     if (t !== PD.token) return null;      /* saiu uma leitura mais nova depois desta: só a mais nova vale (e só ela avisa) */
-    if (r.ok) {
-      const d = normDadosPD(r.dados);
-      if (d) { const antes = PD.dados; PD.dados = d; PD.erro = ''; PD.semBanco = false; avisarNovosPD(antes, d); }
+    if (r.ok && !rl.ok && !semBancoMC(rl)) { PD.semBanco = false; PD.erro = rl.msg || 'Não consegui ler os links dos pedidos agora.'; }
+    else if (r.ok) {
+      const sem41 = !rl.ok;      /* sem a função do SQL 41, todo pedido é de 1 link */
+      const d = normDadosPD(r.dados, sem41 ? null : rl.dados);
+      if (d) { const antes = PD.dados; PD.dados = d; PD.erro = ''; PD.semBanco = false; PD.sem41 = sem41; avisarNovosPD(antes, d); }
       else { PD.semBanco = false; PD.erro = 'O banco respondeu algo que não entendi.'; }
     } else { PD.semBanco = semBancoMC(r); PD.erro = PD.semBanco ? '' : (r.msg || 'Não consegui ler os pedidos agora.'); }
     if ($('#mc-main')) desenharPD();
@@ -9782,7 +9924,7 @@ const NAV = [
   document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#mc-main') && !$('.fundo-modal') && !PD.gravando) lerPD(); });
   function limparPD() {      /* ao sair: nada daqui fica na memória da página (o WhatsApp completo nunca chegou a ficar) */
     pararAutoPD(); clearTimeout(PD.tBusca);
-    PD.dados = null; PD.erro = ''; PD.semBanco = false; PD.token++; PD.filtro = 'pago'; PD.busca = ''; PD.limite = POR_PAGINA_PD; PD.jan = null; PD.gravando = false;
+    PD.dados = null; PD.erro = ''; PD.semBanco = false; PD.token++; PD.filtro = 'pago'; PD.busca = ''; PD.limite = POR_PAGINA_PD; PD.jan = null; PD.gravando = false; PD.sem41 = false;
   }
 
   /* ---- a tela (dentro da aba Mercari, ao lado dos Sets) ---- */
@@ -9809,7 +9951,7 @@ const NAV = [
     if (!PD.dados) return '<section class="sc-card" aria-live="polite"><p style="margin:0">' + (PD.erro ? esc(PD.erro) + ' Use “Atualizar” aqui em cima. Se continuar assim, avise quem cuida do sistema.' : 'Carregando os pedidos…') + '</p></section>';
     const d = PD.dados; const c = contagemPD(); let h = '';
     if (PD.erro) h += '<div class="sc-nota warn">' + esc(PD.erro) + ' Estes dados podem estar desatualizados: use “Atualizar”.</div>';
-    h += '<div class="sc-nota">Aqui ficam os pedidos que a pessoa pagou direto pela calculadora do site. Só aparecem depois que o pagamento é confirmado. Compre o item na Mercari e clique em PEDIDO ACEITO; se não der para comprar, clique em RECUSAR e devolva o valor por fora do painel. Pagamento imediato: não tem prazo nem multa. A tela se atualiza sozinha a cada 1 minuto.</div>';
+    h += '<div class="sc-nota">Aqui ficam os pedidos que a pessoa pagou direto pela calculadora do site. Só aparecem depois que o pagamento é confirmado. Compre o item na Mercari e clique em PEDIDO ACEITO; se não der para comprar, clique em RECUSAR e devolva o valor por fora do painel. Pedido com vários links: aceite ou recuse cada link separado, e devolva só o valor dos links recusados. Pagamento imediato: não tem prazo nem multa. A tela se atualiza sozinha a cada 1 minuto.</div>';
     if (c.aguardando > 0) h += '<div class="sc-nota" id="pd-aguardando">' + esc(c.aguardando === 1 ? '1 pessoa começou um pedido nos últimos 2 dias e ainda não pagou.' : milhar(c.aguardando) + ' pessoas começaram um pedido nos últimos 2 dias e ainda não pagaram.') + ' Esses só aparecem aqui depois do pagamento.</div>';
     if (!d.pode_ver_numero) h += '<div class="sc-nota warn" id="pd-sem-zap">Você não tem a permissão “Ver número completo”: dá para ver o final do telefone, mas não dá para abrir o WhatsApp daqui. Peça a permissão para a administradora.</div>';
     if (d.ignorados > 0) h += '<div class="sc-nota warn" id="pd-ignorados">' + esc(plm(d.ignorados, 'pedido veio', 'pedidos vieram')) + ' num formato que não entendi e não aparece aqui. Avise quem cuida do sistema.</div>';
@@ -9826,7 +9968,7 @@ const NAV = [
     const c = contagemPD();
     return '<div class="sc-modo" role="group" aria-label="Filtrar os pedidos">' + ABAS_PD.map((a) => '<button type="button" class="sc-modo-bt" data-acao="mc-pd-aba" data-aba="' + a[0] + '" aria-pressed="' + (PD.filtro === a[0] ? 'true' : 'false') + '">' + esc(a[1]) + ' (' + (c[a[0]] || 0) + ')</button>').join('') + '</div>';
   }
-  const textoBuscaPD = (p) => semAcento(['pedido', p.id, 'pedido ' + p.id, p.handle, p.whatsapp_final, ROT_ST_PD[p.status] || '', p.status_nome, p.recusa_motivo, p.link].join(' '));
+  const textoBuscaPD = (p) => semAcento(['pedido', p.id, 'pedido ' + p.id, p.handle, p.whatsapp_final, ROT_ST_PD[p.status] || '', p.status_nome, p.recusa_motivo, p.link, (p.links || []).map((k) => k.link + ' ' + k.recusa_motivo + ' ' + k.status_nome).join(' ')].join(' '));
   function ordenarPD(l) {      /* os novos esperando vêm primeiro e o mais antigo no topo; o resto, o que foi decidido por último no topo */
     const t = (x) => { const v = Date.parse(x); return isNaN(v) ? 0 : v; };
     const novos = l.filter((p) => p.status === 'pago').sort((a, b) => t(a.pago_em) - t(b.pago_em) || a.id - b.id);
@@ -9861,6 +10003,7 @@ const NAV = [
 
   /* ---- o cartão de cada pedido ---- */
   function htmlPedidoPD(p) {
+    if (p.links) return htmlPedidoVariosPD(p);
     const novo = p.status === 'pago';
     const chips = '<span class="g-chip ' + CLASSE_ST_PD[p.status] + '">' + esc(ROT_ST_PD[p.status]) + '</span><span class="g-chip">' + esc(ienesPD(p.ienes)) + '</span><span class="g-chip ok pd-valor">' + esc(brlPD(p.valor_centavos)) + '</span>';
     const meta = 'Pago ' + esc(quandoRel(p.pago_em));
@@ -9873,6 +10016,7 @@ const NAV = [
       dec + motivo + htmlAcoesPD(p) + '</section>';
   }
   function htmlAcoesPD(p) {
+    if (p.links) return htmlAcoesVariosPD(p);
     const zap = podeZapPD(p);
     const b = (acao, cls, txt) => '<button type="button" class="' + cls + '" data-acao="' + acao + '" data-id="' + p.id + '">' + txt + '</button>';
     let h;
@@ -9883,29 +10027,43 @@ const NAV = [
 
   /* ---- as mensagens do WhatsApp (o texto vai pronto, mas a GOM pode mudar antes de abrir) ---- */
   function msgAceitoPD(p) {
-    return 'Oi, @' + p.handle + '! Aqui é da Dazed CEGs 😊\n\nSeu pedido #' + p.id + ' da Mercari foi aceito ✅\nValor pago: ' + brlPD(p.valor_centavos) + '\n\nVocê acompanha tudo na Área do Joiner: ' + LINK_CAIXA_PD + '\n\nQualquer dúvida é só chamar!';
+    return 'Oi, @' + p.handle + '! Aqui é da Dazed CEGs 😊\n\nSeu pedido #' + p.id + ' da Mercari' + (p.links ? ' (' + p.links.length + ' links)' : '') + ' foi aceito ✅\nValor pago: ' + brlPD(p.valor_centavos) + '\n\nVocê acompanha tudo na Área do Joiner: ' + LINK_CAIXA_PD + '\n\nQualquer dúvida é só chamar!';
   }
   function msgRecusadoPD(p, motivo) {
-    return 'Oi, @' + p.handle + '! Aqui é da Dazed CEGs.\n\nInfelizmente não conseguimos fazer o seu pedido #' + p.id + ' da Mercari.' + (motivo ? '\nMotivo: ' + motivo : '') + '\n\nVamos devolver o valor que você pagou (' + brlPD(p.valor_centavos) + '). Se tiver qualquer dúvida, é só responder esta mensagem.';
+    return 'Oi, @' + p.handle + '! Aqui é da Dazed CEGs.\n\nInfelizmente não conseguimos fazer o seu pedido #' + p.id + ' da Mercari' + (p.links ? ' (' + p.links.length + ' links)' : '') + '.' + (motivo ? '\nMotivo: ' + motivo : '') + '\n\nVamos devolver o valor que você pagou (' + brlPD(p.valor_centavos) + '). Se tiver qualquer dúvida, é só responder esta mensagem.';
   }
   function msgChamarPD(p) { return 'Oi, @' + p.handle + '! Aqui é da Dazed CEGs. Sobre o seu pedido #' + p.id + ' da Mercari: '; }
-  const msgDoStatusPD = (p) => (p.status === 'aceito' ? msgAceitoPD(p) : (p.status === 'recusado' ? msgRecusadoPD(p, p.recusa_motivo) : msgChamarPD(p)));
+  /* pedido de vários links com decisões diferentes (ou só algumas): a mensagem diz o que foi aceito, o que não deu e quanto vai ser devolvido */
+  function msgMistoPD(p) {
+    const c = estLinksPD(p);
+    const linhas = p.links.map((k) => (k.status === 'aceito' ? '✅ Link ' + k.indice + ': aceito' : (k.status === 'recusado' ? '❌ Link ' + k.indice + ': não conseguimos fazer' + (k.recusa_motivo ? '. Motivo: ' + k.recusa_motivo : '') + '\n' + k.link : '⏳ Link ' + k.indice + ': ainda estamos vendo'))).join('\n');
+    return 'Oi, @' + p.handle + '! Aqui é da Dazed CEGs 😊\n\nSobre o seu pedido #' + p.id + ' da Mercari (' + p.links.length + ' links):\n\n' + linhas + '\n\n' + (c.recusado ? 'Vamos devolver o valor do que não deu certo: ' + brlPD(c.vr) + '.\n' : '') + (c.aceito ? 'Valor aceito: ' + brlPD(c.va) + '.\n' : '') + '\nVocê acompanha tudo na Área do Joiner: ' + LINK_CAIXA_PD + '\n\nQualquer dúvida é só chamar!';
+  }
+  function msgDoStatusPD(p) {
+    if (p.links) {
+      const c = estLinksPD(p); const n = p.links.length;
+      if (c.aceito === n) return msgAceitoPD(p);
+      if (c.recusado === n) return msgRecusadoPD(p, p.recusa_motivo);
+      return c.aceito + c.recusado > 0 ? msgMistoPD(p) : msgChamarPD(p);
+    }
+    return p.status === 'aceito' ? msgAceitoPD(p) : (p.status === 'recusado' ? msgRecusadoPD(p, p.recusa_motivo) : msgChamarPD(p));
+  }
   const urlZapPD = (digitos, texto) => 'https://wa.me/' + digitos + (texto ? '?text=' + encodeURIComponent(texto) : '');
 
   /* ---- as janelas ---- */
   const cabJanPD = (t) => '<div class="mc-c-cab"><h2>' + esc(t) + '</h2><button type="button" class="mc-x" data-acao="fechar" aria-label="Fechar" title="Fechar">×</button></div>';
-  const marcaJanPD = (tipo, id) => '<span id="pd-jan" data-tipo="' + tipo + '" data-id="' + id + '" hidden></span>';
+  const marcaJanPD = (tipo, id, ind) => '<span id="pd-jan" data-tipo="' + tipo + '" data-id="' + id + '" data-ind="' + (ind || '') + '" hidden></span>';
   const erroHtmlPD = '<p class="g-erro" id="pd-m-erro" role="alert" hidden></p>';
   function resumoJanPD(p) {
     return '<div class="pd-resumo-jan"><p style="margin:0"><strong>@' + esc(p.handle) + '</strong> · ' + esc(ienesPD(p.ienes)) + ' · <strong>' + esc(brlPD(p.valor_centavos)) + '</strong></p>' +
-      '<p class="ml-meta" style="margin:0">' + (p.whatsapp_final ? 'final ' + esc(p.whatsapp_final) + ' · ' : '') + 'pago ' + esc(quandoRel(p.pago_em)) + '</p><p class="ml-meta" style="margin:0">Anúncio: ' + htmlLinkPD(p.link) + '</p></div>';
+      '<p class="ml-meta" style="margin:0">' + (p.whatsapp_final ? 'final ' + esc(p.whatsapp_final) + ' · ' : '') + 'pago ' + esc(quandoRel(p.pago_em)) + '</p>' + (p.links ? htmlLinksJanPD(p) : '<p class="ml-meta" style="margin:0">Anúncio: ' + htmlLinkPD(p.link) + '</p>') + '</div>';
   }
   const campoMsgPD = (txt) => '<div class="cs-campo"><label for="pd-msg">Mensagem do WhatsApp (você pode mudar)</label><textarea id="pd-msg" class="pd-msg" rows="8" maxlength="' + MSG_MAX_PD + '" data-pd="msg" autocomplete="off">' + esc(txt) + '</textarea></div>';
   const erroJanPD = (t) => { const e = $('#pd-m-erro'); if (e) { e.textContent = t; e.hidden = false; } else toast(t); };
   const travarJanPD = (on) => { document.querySelectorAll('.fundo-modal button, .fundo-modal textarea, .fundo-modal input').forEach((x) => { x.disabled = !!on; }); };
   function janAbertaPD(tipo) {      /* a janela de agora é mesmo a deste tipo (e o estado dela bate com o que está na tela) */
     const j = PD.jan; const m = $('#pd-jan');
-    if (!j || !m || j.tipo !== tipo || m.getAttribute('data-tipo') !== tipo || m.getAttribute('data-id') !== String(j.id)) return null;
+    if (!j || !m || j.tipo !== tipo || m.getAttribute('data-tipo') !== tipo || m.getAttribute('data-id') !== String(j.id) || (m.getAttribute('data-ind') || '') !== String(j.ind || '')) return null;
     return j;
   }
   /* o navegador só deixa abrir uma janela nova no CLIQUE; por isso ela é aberta (em branco) antes de qualquer espera e só depois recebe o endereço */
@@ -9931,8 +10089,8 @@ const NAV = [
   function pedirAceitarPD(id) {
     const p = pedidoDoPD(id); if (!p) return; if (p.status !== 'pago') { toast(MSG_PD.status_mudou); lerPD(); return; }
     const zap = podeZapPD(p); PD.jan = { tipo: 'aceitar', id, mexeuMsg: false };
-    abrirModal(marcaJanPD('aceitar', id) + cabJanPD('Aceitar o pedido #' + id + '?') + resumoJanPD(p) +
-      '<ul class="at-regras"><li>O pedido sai de “Novos” e vai para “Aceitos”. Fica anotado quem aceitou e quando.</li><li>Não cria Set e não tem prazo nem multa: é pagamento imediato.</li><li>Confirme só depois de comprar (ou ter certeza de que vai comprar) o item na Mercari.</li>' +
+    abrirModal(marcaJanPD('aceitar', id) + cabJanPD(p.links ? 'Aceitar os ' + p.links.length + ' links do pedido #' + id + '?' : 'Aceitar o pedido #' + id + '?') + resumoJanPD(p) +
+      '<ul class="at-regras">' + (p.links ? '<li>Os ' + p.links.length + ' links são aceitos de uma vez (' + esc(brlPD(p.valor_centavos)) + ' no total).</li>' : '') + '<li>O pedido sai de “Novos” e vai para “Aceitos”. Fica anotado quem aceitou e quando.</li><li>Não cria Set e não tem prazo nem multa: é pagamento imediato.</li><li>Confirme só depois de comprar (ou ter certeza de que vai comprar) o item na Mercari.</li>' +
       (zap ? '<li>Se escolher abrir o WhatsApp, a mensagem abaixo vai pronta (dá para mudar antes).</li>' : '<li>Daqui não dá para abrir o WhatsApp (' + (p.tem_numero ? 'falta a permissão “Ver número completo”' : 'o número já foi apagado') + '): avise a pessoa por outro caminho.</li>') + '</ul>' +
       (zap ? campoMsgPD(msgAceitoPD(p)) : '') + erroHtmlPD +
       '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button>' +
@@ -9968,7 +10126,7 @@ const NAV = [
   function pedirRecusarPD(id) {
     const p = pedidoDoPD(id); if (!p) return; if (p.status !== 'pago') { toast(MSG_PD.status_mudou); lerPD(); return; }
     const zap = podeZapPD(p); PD.jan = { tipo: 'recusar', id, mexeuMsg: false };
-    abrirModal(marcaJanPD('recusar', id) + cabJanPD('Recusar o pedido #' + id + '?') + resumoJanPD(p) +
+    abrirModal(marcaJanPD('recusar', id) + cabJanPD(p.links ? 'Recusar os ' + p.links.length + ' links do pedido #' + id + '?' : 'Recusar o pedido #' + id + '?') + resumoJanPD(p) +
       '<ul class="at-regras"><li>O pedido sai de “Novos” e vai para “Recusados”, com o motivo (as outras GOMs veem o motivo).</li><li><strong>O painel não devolve o dinheiro.</strong> Devolva ' + esc(brlPD(p.valor_centavos)) + ' por fora do painel e avise a pessoa.</li>' +
       (zap ? '<li>Se escolher abrir o WhatsApp, a mensagem abaixo vai pronta (dá para mudar antes).</li>' : '<li>Daqui não dá para abrir o WhatsApp (' + (p.tem_numero ? 'falta a permissão “Ver número completo”' : 'o número já foi apagado') + '): avise a pessoa por outro caminho.</li>') + '</ul>' +
       '<div class="cs-campo"><label for="pd-motivo">Motivo da recusa (de 3 a 300 letras)</label><input id="pd-motivo" type="text" maxlength="' + MOTIVO_MAX_PD + '" data-pd="motivo" autocomplete="off" placeholder="Ex.: O anúncio já foi vendido."></div>' +
@@ -9980,7 +10138,7 @@ const NAV = [
     const m = $('#pd-motivo'); if (m) m.focus();
   }
   function escolherMotivoPD(i) {
-    const j = janAbertaPD('recusar'); const m = $('#pd-motivo'); if (!j || !m || !(i >= 0 && i < MOTIVOS_PD.length)) return;
+    const j = janAbertaPD('recusar') || janAbertaPD('recusar-link'); const m = $('#pd-motivo'); if (!j || !m || !(i >= 0 && i < MOTIVOS_PD.length)) return;
     m.value = MOTIVOS_PD[i]; const e = $('#pd-m-erro'); if (e) e.hidden = true; sincronizarMsgRecusaPD(); m.focus();
   }
   function sincronizarMsgRecusaPD() {      /* enquanto a GOM não mexeu na mensagem, ela acompanha o motivo digitado */
@@ -10042,7 +10200,7 @@ const NAV = [
     if (!p.tem_numero) { toast(MSG_PD.numero_apagado); return; }
     PD.jan = { tipo: 'voltar', id, de: p.status };
     abrirModal(marcaJanPD('voltar', id) + cabJanPD('Voltar o pedido #' + id + ' para “Novos”?') + resumoJanPD(p) +
-      '<ul class="at-regras"><li>Use só se clicou sem querer. O pedido sai de “' + esc(ROT_ST_PD[p.status] + 's') + '” e volta para “Novos”, esperando uma decisão.</li><li>Isso fica anotado (quem e quando).</li><li>A mensagem que já foi mandada no WhatsApp não é desfeita' + (p.status === 'recusado' ? ', e o motivo da recusa é apagado' : '') + '.</li></ul>' + erroHtmlPD +
+      '<ul class="at-regras">' + (p.links ? '<li>Os ' + p.links.length + ' links voltam todos para “a decidir”: o que já foi decidido em cada link (e os motivos de recusa) é apagado.</li>' : '') + '<li>Use só se clicou sem querer. O pedido sai de “' + esc(ROT_ST_PD[p.status] + 's') + '” e volta para “Novos”, esperando uma decisão.</li><li>Isso fica anotado (quem e quando).</li><li>A mensagem que já foi mandada no WhatsApp não é desfeita' + (p.status === 'recusado' ? ', e o motivo da recusa é apagado' : '') + '.</li></ul>' + erroHtmlPD +
       '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-pd-voltar-ok">Voltar para novo</button></div>');
   }
   async function voltarOkPD() {
@@ -10058,12 +10216,145 @@ const NAV = [
     } finally { PD.gravando = false; }
   }
 
+  /* ================= pedido com VÁRIOS links (SQL 41): um pagamento só, um bloco por link; cada link é aceito ou recusado separado ================= */
+  const linkDoPD = (p, ind) => (p && p.links ? p.links.find((k) => k.indice === ind) || null : null);
+  function estLinksPD(p) {      /* quantos links em cada estado e quanto vale cada grupo (em centavos): vp = a decidir, va = aceitos, vr = a devolver */
+    const c = { pendente: 0, aceito: 0, recusado: 0, vp: 0, va: 0, vr: 0 };
+    ((p && p.links) || []).forEach((k) => { c[k.status] += 1; if (k.status === 'pendente') c.vp += k.valor_centavos; else if (k.status === 'aceito') c.va += k.valor_centavos; else c.vr += k.valor_centavos; });
+    return c;
+  }
+  function htmlLinkItemPD(p, k) {
+    const cls = 'pd-lk' + (k.status === 'aceito' ? ' ok' : (k.status === 'recusado' ? ' bad' : ''));
+    const dec = k.status === 'pendente' ? '' : '<p class="ml-meta pd-dec">' + esc(ROT_LK_PD[k.status]) + (k.status_nome ? ' por ' + esc(k.status_nome) : '') + ' · ' + esc(quandoRel(k.status_em)) + '</p>';
+    const mot = k.status === 'recusado' ? (k.recusa_motivo ? '<p class="pd-motivo"><strong>Motivo da recusa:</strong> ' + esc(k.recusa_motivo) + '</p>' : '') + '<p class="ml-meta" style="margin:0">Devolva ' + esc(brlPD(k.valor_centavos)) + ' por fora do painel.</p>' : '';
+    const b = (acao, c, txt) => '<button type="button" class="' + c + '" data-acao="' + acao + '" data-id="' + p.id + '" data-ind="' + k.indice + '">' + txt + '</button>';
+    const bts = k.status === 'pendente' ? b('mc-pd-lk-aceitar', 'sc-mini mc-ok', 'Aceitar este link') + b('mc-pd-lk-recusar', 'sc-mini cb-perigo', 'Recusar este link') : (p.tem_numero ? b('mc-pd-lk-voltar', 'sc-mini', 'Voltar para “a decidir”') : '');
+    return '<div class="' + cls + '" role="listitem" id="pd-' + p.id + '-l' + k.indice + '"><div class="pd-lk-cab"><span class="mc-n" aria-label="Link ' + k.indice + '">' + k.indice + '</span><span class="g-chip ' + CLASSE_LK_PD[k.status] + '">' + esc(ROT_LK_PD[k.status]) + '</span><span class="g-chip">' + esc(ienesPD(k.ienes)) + '</span><span class="g-chip ok pd-valor">' + esc(brlPD(k.valor_centavos)) + '</span></div>' +
+      '<div>' + htmlLinkPD(k.link) + '</div>' + dec + mot + (bts ? '<div class="pd-acoes">' + bts + '</div>' : '') + '</div>';
+  }
+  function htmlPedidoVariosPD(p) {
+    const novo = p.status === 'pago'; const c = estLinksPD(p); const n = p.links.length; const decididos = c.aceito + c.recusado; const parcial = p.status === 'aceito' && c.recusado > 0;
+    const chips = '<span class="g-chip ' + CLASSE_ST_PD[p.status] + '">' + esc(parcial ? 'Aceito em parte' : ROT_ST_PD[p.status]) + '</span><span class="g-chip">' + esc(n + ' links') + '</span><span class="g-chip">' + esc(ienesPD(p.ienes)) + '</span><span class="g-chip ok pd-valor">' + esc(brlPD(p.valor_centavos)) + '</span>' + (c.recusado ? '<span class="g-chip bad">' + esc('devolver ' + brlPD(c.vr)) + '</span>' : '');
+    const meta = 'Pago ' + esc(quandoRel(p.pago_em)) + (novo && decididos ? ' · ' + esc(decididos + ' de ' + n + ' links decididos') : '');
+    const quem = '<strong>@' + esc(p.handle) + '</strong>' + (p.whatsapp_final ? ' <span class="g-chip mc-final">final ' + esc(p.whatsapp_final) + '</span>' : '') + (p.tem_numero ? '' : ' <span class="g-chip warn">número apagado</span>');
+    const dec = novo ? '' : '<p class="ml-meta pd-dec">' + (p.status === 'recusado' ? 'Recusado' : (parcial ? 'Decidido' : 'Aceito')) + (p.status_nome ? ' por ' + esc(p.status_nome) : '') + ' · ' + esc(quandoRel(p.status_em)) + '</p>';
+    const soma = decididos ? '<p class="pd-soma">' + [c.aceito ? '<strong>Aceitos:</strong> ' + esc(brlPD(c.va)) : '', c.pendente ? '<strong>A decidir:</strong> ' + esc(brlPD(c.vp)) : '', c.recusado ? '<strong>A devolver:</strong> ' + esc(brlPD(c.vr)) + ' (por fora do painel)' : ''].filter(Boolean).join(' · ') + '</p>' : '';
+    return '<section class="sc-card rp-card pd-card' + (novo ? ' pd-novo' : '') + '" id="pd-' + p.id + '" aria-label="Pedido ' + p.id + ' com ' + n + ' links">' +
+      '<div class="pd-cab"><div><h2>Pedido #' + p.id + '</h2><div class="ml-meta">' + meta + '</div></div><div class="pd-chips">' + chips + '</div></div>' +
+      '<div class="pd-grade"><div class="pd-bloco"><span class="mc-rot">Pessoa</span><span>' + quem + '</span></div><div class="pd-bloco"><span class="mc-rot">Pagamento</span><span>Um pagamento só: ' + esc(brlPD(p.valor_centavos)) + ' (' + esc(ienesPD(p.ienes)) + ')</span></div></div>' +
+      '<div class="pd-links" role="list" aria-label="Links do pedido ' + p.id + '">' + p.links.map((k) => htmlLinkItemPD(p, k)).join('') + '</div>' + soma + dec + htmlAcoesPD(p) + '</section>';
+  }
+  function htmlAcoesVariosPD(p) {
+    const zap = podeZapPD(p); const c = estLinksPD(p); const n = p.links.length;
+    const b = (acao, cls, txt) => '<button type="button" class="' + cls + '" data-acao="' + acao + '" data-id="' + p.id + '">' + txt + '</button>';
+    let h;
+    if (c.pendente === n) h = b('mc-pd-aceitar', 'g-btn primario', 'ACEITAR OS ' + n + ' LINKS') + b('mc-pd-recusar', 'g-btn cb-perigo', 'RECUSAR OS ' + n + ' LINKS') + (zap ? b('mc-pd-avisar', 'sc-mini', 'Chamar no WhatsApp') : '');
+    else if (c.pendente > 0) h = b('mc-pd-lk-aceitar-resto', 'g-btn primario', c.pendente === 1 ? 'ACEITAR O LINK QUE FALTA' : 'ACEITAR OS ' + c.pendente + ' QUE FALTAM') + (zap ? b('mc-pd-avisar', 'sc-mini', 'Chamar no WhatsApp') : '');
+    else h = (zap ? b('mc-pd-avisar', 'sc-mini', 'Avisar no WhatsApp') : '') + (p.tem_numero ? b('mc-pd-voltar', 'sc-mini', 'Voltar tudo para “a decidir”') : '');
+    return h ? '<div class="pd-acoes">' + h + '</div>' : '';
+  }
+  function htmlLinksJanPD(p) {      /* a lista dos links dentro das janelas do pedido inteiro */
+    return '<div class="pd-lks">' + p.links.map((k) => '<p class="ml-meta" style="margin:0">Link ' + k.indice + ': ' + htmlLinkPD(k.link) + ' · ' + esc(ienesPD(k.ienes)) + ' · ' + esc(brlPD(k.valor_centavos)) + (k.status !== 'pendente' ? ' · ' + esc(ROT_LK_PD[k.status].toLowerCase()) : '') + '</p>').join('') + '</div>';
+  }
+  function resumoLinkPD(p, k) {      /* o resumo de UM link dentro da janela dele */
+    return '<div class="pd-resumo-jan"><p style="margin:0"><strong>@' + esc(p.handle) + '</strong> · pedido #' + p.id + ' · link ' + k.indice + ' de ' + p.links.length + '</p>' +
+      '<p style="margin:0">' + esc(ienesPD(k.ienes)) + ' · <strong>' + esc(brlPD(k.valor_centavos)) + '</strong></p><p class="ml-meta" style="margin:0">Anúncio: ' + htmlLinkPD(k.link) + '</p></div>';
+  }
+  /* abre a janela de UM link; devolve { p, k } ou null (e já avisa) se o link não está mais como a tela mostrava */
+  function linkParaJanelaPD(id, ind, esperado) {
+    const p = pedidoDoPD(id); const k = linkDoPD(p, ind); if (!p || !k) return null;
+    if (esperado === 'pendente' ? k.status !== 'pendente' : k.status === 'pendente') { toast(MSG_PD.status_mudou); lerPD(); return null; }
+    return { p, k };
+  }
+  function pedirAceitarLinkPD(id, ind) {
+    const x = linkParaJanelaPD(id, ind, 'pendente'); if (!x) return; const p = x.p; const k = x.k; const ultimo = estLinksPD(p).pendente === 1;
+    PD.jan = { tipo: 'aceitar-link', id, ind, de: 'pendente', mexeuMsg: false };
+    abrirModal(marcaJanPD('aceitar-link', id, ind) + cabJanPD('Aceitar o link ' + ind + ' do pedido #' + id + '?') + resumoLinkPD(p, k) +
+      '<ul class="at-regras"><li>Só este link passa de “a decidir” para “aceito”. Fica anotado quem aceitou e quando.</li><li>Confirme só depois de comprar (ou ter certeza de que vai comprar) este item na Mercari.</li>' +
+      (ultimo ? '<li>É o último link a decidir: o pedido inteiro passa para “Aceitos”.</li>' : '') +
+      '<li>Quando terminar de decidir os links, use “Avisar no WhatsApp” no pedido para mandar uma mensagem só.</li></ul>' + erroHtmlPD +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-pd-lk-aceitar-ok">Aceitar o link ' + ind + '</button></div>');
+  }
+  function pedirRecusarLinkPD(id, ind) {
+    const x = linkParaJanelaPD(id, ind, 'pendente'); if (!x) return; const p = x.p; const k = x.k; const c = estLinksPD(p);
+    PD.jan = { tipo: 'recusar-link', id, ind, de: 'pendente', mexeuMsg: false };
+    abrirModal(marcaJanPD('recusar-link', id, ind) + cabJanPD('Recusar o link ' + ind + ' do pedido #' + id + '?') + resumoLinkPD(p, k) +
+      '<ul class="at-regras"><li>Só este link vai para “recusado”, com o motivo (as outras GOMs veem o motivo).</li><li><strong>O painel não devolve o dinheiro.</strong> Devolva ' + esc(brlPD(k.valor_centavos)) + ' (o valor deste link) por fora do painel e avise a pessoa.</li>' +
+      (c.pendente === 1 ? '<li>É o último link a decidir: o pedido inteiro passa para “' + (c.aceito ? 'Aceitos' : 'Recusados') + '”.</li>' : '') +
+      '<li>Quando terminar de decidir os links, use “Avisar no WhatsApp” no pedido para mandar uma mensagem só.</li></ul>' +
+      '<div class="cs-campo"><label for="pd-motivo">Motivo da recusa (de 3 a 300 letras)</label><input id="pd-motivo" type="text" maxlength="' + MOTIVO_MAX_PD + '" data-pd="motivo" autocomplete="off" placeholder="Ex.: O anúncio já foi vendido."></div>' +
+      '<div class="pd-motivos" role="group" aria-label="Motivos prontos">' + MOTIVOS_PD.map((m, i) => '<button type="button" class="sc-mini" data-acao="mc-pd-motivo" data-i="' + i + '">' + esc(m.replace(/\.$/, '')) + '</button>').join('') + '</div>' + erroHtmlPD +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-pd-lk-recusar-ok">Recusar o link ' + ind + '</button></div>');
+    const m = $('#pd-motivo'); if (m) m.focus();
+  }
+  function recusarLinkOkPD() {
+    if (!janAbertaPD('recusar-link')) return;
+    const motivo = limparMotivoPD(valorMC('pd-motivo')); const em = erroMotivoPD(motivo);
+    if (em) { const m = $('#pd-motivo'); if (m) m.setAttribute('aria-invalid', 'true'); return erroJanPD(em); }
+    return decidirLinkOkPD('recusar-link', 'recusado', motivo);
+  }
+  function pedirVoltarLinkPD(id, ind) {
+    const x = linkParaJanelaPD(id, ind, 'decidido'); if (!x) return; const p = x.p; const k = x.k;
+    if (!p.tem_numero) { toast(MSG_PD.numero_apagado); return; }
+    PD.jan = { tipo: 'voltar-link', id, ind, de: k.status, mexeuMsg: false };
+    abrirModal(marcaJanPD('voltar-link', id, ind) + cabJanPD('Voltar o link ' + ind + ' do pedido #' + id + ' para “a decidir”?') + resumoLinkPD(p, k) +
+      '<ul class="at-regras"><li>Use só se clicou sem querer. O link sai de “' + esc(ROT_LK_PD[k.status].toLowerCase() + 's') + '” e volta para “a decidir”.</li><li>Isso fica anotado (quem e quando).</li><li>A mensagem que já foi mandada no WhatsApp não é desfeita' + (k.status === 'recusado' ? ', e o motivo da recusa deste link é apagado' : '') + '.</li></ul>' + erroHtmlPD +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-pd-lk-voltar-ok">Voltar o link ' + ind + '</button></div>');
+  }
+  async function decidirLinkOkPD(tipo, status, motivo) {
+    const j = janAbertaPD(tipo); if (!j || PD.gravando) return;
+    const p = pedidoDoPD(j.id); const k = linkDoPD(p, j.ind); if (!p || !k) { fecharModal(); toast(MSG_PD.pedido_inexistente); return; }
+    PD.gravando = true; travarJanPD(true);
+    try {
+      const r = await rpc('gom_mercari_pedido_link_status', { p_pedido: j.id, p_indice: j.ind, p_status: status, p_motivo: status === 'recusado' ? motivo : null, p_de: j.de });
+      if (!r.ok) { falhaJanPD(r, 'link'); return; }
+      const d = r.dados;
+      if (!d || d.ok !== true || typeof d.mudou !== 'boolean' || typeof d.pedido_status !== 'string') { fecharModal(); toast('Não consegui confirmar a mudança. Use “Atualizar” e confira o pedido.'); await lerPD(); return; }
+      fecharModal(); await lerPD();
+      let t;
+      if (!d.mudou) t = 'O link ' + j.ind + ' do pedido #' + j.id + ' já estava ' + (status === 'pendente' ? 'em “a decidir”' : ROT_LK_PD[status].toLowerCase()) + ' (talvez por outra pessoa).';
+      else if (status === 'aceito') t = 'Link ' + j.ind + ' do pedido #' + j.id + ' aceito.';
+      else if (status === 'recusado') t = 'Link ' + j.ind + ' do pedido #' + j.id + ' recusado. Lembre de devolver ' + brlPD(k.valor_centavos) + ' por fora do painel.';
+      else t = 'Link ' + j.ind + ' do pedido #' + j.id + ' voltou para “a decidir”.';
+      if (d.mudou && status !== 'pendente' && d.pedido_status !== 'pago') t += ' Todos os links foram decididos: o pedido foi para “' + (d.pedido_status === 'aceito' ? 'Aceitos' : 'Recusados') + '”. Use “Avisar no WhatsApp” para avisar a pessoa.';
+      toast(t);
+    } finally { PD.gravando = false; }
+  }
+  /* aceitar de uma vez os links que ainda faltam (um por um, no banco: cada um confere que ainda está “a decidir”) */
+  function pedirAceitarRestoPD(id) {
+    const p = pedidoDoPD(id); if (!p || !p.links) return; const c = estLinksPD(p);
+    if (p.status !== 'pago' || !c.pendente) { toast(MSG_PD.status_mudou); lerPD(); return; }
+    PD.jan = { tipo: 'aceitar-resto', id, mexeuMsg: false };
+    abrirModal(marcaJanPD('aceitar-resto', id) + cabJanPD(c.pendente === 1 ? 'Aceitar o link que falta?' : 'Aceitar os ' + c.pendente + ' links que faltam?') + resumoJanPD(p) +
+      '<ul class="at-regras"><li>Vão para “aceito” só os ' + c.pendente + ' ' + (c.pendente === 1 ? 'link que ainda está' : 'links que ainda estão') + ' “a decidir” (' + esc(brlPD(c.vp)) + ' no total). Os que você já decidiu não mudam.</li><li>Fica anotado quem aceitou e quando, link por link.</li><li>Confirme só depois de comprar (ou ter certeza de que vai comprar) esses itens na Mercari.</li></ul>' + erroHtmlPD +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-pd-lk-resto-ok">' + (c.pendente === 1 ? 'Aceitar o link que falta' : 'Aceitar os ' + c.pendente + ' links') + '</button></div>');
+  }
+  async function aceitarRestoOkPD() {
+    const j = janAbertaPD('aceitar-resto'); if (!j || PD.gravando) return;
+    const p = pedidoDoPD(j.id); if (!p || !p.links) { fecharModal(); toast(MSG_PD.pedido_inexistente); return; }
+    const faltam = p.links.filter((k) => k.status === 'pendente'); if (!faltam.length) { fecharModal(); toast(MSG_PD.status_mudou); lerPD(); return; }
+    PD.gravando = true; travarJanPD(true);
+    let feitos = 0;
+    try {
+      for (let i = 0; i < faltam.length; i++) {
+        const r = await rpc('gom_mercari_pedido_link_status', { p_pedido: j.id, p_indice: faltam[i].indice, p_status: 'aceito', p_motivo: null, p_de: 'pendente' });
+        const d = r.ok ? r.dados : null;
+        if (!r.ok || !d || d.ok !== true || typeof d.mudou !== 'boolean') {      /* parou no primeiro problema: o que já foi aceito fica aceito, e a lista é lida de novo para mostrar como ficou */
+          fecharModal(); toast((r.ok ? 'Não consegui confirmar a mudança no link ' + faltam[i].indice + '.' : msgPD(r, 'link')) + (feitos ? ' Já foram aceitos ' + feitos + ' de ' + faltam.length + ' links.' : ' Nenhum link foi aceito agora.') + ' Confira o pedido.'); await lerPD(); return;
+        }
+        feitos += 1;
+      }
+      fecharModal(); await lerPD();
+      toast('Pedido #' + j.id + ': ' + (feitos === 1 ? '1 link aceito' : feitos + ' links aceitos') + '. Todos os links foram decididos: o pedido foi para “Aceitos”. Use “Avisar no WhatsApp” para avisar a pessoa.');
+    } finally { PD.gravando = false; }
+  }
+
   /* ---- os cliques, as digitações e o Enter desta parte ---- */
   const LEITURA_PD = new Set(['mc-pd-aba', 'mc-pd-mais']);
   function acaoPD(acao, a) {
     if (VC && !LEITURA_PD.has(acao)) { toast(MSG_RPC.ver_como); return true; }
     if (!LEITURA_PD.has(acao) && !podeMC()) { toast(MSG_RPC.sem_permissao); return true; }
-    const id = parseInt(a.getAttribute('data-id'), 10) || 0;
+    const id = parseInt(a.getAttribute('data-id'), 10) || 0; const ind = parseInt(a.getAttribute('data-ind'), 10) || 0;
     switch (acao) {
       case 'mc-pd-aba': { const k = a.getAttribute('data-aba'); if (ABAS_PD.some((x) => x[0] === k)) { PD.filtro = k; PD.limite = POR_PAGINA_PD; const ab = $('#pd-abas'); if (ab) ab.innerHTML = htmlAbasPD(); desenharListaPD(); } return true; }
       case 'mc-pd-mais': PD.limite += POR_PAGINA_PD; desenharListaPD(); return true;
@@ -10076,6 +10367,14 @@ const NAV = [
       case 'mc-pd-avisar-ok': avisarOkPD(); return true;
       case 'mc-pd-voltar': pedirVoltarPD(id); return true;
       case 'mc-pd-voltar-ok': voltarOkPD(); return true;
+      case 'mc-pd-lk-aceitar': pedirAceitarLinkPD(id, ind); return true;
+      case 'mc-pd-lk-aceitar-ok': decidirLinkOkPD('aceitar-link', 'aceito', ''); return true;
+      case 'mc-pd-lk-recusar': pedirRecusarLinkPD(id, ind); return true;
+      case 'mc-pd-lk-recusar-ok': recusarLinkOkPD(); return true;
+      case 'mc-pd-lk-voltar': pedirVoltarLinkPD(id, ind); return true;
+      case 'mc-pd-lk-voltar-ok': decidirLinkOkPD('voltar-link', 'pendente', ''); return true;
+      case 'mc-pd-lk-aceitar-resto': pedirAceitarRestoPD(id); return true;
+      case 'mc-pd-lk-resto-ok': aceitarRestoOkPD(); return true;
       default: return false;
     }
   }
@@ -10090,7 +10389,7 @@ const NAV = [
     const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-pd');
     if (e.key === 'Enter' && k === 'motivo') e.preventDefault();      /* Enter no motivo não recusa sozinho: recusar é sempre um clique */
   });
-  Object.assign(window.__real, { PD, normDadosPD, normPedidoPD, filtradosPD, ordenarPD, msgAceitoPD, msgRecusadoPD, msgChamarPD, erroMotivoPD, urlZapPD, limparMotivoPD, contagemPD, linkOkPD });      /* ganchos de leitura para os testes */
+  Object.assign(window.__real, { PD, normDadosPD, normPedidoPD, filtradosPD, ordenarPD, msgAceitoPD, msgRecusadoPD, msgChamarPD, erroMotivoPD, urlZapPD, limparMotivoPD, contagemPD, linkOkPD, normLinksPD, estLinksPD, msgMistoPD, msgDoStatusPD });      /* ganchos de leitura para os testes */
 
   window.__ir = ir; window.__rota = () => ROTA;
 
