@@ -646,7 +646,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 .pd-resumo-jan{display:flex;flex-direction:column;gap:4px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
 .pd-motivos{display:flex;flex-wrap:wrap;gap:6px}
 .pd-links{display:flex;flex-direction:column;gap:10px}
-.pd-lk{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.pd-lk{display:flex;flex-direction:row;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
+.pd-lk-corpo{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;flex:1 1 auto}
 .pd-lk.ok{background:var(--ok-bg);border-color:transparent}
 .pd-lk.bad{background:var(--bad-bg);border-color:transparent}
 .pd-lk-cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -654,6 +655,12 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 .pd-lk .pd-dec{margin:0}
 .pd-soma{margin:0;font-size:13.5px;line-height:1.5}
 .pd-lks{display:flex;flex-direction:column;gap:6px}
+.pd-anuncio{display:flex;align-items:flex-start;gap:12px;min-width:0;width:100%}
+.pd-anuncio-txt{display:flex;flex-direction:column;gap:6px;min-width:0;flex:1 1 auto}
+.pd-foto{flex:0 0 auto;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:96px;height:96px;border-radius:12px;overflow:hidden;background:var(--tint);border:1px solid var(--line);color:var(--muted);font-size:12px;line-height:1.3;text-align:center;text-decoration:none}
+.pd-foto img{display:block;width:100%;height:100%;object-fit:cover}
+.pd-foto.sem{padding:6px}
+.pd-foto-p{width:72px;height:72px}
 .pd-msg{display:block;width:100%;box-sizing:border-box;min-height:150px;padding:12px 14px;border:1px solid var(--field-line);border-radius:14px;background:var(--surface);color:var(--ink);font:inherit;font-size:13.5px;line-height:1.5;resize:vertical}
 .pd-msg:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
 .modal textarea[aria-invalid=true],.modal input[aria-invalid=true]{border-color:var(--coral-dark)}
@@ -10000,6 +10007,20 @@ const NAV = [
   }
   function desenharListaPD() { const l = $('#pd-lista'); if (l) l.innerHTML = htmlListaPD(); }
   const htmlLinkPD = (l) => (linkOkPD(l) ? '<a class="g-link pd-link" href="' + esc(l) + '" target="_blank" rel="noopener noreferrer">' + esc(l) + '</a>' : '<span class="pd-link">' + esc(l) + '</span>');
+  /* a fotinha do anúncio: o endereço da foto é montado SÓ com o código do item (m + números) tirado do link, nunca com texto solto. A Mercari só entrega a foto quando a página não manda o endereço do nosso site (referrerpolicy="no-referrer").
+     Link sem código (Mercari Shops) ou foto que não abre (anúncio apagado, Mercari recusou): mostra "Sem foto" e o resto do cartão segue igual. */
+  const codigoItemPD = (l) => { const m = /^https:\/\/jp\.mercari\.com\/item\/(m[0-9]{6,15})$/.exec(String(l || '')); return m ? m[1] : ''; };
+  function htmlFotoPD(l, peq) {
+    const c = codigoItemPD(l); const cls = 'pd-foto' + (peq ? ' pd-foto-p' : '');
+    if (!c) return '<span class="' + cls + ' sem" role="img" aria-label="Sem foto para este tipo de link">Sem foto</span>';
+    return '<a class="' + cls + '" href="' + esc(l) + '" target="_blank" rel="noopener noreferrer" aria-label="Foto do anúncio (abre o anúncio na Mercari)"><img class="pd-foto-img" src="https://static.mercdn.net/thumb/photos/' + c + '_1.jpg" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer"></a>';
+  }
+  const htmlAnuncioPD = (l, peq) => '<div class="pd-anuncio">' + htmlFotoPD(l, peq) + '<div class="pd-anuncio-txt">' + htmlLinkPD(l) + '</div></div>';
+  document.addEventListener('error', (e) => {      /* "error" de imagem não sobe pela página: por isso a escuta é na fase de captura */
+    const im = e.target; if (!im || im.tagName !== 'IMG' || !im.classList || !im.classList.contains('pd-foto-img')) return;
+    const a = im.parentNode; if (!a || !a.classList) return;
+    a.classList.add('sem'); a.setAttribute('aria-label', 'Sem foto (abre o anúncio na Mercari)'); a.replaceChildren(document.createTextNode('Sem foto'));
+  }, true);
 
   /* ---- o cartão de cada pedido ---- */
   function htmlPedidoPD(p) {
@@ -10012,7 +10033,7 @@ const NAV = [
     const motivo = p.status === 'recusado' && p.recusa_motivo ? '<p class="pd-motivo"><strong>Motivo da recusa:</strong> ' + esc(p.recusa_motivo) + '</p>' : '';
     return '<section class="sc-card rp-card pd-card' + (novo ? ' pd-novo' : '') + '" id="pd-' + p.id + '" aria-label="Pedido ' + p.id + '">' +
       '<div class="pd-cab"><div><h2>Pedido #' + p.id + '</h2><div class="ml-meta">' + meta + '</div></div><div class="pd-chips">' + chips + '</div></div>' +
-      '<div class="pd-grade"><div class="pd-bloco"><span class="mc-rot">Pessoa</span><span>' + quem + '</span></div><div class="pd-bloco"><span class="mc-rot">Anúncio na Mercari</span>' + htmlLinkPD(p.link) + '</div></div>' +
+      '<div class="pd-grade"><div class="pd-bloco"><span class="mc-rot">Pessoa</span><span>' + quem + '</span></div><div class="pd-bloco"><span class="mc-rot">Anúncio na Mercari</span>' + htmlAnuncioPD(p.link) + '</div></div>' +
       dec + motivo + htmlAcoesPD(p) + '</section>';
   }
   function htmlAcoesPD(p) {
@@ -10056,7 +10077,7 @@ const NAV = [
   const erroHtmlPD = '<p class="g-erro" id="pd-m-erro" role="alert" hidden></p>';
   function resumoJanPD(p) {
     return '<div class="pd-resumo-jan"><p style="margin:0"><strong>@' + esc(p.handle) + '</strong> · ' + esc(ienesPD(p.ienes)) + ' · <strong>' + esc(brlPD(p.valor_centavos)) + '</strong></p>' +
-      '<p class="ml-meta" style="margin:0">' + (p.whatsapp_final ? 'final ' + esc(p.whatsapp_final) + ' · ' : '') + 'pago ' + esc(quandoRel(p.pago_em)) + '</p>' + (p.links ? htmlLinksJanPD(p) : '<p class="ml-meta" style="margin:0">Anúncio: ' + htmlLinkPD(p.link) + '</p>') + '</div>';
+      '<p class="ml-meta" style="margin:0">' + (p.whatsapp_final ? 'final ' + esc(p.whatsapp_final) + ' · ' : '') + 'pago ' + esc(quandoRel(p.pago_em)) + '</p>' + (p.links ? htmlLinksJanPD(p) : '<div class="pd-anuncio">' + htmlFotoPD(p.link, true) + '<p class="ml-meta" style="margin:0">Anúncio: ' + htmlLinkPD(p.link) + '</p></div>') + '</div>';
   }
   const campoMsgPD = (txt) => '<div class="cs-campo"><label for="pd-msg">Mensagem do WhatsApp (você pode mudar)</label><textarea id="pd-msg" class="pd-msg" rows="8" maxlength="' + MSG_MAX_PD + '" data-pd="msg" autocomplete="off">' + esc(txt) + '</textarea></div>';
   const erroJanPD = (t) => { const e = $('#pd-m-erro'); if (e) { e.textContent = t; e.hidden = false; } else toast(t); };
@@ -10229,8 +10250,8 @@ const NAV = [
     const mot = k.status === 'recusado' ? (k.recusa_motivo ? '<p class="pd-motivo"><strong>Motivo da recusa:</strong> ' + esc(k.recusa_motivo) + '</p>' : '') + '<p class="ml-meta" style="margin:0">Devolva ' + esc(brlPD(k.valor_centavos)) + ' por fora do painel.</p>' : '';
     const b = (acao, c, txt) => '<button type="button" class="' + c + '" data-acao="' + acao + '" data-id="' + p.id + '" data-ind="' + k.indice + '">' + txt + '</button>';
     const bts = k.status === 'pendente' ? b('mc-pd-lk-aceitar', 'sc-mini mc-ok', 'Aceitar este link') + b('mc-pd-lk-recusar', 'sc-mini cb-perigo', 'Recusar este link') : (p.tem_numero ? b('mc-pd-lk-voltar', 'sc-mini', 'Voltar para “a decidir”') : '');
-    return '<div class="' + cls + '" role="listitem" id="pd-' + p.id + '-l' + k.indice + '"><div class="pd-lk-cab"><span class="mc-n" aria-label="Link ' + k.indice + '">' + k.indice + '</span><span class="g-chip ' + CLASSE_LK_PD[k.status] + '">' + esc(ROT_LK_PD[k.status]) + '</span><span class="g-chip">' + esc(ienesPD(k.ienes)) + '</span><span class="g-chip ok pd-valor">' + esc(brlPD(k.valor_centavos)) + '</span></div>' +
-      '<div>' + htmlLinkPD(k.link) + '</div>' + dec + mot + (bts ? '<div class="pd-acoes">' + bts + '</div>' : '') + '</div>';
+    return '<div class="' + cls + '" role="listitem" id="pd-' + p.id + '-l' + k.indice + '">' + htmlFotoPD(k.link, true) + '<div class="pd-lk-corpo"><div class="pd-lk-cab"><span class="mc-n" aria-label="Link ' + k.indice + '">' + k.indice + '</span><span class="g-chip ' + CLASSE_LK_PD[k.status] + '">' + esc(ROT_LK_PD[k.status]) + '</span><span class="g-chip">' + esc(ienesPD(k.ienes)) + '</span><span class="g-chip ok pd-valor">' + esc(brlPD(k.valor_centavos)) + '</span></div>' +
+      '<div>' + htmlLinkPD(k.link) + '</div>' + dec + mot + (bts ? '<div class="pd-acoes">' + bts + '</div>' : '') + '</div></div>';
   }
   function htmlPedidoVariosPD(p) {
     const novo = p.status === 'pago'; const c = estLinksPD(p); const n = p.links.length; const decididos = c.aceito + c.recusado; const parcial = p.status === 'aceito' && c.recusado > 0;
@@ -10258,7 +10279,7 @@ const NAV = [
   }
   function resumoLinkPD(p, k) {      /* o resumo de UM link dentro da janela dele */
     return '<div class="pd-resumo-jan"><p style="margin:0"><strong>@' + esc(p.handle) + '</strong> · pedido #' + p.id + ' · link ' + k.indice + ' de ' + p.links.length + '</p>' +
-      '<p style="margin:0">' + esc(ienesPD(k.ienes)) + ' · <strong>' + esc(brlPD(k.valor_centavos)) + '</strong></p><p class="ml-meta" style="margin:0">Anúncio: ' + htmlLinkPD(k.link) + '</p></div>';
+      '<p style="margin:0">' + esc(ienesPD(k.ienes)) + ' · <strong>' + esc(brlPD(k.valor_centavos)) + '</strong></p><div class="pd-anuncio">' + htmlFotoPD(k.link, true) + '<p class="ml-meta" style="margin:0">Anúncio: ' + htmlLinkPD(k.link) + '</p></div></div>';
   }
   /* abre a janela de UM link; devolve { p, k } ou null (e já avisa) se o link não está mais como a tela mostrava */
   function linkParaJanelaPD(id, ind, esperado) {
