@@ -648,6 +648,11 @@ input[type=checkbox],input[type=radio]{accent-color:var(--purple)}
 .pd-links{display:flex;flex-direction:column;gap:10px}
 .pd-lk{display:flex;flex-direction:row;align-items:flex-start;gap:12px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;min-width:0;overflow-wrap:anywhere}
 .pd-lk-corpo{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;flex:1 1 auto}
+.pd-bloco .sc-mini{align-self:flex-start}
+.pd-passos{align-self:stretch;width:100%}
+.mc-passo.pd-bloq{opacity:.55}
+.pd-lk-corpo .pd-passos{gap:6px}
+.pd-lk-corpo .mc-passo,.pd-lk-corpo .pd-passos .g-btn{font-size:13px;padding:6px 10px;min-height:36px}
 .pd-lk.ok{background:var(--ok-bg);border-color:transparent}
 .pd-lk.bad{background:var(--bad-bg);border-color:transparent}
 .pd-lk-cab{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
@@ -2185,7 +2190,7 @@ const NAV = [
   }
   /* "Ver como ADM" (l4_acessos.js): enquanto VC existe, a página só olha. Só passam estas funções do banco, que apenas leem e não gravam nada; todo o resto é recusado aqui, antes de sair para a rede. */
   let VC = null;
-  const LEITURAS_VC = new Set(['gom_comprovantes', 'gom_cobranca_lotes_resumo', 'gom_cobranca_lote_detalhe', 'gom_cobranca_links_abertos', 'gom_fotos_pobs', 'gom_fotos_cegs_lista', 'gom_repasse_foto', 'gom_repasses_liberado_ver', 'gom_mercari_listar', 'gom_mercari_pedidos_listar', 'gom_mercari_valores_listar', 'gom_mercari_pedidos_links_listar']);
+  const LEITURAS_VC = new Set(['gom_comprovantes', 'gom_cobranca_lotes_resumo', 'gom_cobranca_lote_detalhe', 'gom_cobranca_links_abertos', 'gom_fotos_pobs', 'gom_fotos_cegs_lista', 'gom_repasse_foto', 'gom_repasses_liberado_ver', 'gom_mercari_listar', 'gom_mercari_pedidos_listar', 'gom_mercari_valores_listar', 'gom_mercari_pedidos_links_listar', 'gom_mercari_pedidos_andamento_listar']);
   async function rpc(nome, args) {
     if (!SB) return { ok: false, msg: 'O banco não está conectado nesta página.' };
     if (VC && !LEITURAS_VC.has(nome)) return { ok: false, erro: { message: 'ver_como' }, msg: MSG_RPC.ver_como };
@@ -9018,7 +9023,9 @@ const NAV = [
     set_inexistente: 'Esse set não existe mais. A lista foi atualizada.', item_inexistente: 'Esse item não existe mais. A lista foi atualizada.',
     itens_invalido: 'O set precisa ter de 1 a 50 itens.', itens_demais: 'Um set pode ter no máximo 50 itens.', itens_vazio: 'Digite quantos itens tem o set (de 1 a 50).',
     numero_vazio: 'Digite o número do set.', numero_invalido: 'O número do set precisa ser de 1 a 99999.',
-    numero_repetido: 'Já existe um set com esse número (outra pessoa pode ter acabado de criar). A lista foi atualizada: escolha outro número.',
+    numero_repetido: 'Já existe um set com esse número (outra pessoa pode ter acabado de criar ou trocar). A lista foi atualizada: escolha outro número.',
+    numero_mudou: 'Outra pessoa já trocou o número desse set. A lista foi atualizada: confira antes de mudar.',
+    sem42: 'Falta instalar no banco a parte de trocar o número do set (o SQL 42). Depois de instalar, use “Atualizar”.',
     id_pedido_invalido: 'O ID do pedido pode ter até 60 letras, sem caracteres estranhos.',
     final_invalido: 'O final do telefone precisa ter 4 números.',
     valor_formato: 'Escreva o valor em reais, por exemplo 121,70 (vírgula nos centavos).',
@@ -9041,7 +9048,7 @@ const NAV = [
     const c = r && r.erro ? String(r.erro.message || '') : '';
     if (c === 'sem_permissao' && aoExcluir) return 'Você não tem a permissão "Excluir sets da Mercari". Peça para a administradora.';
     if (MSG_MC[c]) return MSG_MC[c];
-    if (semBancoMC(r)) return parte === '40' ? MSG_MC.sem40 : MSG_MC.sem37;      /* a lista já veio do banco, então só pode faltar a parte dos claims e do ID do pedido (SQL 37) */
+    if (semBancoMC(r)) return parte === '42' ? MSG_MC.sem42 : (parte === '40' ? MSG_MC.sem40 : MSG_MC.sem37);      /* a lista já veio do banco, então só pode faltar a parte dos claims e do ID do pedido (SQL 37) */
     return (r && r.msg) || 'Não foi possível concluir agora.';
   }
   /* o banco ainda não tem a parte da Mercari (o SQL 36 não rodou): o servidor responde que a função não existe */
@@ -9223,7 +9230,8 @@ const NAV = [
     const itens = s.itens || []; const ultimo = itens.length ? itens[itens.length - 1] : null; const pode = !!MC.dados && MC.dados.pode_excluir === true && !VC;
     const razaoTirar = itens.length <= 1 ? 'O set precisa ter pelo menos 1 item.' : (ultimo && ultimo.dono_handle ? 'O último item tem dono: tire o dono dele antes.' : '');
     const cheio = itens.length >= 50;
-    const edicao = canc ? '' : '<button type="button" class="sc-mini" data-acao="mc-item-add" data-id="' + s.id + '"' + (cheio ? ' disabled title="O set já tem 50 itens."' : dis) + '>Acrescentar itens</button>' +
+    const edicao = canc ? '' : '<button type="button" class="sc-mini" data-acao="mc-numero" data-id="' + s.id + '"' + dis + '>Trocar o número do set</button>' +
+      '<button type="button" class="sc-mini" data-acao="mc-item-add" data-id="' + s.id + '"' + (cheio ? ' disabled title="O set já tem 50 itens."' : dis) + '>Acrescentar itens</button>' +
       '<button type="button" class="sc-mini" data-acao="mc-item-rem" data-id="' + s.id + '"' + (razaoTirar ? ' disabled title="' + esc(razaoTirar) + '"' : dis) + '>Tirar o último item</button>' +
       '<button type="button" class="sc-mini" data-acao="mc-dono-todos" data-id="' + s.id + '"' + dis + '>Mesmo dono em todos os itens</button>';
     const excluir = pode ? '<button type="button" class="sc-mini cb-perigo" data-acao="mc-excluir" data-id="' + s.id + '"' + dis + '>Excluir set</button>' : '';
@@ -9454,6 +9462,31 @@ const NAV = [
     if (!r) { travarOkMC(false); return; }
     if (!r.ok) { travarOkMC(false); return falhouMC(r); }
     fecharModal(); await depoisMC('Link do Set ' + num + ' tirado.', id);
+  }
+
+  /* ---- o NÚMERO do set (SQL 42): o número é digitado por quem cria, então precisa dar para corrigir ---- */
+  function abrirNumeroMC(id) {
+    const s = setDoMC(id); if (!s) return; if (s.status === 'cancelado') return toast(MSG_MC.mercari_cancelado);
+    abrirModal('<h2>Trocar o número do Set ' + s.numero + '</h2>' +
+      '<div class="cs-campo"><label for="mc-n-inp">Novo número do set (de 1 a 99999)</label><input id="mc-n-inp" type="text" inputmode="numeric" maxlength="5" placeholder="Ex.: 12" autocomplete="off" data-mc="num" value="' + s.numero + '"></div>' +
+      '<p class="ml-meta" style="margin:0">Use só para corrigir um número digitado errado. Dois sets não podem ter o mesmo número. Os itens, os donos, o link e as fotos do set não mudam.</p>' +
+      '<p class="g-erro" id="mc-m-erro" role="alert" hidden></p><div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-numero-ok" data-id="' + id + '">Salvar número</button></div>');
+    const f = $('#mc-n-inp'); if (f) { f.focus(); try { f.select(); } catch (e) { /* ignora */ } }
+  }
+  async function salvarNumeroMC(id) {
+    const s = setDoMC(id); if (!s) return fecharModal(); const t = valorMC('mc-n-inp').trim();
+    if (!t) return erroModalMC(MSG_MC.numero_vazio);
+    const n = /^[0-9]{1,5}$/.test(t) ? parseInt(t, 10) : 0;
+    if (!(n >= 1 && n <= 99999)) return erroModalMC(MSG_MC.numero_invalido);
+    if (n === s.numero) { fecharModal(); return toast('Esse já é o número do Set ' + s.numero + '.'); }
+    if (((MC.dados && MC.dados.sets) || []).some((x) => x.numero === n && x.id !== id)) return erroModalMC('Já existe o Set ' + n + '. Escolha outro número.');
+    const antes = s.numero; travarOkMC(true);
+    const r = await chamarMC(id, 'gom_mercari_set_numero', { p_set: id, p_numero: n, p_de: antes }, 'Trocando o número…');
+    if (!r) { travarOkMC(false); return; }
+    if (!r.ok) { travarOkMC(false); return falhouMC(r, false, '42'); }
+    const d = r.dados;
+    if (!d || d.ok !== true || typeof d.mudou !== 'boolean') { fecharModal(); await lerMC(); return toast('Não consegui confirmar a mudança. Use “Atualizar” e confira o set.'); }
+    fecharModal(); await depoisMC(d.mudou ? 'Set ' + antes + ' agora é o Set ' + n + '.' : 'O Set ' + n + ' já estava com esse número.', id);
   }
 
   /* ---- o dono de cada item (a edição abre no próprio item) ---- */
@@ -9712,6 +9745,8 @@ const NAV = [
       case 'mc-status-ok': mudarStatusMC(id, st); return true;
       case 'mc-cancelar': pedirCancelarMC(id); return true;
       case 'mc-cancelar-ok': mudarStatusMC(id, 'cancelado'); return true;
+      case 'mc-numero': abrirNumeroMC(id); return true;
+      case 'mc-numero-ok': salvarNumeroMC(id); return true;
       case 'mc-link': abrirLinkMC(id); return true;
       case 'mc-link-ok': salvarLinkMC(id); return true;
       case 'mc-link-tirar': pedirTirarLinkMC(id); return true;
@@ -9765,6 +9800,7 @@ const NAV = [
       return;
     }
     if (k === 'fin') { const x = $('#mc-m-erro'); if (x) x.hidden = true; const v = soDigitosMC(t.value, 4); if (t.value !== v) t.value = v; return; }
+    if (k === 'num') { const x = $('#mc-m-erro'); if (x) x.hidden = true; const v = soDigitosMC(t.value, 5); if (t.value !== v) t.value = v; return; }
     if (k === 'm') { const x = $('#mc-m-erro'); if (x) x.hidden = true; }
   });
   /* o nome e o final de quem já é conhecido aparecem sozinhos ao sair do campo @ e também no Enter dele (ver conhecidoMC) */
@@ -9793,7 +9829,7 @@ const NAV = [
         const campos = Array.from(document.querySelectorAll('.fundo-modal [data-mc^="cr-"]')); const p = campos.indexOf(t);
         if (p >= 0 && campos[p + 1]) campos[p + 1].focus(); return;
       }
-      if (k === 'm' || k === 'fin') { e.preventDefault(); if (t.id === 'mc-t-h') autoTodosMC(); const b = $('.fundo-modal .g-btn.primario'); if (b && !b.disabled) b.click(); }
+      if (k === 'm' || k === 'fin' || k === 'num') { e.preventDefault(); if (t.id === 'mc-t-h') autoTodosMC(); const b = $('.fundo-modal .g-btn.primario'); if (b && !b.disabled) b.click(); }
     } else if (e.key === 'Escape' && (k === 'ed-h' || k === 'ed-n' || k === 'ed-f')) { cancelarDonoMC(); } else if (e.key === 'Escape' && k === 'ev-v') { cancelarValorMC(); }
   });
   /* (a regra "janela só fecha pelo X ou pelos botões; clicar fora e Esc não fecham" vale para TODAS as janelas do painel desde 06/12 e está em abrirModal, no começo da página) */
@@ -9801,7 +9837,9 @@ const NAV = [
 
   /* ================================================ Mercari: PEDIDOS INDIVIDUAIS (SQL 39) ================================================
      Pedidos que a pessoa pagou DIRETO pela calculadora do site (botão SOLICITAR PEDIDO + InfinitePay). Eles só chegam aqui depois que o pagamento é confirmado (o banco nem entrega os que ainda esperam pagamento).
-     A GOM compra o item na Mercari e clica em PEDIDO ACEITO (a janela abre o WhatsApp da pessoa com uma mensagem pronta, que dá para mudar) ou em RECUSAR (o motivo é obrigatório; o dinheiro é devolvido por fora do painel).
+     A GOM compra o item na Mercari e marca "Comprado" (a janela abre o WhatsApp da pessoa com uma mensagem pronta, que dá para mudar) ou cancela (o motivo é obrigatório; o dinheiro é devolvido por fora do painel).
+     Os status são os MESMOS do set (SQL 42): Solicitado para proxy > Comprado > Chegou na warehouse > Enviado Brasil > Chegou na GOM, ou Cancelado. Cada item anda sozinho (pedido com vários links: cada link).
+     Dá para EDITAR o link de cada item e o @ do pedido (SQL 42): o valor pago e os ienes não mudam.
      Pagamento imediato: não tem prazo, multa nem "em atraso", e aceitar NÃO cria Set.
      Tudo passa por funções do banco (gom_mercari_pedidos_listar, gom_mercari_pedido_status e gom_mercari_pedido_contato), que conferem a permissão "Mercari" (o WhatsApp completo também pede "Ver número completo") e anotam quem fez o quê.
      O WhatsApp completo NUNCA vem na lista: só o final (4 números). Ele só é pedido ao banco na hora de abrir a conversa e vai direto para o endereço wa.me (nunca para o registro de ações nem para o armazenamento do navegador).
@@ -9812,10 +9850,12 @@ const NAV = [
   const ST_PD = ['pago', 'aceito', 'recusado'];
   const ROT_ST_PD = { pago: 'Novo', aceito: 'Aceito', recusado: 'Recusado' };
   const ST_LK_PD = ['pendente', 'aceito', 'recusado'];      /* os estados de UM link de pedido com vários links (SQL 41) */
-  const ROT_LK_PD = { pendente: 'A decidir', aceito: 'Aceito', recusado: 'Recusado' };
-  const CLASSE_LK_PD = { pendente: 'aberto', aceito: 'ok', recusado: 'bad' };
-  const CLASSE_ST_PD = { pago: 'aberto', aceito: 'ok', recusado: 'bad' };
-  const ABAS_PD = [['pago', 'Novos'], ['aceito', 'Aceitos'], ['recusado', 'Recusados'], ['todos', 'Todos']];
+  /* os STATUS do pedido individual são os MESMOS do set (SQL 42): Solicitado para proxy > Comprado > Chegou na warehouse > Enviado Brasil > Chegou na GOM (ou Cancelado).
+     No banco o pedido (ou o link) guarda "pago" (no link: "a decidir"), "aceito" e "recusado": pago = Solicitado para proxy, aceito = Comprado (a GOM compra o item na Mercari e aceita) e recusado = Cancelado.
+     Os 3 passos depois do Comprado ficam na tabela do andamento (SQL 42) e só valem enquanto o item continua aceito, desde a mesma decisão. */
+  const ROT_ETAPA_PD = Object.assign({}, ROT_ST_MC, { cancelado: 'Cancelado' });
+  const ST_ANDAMENTO_PD = ['chegou_warehouse', 'enviado_brasil', 'chegou_gom'];
+  const ABAS_PD = [['todos', 'Todos']].concat(ST_TODOS_MC.map((k) => [k, k === 'cancelado' ? 'Cancelados' : ROT_ST_MC[k]]));
   const LINK_CAIXA_PD = 'https://dazedcegs.com.br/cegs/';      /* o "link da caixa Mercari" da mensagem de aceito: por enquanto é a Área do Joiner (a dona ainda não confirmou) */
   const MOTIVO_MIN_PD = 3;
   const MOTIVO_MAX_PD = 300;
@@ -9823,28 +9863,37 @@ const NAV = [
   const MOTIVOS_PD = ['O anúncio já foi vendido.', 'O preço do anúncio mudou.', 'O link está errado ou o anúncio saiu do ar.', 'O vendedor não envia para o proxy.'];
   const LINK_OK_PD = /^https:\/\/jp\.mercari\.com\/(item\/m[0-9]{6,15}|shops\/product\/[A-Za-z0-9]{10,40})$/;      /* o mesmo formato que o banco aceita */
   const SUB_SETS_MC = 'Sets da caixa Mercari: itens numerados com a claim de cada um (@, nome e final do telefone), o ID do pedido, o link do anúncio, a foto do anúncio, a foto da warehouse e o status. Os sets mais novos aparecem primeiro.';
-  const SUB_PEDIDOS_PD = 'Pedidos que as pessoas pagaram direto pela calculadora do site. Você compra o item na Mercari e aceita o pedido aqui (ou recusa, com o motivo). Os mais antigos esperando você aparecem primeiro.';
-  const PD = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'pago', busca: '', limite: POR_PAGINA_PD, tBusca: 0, tAuto: 0, jan: null, gravando: false, sem41: false };
+  const SUB_PEDIDOS_PD = 'Pedidos que as pessoas pagaram direto pela calculadora do site. Você compra o item na Mercari e marca “Comprado” aqui (ou cancela, com o motivo). Depois o item segue pelos mesmos passos do set: Chegou na warehouse, Enviado Brasil e Chegou na GOM. Os mais antigos esperando você aparecem primeiro.';
+  const PD = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'solicitado_proxy', busca: '', limite: POR_PAGINA_PD, tBusca: 0, tAuto: 0, jan: null, gravando: false, sem41: false, sem42: false };
   const MSG_PD = {
     pedido_inexistente: 'Esse pedido não existe mais. A lista foi atualizada.',
     pedido_nao_pago: 'Esse pedido ainda não foi pago, então não dá para mexer nele.',
     status_mudou: 'Outra pessoa já mexeu neste pedido. A lista foi atualizada: confira o status antes de decidir.',
-    motivo_obrigatorio: 'Escreva o motivo da recusa (de 3 a 300 letras).',
+    motivo_obrigatorio: 'Escreva o motivo do cancelamento (de 3 a 300 letras).',
     motivo_invalido: 'O motivo precisa ter de 3 a 300 letras, sem caracteres estranhos.',
     status_invalido: 'Esse status não existe. Atualize a página.',
-    numero_apagado: 'O WhatsApp dessa pessoa já foi apagado (passaram mais de 90 dias), por isso o pedido não volta para “Novos”.',
+    numero_apagado: 'O WhatsApp dessa pessoa já foi apagado (passaram mais de 90 dias), por isso o pedido não volta para “Solicitado para proxy”.',
     sem_numero: 'O WhatsApp dessa pessoa já foi apagado (passaram mais de 90 dias): não dá para abrir a conversa.',
     sem_zap: 'Você não pode abrir o WhatsApp deste pedido (falta a permissão “Ver número completo” ou o número já foi apagado).',
     sem39: 'Falta instalar no banco a parte dos pedidos individuais (o SQL 39). Depois de instalar, use “Atualizar”.',
     link_inexistente: 'Esse link não existe mais neste pedido. A lista foi atualizada.',
-    sem41: 'Falta instalar no banco a parte dos pedidos com vários links (o SQL 41). Depois de instalar, use “Atualizar”.'
+    sem41: 'Falta instalar no banco a parte dos pedidos com vários links (o SQL 41). Depois de instalar, use “Atualizar”.',
+    sem42: 'Falta instalar no banco a parte dos status e de editar os pedidos (o SQL 42). Depois de instalar, use “Atualizar”.',
+    nao_aceito: 'Esse item não está mais como “Comprado”. A lista foi atualizada: confira antes de mudar.',
+    link_invalido: 'O link precisa ser de um anúncio da Mercari, no formato https://jp.mercari.com/item/m… (ou /shops/product/…), sem nada depois do código.',
+    link_repetido: 'Esse link já está em outro item deste pedido.',
+    link_mudou: 'Outra pessoa já trocou esse link. A lista foi atualizada: confira antes de mexer.',
+    item_cancelado: 'Este item está cancelado: o link não muda. Reabra o item antes (escolha “Solicitado para proxy” ou “Comprado”).',
+    handle_vazio: 'Digite o @ da pessoa.',
+    handle_invalido: 'O @ só pode ter letras, números, ponto, traço e sublinhado (até 40), sem espaços.',
+    handle_mudou: 'Outra pessoa já trocou o @ deste pedido. A lista foi atualizada: confira antes de mexer.'
   };
-  const ESTADO_PD = new Set(['status_mudou', 'pedido_inexistente', 'pedido_nao_pago', 'numero_apagado', 'link_inexistente']);      /* o pedido mudou por fora: fecha a janela, avisa e lê a lista de novo */
+  const ESTADO_PD = new Set(['status_mudou', 'pedido_inexistente', 'pedido_nao_pago', 'numero_apagado', 'link_inexistente', 'nao_aceito', 'link_mudou', 'handle_mudou', 'item_cancelado']);      /* o pedido mudou por fora: fecha a janela, avisa e lê a lista de novo */
   function msgPD(r, contexto) {
     const c = r && r.erro ? String(r.erro.message || '') : '';
     if (c === 'sem_permissao') return contexto === 'contato' ? 'Para abrir o WhatsApp você precisa da permissão “Ver número completo”. Peça para a administradora.' : MSG_RPC.sem_permissao;
     if (MSG_PD[c]) return MSG_PD[c];
-    if (semBancoMC(r)) return contexto === 'link' ? MSG_PD.sem41 : MSG_PD.sem39;
+    if (semBancoMC(r)) return contexto === 'sql42' ? MSG_PD.sem42 : (contexto === 'link' ? MSG_PD.sem41 : MSG_PD.sem39);
     return (r && r.msg) || 'Não foi possível concluir agora.';
   }
   const txtPD = (v) => (typeof v === 'string' ? v : '');
@@ -9888,13 +9937,36 @@ const NAV = [
     if (somaI !== p.ienes || somaV !== p.valor_centavos || out[0].link !== p.link) return null;
     return out;
   }
-  /* dl: o que o banco respondeu em gom_mercari_pedidos_links_listar (ou null/undefined se ele ainda não existe). Pedido que não tem links nessa lista é pedido de 1 link. */
-  function normDadosPD(d, dl) {
+  /* o andamento de cada item (SQL 42): { pedidos: { "<id>": [ { indice, andamento, em, nome } ] } } vira { "<id>": { <indice>: { andamento, em, nome } } }. null se o formato não é o esperado. */
+  function normAndamentoPD(da) {
+    if (!da || typeof da !== 'object' || !da.pedidos || typeof da.pedidos !== 'object' || Array.isArray(da.pedidos)) return null;
+    const mapa = {}; const ids = Object.keys(da.pedidos);
+    for (let i = 0; i < ids.length; i++) {
+      const arr = da.pedidos[ids[i]]; if (!Array.isArray(arr)) return null;
+      const por = {};
+      for (let j = 0; j < arr.length; j++) {
+        const x = arr[j]; if (!x || typeof x !== 'object' || ST_ANDAMENTO_PD.indexOf(x.andamento) < 0) return null;
+        const ind = Number(x.indice); if (!Number.isInteger(ind) || ind < 1 || ind > 10) return null;
+        por[ind] = { andamento: x.andamento, em: txtPD(x.em), nome: txtPD(x.nome) };
+      }
+      mapa[ids[i]] = por;
+    }
+    return mapa;
+  }
+  /* dl: o que o banco respondeu em gom_mercari_pedidos_links_listar (ou null/undefined se ele ainda não existe). Pedido que não tem links nessa lista é pedido de 1 link.
+     da: o que o banco respondeu em gom_mercari_pedidos_andamento_listar (ou null/undefined se o SQL 42 ainda não foi instalado: aí ninguém passa de "Comprado"). */
+  function normDadosPD(d, dl, da) {
     if (!d || typeof d !== 'object' || !Array.isArray(d.pedidos) || !d.contagens || typeof d.contagens !== 'object') return null;
-    let mapa = null;
+    let mapa = null; let andMapa = null;
     if (dl !== undefined && dl !== null) { if (typeof dl !== 'object' || !dl.pedidos || typeof dl.pedidos !== 'object' || Array.isArray(dl.pedidos)) return null; mapa = dl.pedidos; }
+    if (da !== undefined && da !== null) { andMapa = normAndamentoPD(da); if (!andMapa) return null; }
     const c = d.contagens;
-    const lista = d.pedidos.map((p) => { const n = normPedidoPD(p); if (!n) return null; const arr = mapa ? mapa[String(n.id)] : undefined; if (arr === undefined) return n; const links = normLinksPD(arr, n); return links ? Object.assign(n, { links }) : null; });
+    const lista = d.pedidos.map((p) => {
+      const n = normPedidoPD(p); if (!n) return null; const arr = mapa ? mapa[String(n.id)] : undefined;
+      let r = n; if (arr !== undefined) { const links = normLinksPD(arr, n); if (!links) return null; r = Object.assign(n, { links }); }
+      r.and = (andMapa && andMapa[String(n.id)]) || {};
+      return r;
+    });
     const ok = lista.filter(Boolean);
     return { pode_ver_numero: d.pode_ver_numero === true, contagens: { pago: natPD(c.pago), aceito: natPD(c.aceito), recusado: natPD(c.recusado), aguardando: natPD(c.aguardando) }, pedidos: ok, ignorados: lista.length - ok.length };
   }
@@ -9902,12 +9974,15 @@ const NAV = [
     const t = ++PD.token;
     const r = await rpc('gom_mercari_pedidos_listar');
     const rl = r.ok ? await rpc('gom_mercari_pedidos_links_listar') : null;      /* os links vêm DEPOIS da lista: todo pedido de vários links que está na lista já tinha os links gravados antes */
+    const ra = r.ok ? await rpc('gom_mercari_pedidos_andamento_listar') : null;      /* o andamento vem por último (só vale o que ainda bate com a decisão de cada item) */
     if (t !== PD.token) return null;      /* saiu uma leitura mais nova depois desta: só a mais nova vale (e só ela avisa) */
     if (r.ok && !rl.ok && !semBancoMC(rl)) { PD.semBanco = false; PD.erro = rl.msg || 'Não consegui ler os links dos pedidos agora.'; }
+    else if (r.ok && !ra.ok && !semBancoMC(ra)) { PD.semBanco = false; PD.erro = ra.msg || 'Não consegui ler o andamento dos pedidos agora.'; }
     else if (r.ok) {
       const sem41 = !rl.ok;      /* sem a função do SQL 41, todo pedido é de 1 link */
-      const d = normDadosPD(r.dados, sem41 ? null : rl.dados);
-      if (d) { const antes = PD.dados; PD.dados = d; PD.erro = ''; PD.semBanco = false; PD.sem41 = sem41; avisarNovosPD(antes, d); }
+      const sem42 = !ra.ok;      /* sem a função do SQL 42, nenhum pedido passa de "Comprado" */
+      const d = normDadosPD(r.dados, sem41 ? null : rl.dados, sem42 ? null : ra.dados);
+      if (d) { const antes = PD.dados; PD.dados = d; PD.erro = ''; PD.semBanco = false; PD.sem41 = sem41; PD.sem42 = sem42; avisarNovosPD(antes, d); }
       else { PD.semBanco = false; PD.erro = 'O banco respondeu algo que não entendi.'; }
     } else { PD.semBanco = semBancoMC(r); PD.erro = PD.semBanco ? '' : (r.msg || 'Não consegui ler os pedidos agora.'); }
     if ($('#mc-main')) desenharPD();
@@ -9931,7 +10006,7 @@ const NAV = [
   document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#mc-main') && !$('.fundo-modal') && !PD.gravando) lerPD(); });
   function limparPD() {      /* ao sair: nada daqui fica na memória da página (o WhatsApp completo nunca chegou a ficar) */
     pararAutoPD(); clearTimeout(PD.tBusca);
-    PD.dados = null; PD.erro = ''; PD.semBanco = false; PD.token++; PD.filtro = 'pago'; PD.busca = ''; PD.limite = POR_PAGINA_PD; PD.jan = null; PD.gravando = false; PD.sem41 = false;
+    PD.dados = null; PD.erro = ''; PD.semBanco = false; PD.token++; PD.filtro = 'solicitado_proxy'; PD.busca = ''; PD.limite = POR_PAGINA_PD; PD.jan = null; PD.gravando = false; PD.sem41 = false; PD.sem42 = false;
   }
 
   /* ---- a tela (dentro da aba Mercari, ao lado dos Sets) ---- */
@@ -9950,7 +10025,7 @@ const NAV = [
   }
   function htmlPedidosPD() {
     return '<div id="pd-aviso">' + htmlAvisoPD() + '</div><div id="pd-resumo">' + htmlResumoPD() + '</div><div id="pd-abas">' + htmlAbasPD() + '</div>' +
-      '<div class="cs-campo" id="pd-busca-cx"' + (PD.dados ? '' : ' hidden') + '><label for="pd-busca">Buscar por número do pedido, @, final do telefone, status ou motivo</label><input id="pd-busca" type="search" data-pd="busca" placeholder="Ex.: 12, @fulana, 1234 ou Recusado" value="' + esc(PD.busca) + '" autocomplete="off"></div>' +
+      '<div class="cs-campo" id="pd-busca-cx"' + (PD.dados ? '' : ' hidden') + '><label for="pd-busca">Buscar por número do pedido, @, final do telefone, status ou motivo</label><input id="pd-busca" type="search" data-pd="busca" placeholder="Ex.: 12, @fulana, 1234 ou Comprado" value="' + esc(PD.busca) + '" autocomplete="off"></div>' +
       '<div id="pd-lista" class="rp-lista">' + htmlListaPD() + '</div>';
   }
   function htmlAvisoPD() {
@@ -9958,34 +10033,42 @@ const NAV = [
     if (!PD.dados) return '<section class="sc-card" aria-live="polite"><p style="margin:0">' + (PD.erro ? esc(PD.erro) + ' Use “Atualizar” aqui em cima. Se continuar assim, avise quem cuida do sistema.' : 'Carregando os pedidos…') + '</p></section>';
     const d = PD.dados; const c = contagemPD(); let h = '';
     if (PD.erro) h += '<div class="sc-nota warn">' + esc(PD.erro) + ' Estes dados podem estar desatualizados: use “Atualizar”.</div>';
-    h += '<div class="sc-nota">Aqui ficam os pedidos que a pessoa pagou direto pela calculadora do site. Só aparecem depois que o pagamento é confirmado. Compre o item na Mercari e clique em PEDIDO ACEITO; se não der para comprar, clique em RECUSAR e devolva o valor por fora do painel. Pedido com vários links: aceite ou recuse cada link separado, e devolva só o valor dos links recusados. Pagamento imediato: não tem prazo nem multa. A tela se atualiza sozinha a cada 1 minuto.</div>';
+    h += '<div class="sc-nota">Aqui ficam os pedidos que a pessoa pagou direto pela calculadora do site. Só aparecem depois que o pagamento é confirmado. Os status são os mesmos do set: o pedido novo chega em “Solicitado para proxy”; compre o item na Mercari e clique em “Comprado”; depois marque “Chegou na warehouse”, “Enviado Brasil” e “Chegou na GOM”. Se não der para comprar, clique em “Cancelar” (com o motivo) e devolva o valor por fora do painel. Pedido com vários links: cada link anda sozinho, e você devolve só o valor dos links cancelados. Pagamento imediato: não tem prazo nem multa. A tela se atualiza sozinha a cada 1 minuto.</div>';
+    if (PD.sem42) h += '<div class="sc-nota warn" id="pd-sem42">' + esc(MSG_PD.sem42) + ' Enquanto isso, o pedido só passa por “Solicitado para proxy”, “Comprado” e “Cancelado”.</div>';
     if (c.aguardando > 0) h += '<div class="sc-nota" id="pd-aguardando">' + esc(c.aguardando === 1 ? '1 pessoa começou um pedido nos últimos 2 dias e ainda não pagou.' : milhar(c.aguardando) + ' pessoas começaram um pedido nos últimos 2 dias e ainda não pagaram.') + ' Esses só aparecem aqui depois do pagamento.</div>';
     if (!d.pode_ver_numero) h += '<div class="sc-nota warn" id="pd-sem-zap">Você não tem a permissão “Ver número completo”: dá para ver o final do telefone, mas não dá para abrir o WhatsApp daqui. Peça a permissão para a administradora.</div>';
     if (d.ignorados > 0) h += '<div class="sc-nota warn" id="pd-ignorados">' + esc(plm(d.ignorados, 'pedido veio', 'pedidos vieram')) + ' num formato que não entendi e não aparece aqui. Avise quem cuida do sistema.</div>';
     if (c.todos > d.pedidos.length + d.ignorados) h += '<div class="sc-nota" id="pd-cortado">A lista mostra só os ' + milhar(d.pedidos.length) + ' pedidos mais recentes de ' + milhar(c.todos) + ' (os novos esperando você sempre aparecem).</div>';
     return h;
   }
+  /* quantos pedidos têm algum item em cada status (pedido com vários links entra em cada status que algum link tem) */
+  function contagemEtapasPD() {
+    const c = { todos: 0 }; ST_TODOS_MC.forEach((k) => { c[k] = 0; });
+    ((PD.dados && PD.dados.pedidos) || []).forEach((p) => { c.todos += 1; new Set(etapasPD(p)).forEach((e) => { c[e] += 1; }); });
+    return c;
+  }
   function htmlResumoPD() {
     if (!PD.dados) return '';
-    const c = contagemPD(); const chip = (n, t) => '<div class="at-chip"><strong>' + esc(milhar(n)) + '</strong><span>' + esc(t) + '</span></div>';
-    return '<div class="at-chips" aria-label="Resumo dos pedidos individuais">' + chip(c.pago, c.pago === 1 ? 'novo esperando você' : 'novos esperando você') + chip(c.aceito, c.aceito === 1 ? 'aceito' : 'aceitos') + chip(c.recusado, c.recusado === 1 ? 'recusado' : 'recusados') + '</div>';
+    const c = contagemEtapasPD(); const chip = (n, t) => '<div class="at-chip"><strong>' + esc(milhar(n)) + '</strong><span>' + esc(t) + '</span></div>';
+    return '<div class="at-chips" aria-label="Resumo dos pedidos individuais">' + ST_TODOS_MC.map((k) => chip(c[k], ROT_ETAPA_PD[k])).join('') + '</div>';
   }
   function htmlAbasPD() {
     if (!PD.dados) return '';
-    const c = contagemPD();
+    const c = contagemEtapasPD();
     return '<div class="sc-modo" role="group" aria-label="Filtrar os pedidos">' + ABAS_PD.map((a) => '<button type="button" class="sc-modo-bt" data-acao="mc-pd-aba" data-aba="' + a[0] + '" aria-pressed="' + (PD.filtro === a[0] ? 'true' : 'false') + '">' + esc(a[1]) + ' (' + (c[a[0]] || 0) + ')</button>').join('') + '</div>';
   }
-  const textoBuscaPD = (p) => semAcento(['pedido', p.id, 'pedido ' + p.id, p.handle, p.whatsapp_final, ROT_ST_PD[p.status] || '', p.status_nome, p.recusa_motivo, p.link, (p.links || []).map((k) => k.link + ' ' + k.recusa_motivo + ' ' + k.status_nome).join(' ')].join(' '));
-  function ordenarPD(l) {      /* os novos esperando vêm primeiro e o mais antigo no topo; o resto, o que foi decidido por último no topo */
+  const textoBuscaPD = (p) => semAcento(['pedido', p.id, 'pedido ' + p.id, p.handle, p.whatsapp_final, ROT_ST_PD[p.status] || '', etapasPD(p).map((e) => ROT_ETAPA_PD[e]).join(' '), Object.keys(p.and || {}).map((i) => p.and[i].nome).join(' '), p.status_nome, p.recusa_motivo, p.link, (p.links || []).map((k) => k.link + ' ' + k.recusa_motivo + ' ' + k.status_nome).join(' ')].join(' '));
+  function ordenarPD(l) {      /* os novos esperando vêm primeiro e o mais antigo no topo; o resto, o que mexeu por último no topo (decisão ou andamento) */
     const t = (x) => { const v = Date.parse(x); return isNaN(v) ? 0 : v; };
+    const ult = (p) => Math.max(t(p.status_em), ...(p.links || []).map((k) => t(k.status_em)), ...Object.keys(p.and || {}).map((i) => t(p.and[i].em)));
     const novos = l.filter((p) => p.status === 'pago').sort((a, b) => t(a.pago_em) - t(b.pago_em) || a.id - b.id);
-    const resto = l.filter((p) => p.status !== 'pago').sort((a, b) => t(b.status_em) - t(a.status_em) || b.id - a.id);
+    const resto = l.filter((p) => p.status !== 'pago').sort((a, b) => ult(b) - ult(a) || b.id - a.id);
     return novos.concat(resto);
   }
   function filtradosPD() {
     if (!PD.dados) return [];
     const q = semAcento(PD.busca).trim().replace(/^[@#]+/, '').trim();
-    let l = PD.dados.pedidos.filter((p) => PD.filtro === 'todos' || p.status === PD.filtro);
+    let l = PD.dados.pedidos.filter((p) => PD.filtro === 'todos' || etapasPD(p).indexOf(PD.filtro) >= 0);
     if (q) l = l.filter((p) => textoBuscaPD(p).indexOf(q) >= 0);
     return ordenarPD(l);
   }
@@ -9994,7 +10077,7 @@ const NAV = [
     const todos = filtradosPD(); const mostrar = todos.slice(0, PD.limite);
     if (!todos.length) {
       const total = PD.dados.pedidos.length;
-      const txt = !total ? 'Ainda não chegou nenhum pedido pago pela calculadora.' : (PD.filtro === 'pago' && !PD.busca.trim() ? 'Nenhum pedido novo esperando você.' : 'Nenhum pedido encontrado com esse filtro ou essa busca.');
+      const txt = !total ? 'Ainda não chegou nenhum pedido pago pela calculadora.' : (PD.filtro === 'solicitado_proxy' && !PD.busca.trim() ? 'Nenhum pedido novo esperando você.' : 'Nenhum pedido encontrado com esse filtro ou essa busca.');
       return '<section class="sc-card"><p class="g-muted" style="margin:0">' + esc(txt) + '</p></section>';
     }
     return mostrar.map(htmlPedidoPD).join('') + (todos.length > mostrar.length ? '<button type="button" class="g-btn" data-acao="mc-pd-mais">Mostrar mais (' + (todos.length - mostrar.length) + ')</button>' : '');
@@ -10022,28 +10105,69 @@ const NAV = [
     a.classList.add('sem'); a.setAttribute('aria-label', 'Sem foto (abre o anúncio na Mercari)'); a.replaceChildren(document.createTextNode('Sem foto'));
   }, true);
 
+  /* ---- os ITENS do pedido e o status de cada um (igual ao do set) ----
+     Pedido de 1 link: 1 item (índice 1). Pedido com vários links: 1 item por link. Cada item anda sozinho. */
+  function unidadesPD(p) {
+    if (p.links) return p.links.map((k) => ({ ind: k.indice, dec: k.status, link: k.link, ienes: k.ienes, valor: k.valor_centavos, em: k.status_em, nome: k.status_nome, motivo: k.recusa_motivo }));
+    return [{ ind: 1, dec: p.status === 'pago' ? 'pendente' : p.status, link: p.link, ienes: p.ienes, valor: p.valor_centavos, em: p.status_em, nome: p.status_nome, motivo: p.recusa_motivo }];
+  }
+  const andamentoPD = (p, ind) => (p && p.and && p.and[ind]) || null;
+  function etapaPD(p, u) {      /* o status do item, com os nomes do set */
+    if (u.dec === 'pendente') return 'solicitado_proxy';
+    if (u.dec === 'recusado') return 'cancelado';
+    const a = andamentoPD(p, u.ind); return a ? a.andamento : 'comprado';
+  }
+  function etapasPD(p) { return unidadesPD(p).map((u) => etapaPD(p, u)); }
+  function unidadePD(p, ind) { return unidadesPD(p).find((u) => u.ind === ind) || null; }
+  function chipsEtapasPD(p) {      /* o chip do status; pedido com vários links em status diferentes mostra quantos itens estão em cada um */
+    const cont = {}; etapasPD(p).forEach((e) => { cont[e] = (cont[e] || 0) + 1; });
+    const ks = ST_TODOS_MC.filter((k) => cont[k]); const varios = ks.length > 1;
+    return ks.map((k) => '<span class="g-chip' + (CLASSE_ST_MC[k] ? ' ' + CLASSE_ST_MC[k] : '') + '">' + esc(ROT_ETAPA_PD[k] + (varios ? ' (' + cont[k] + ')' : '')) + '</span>').join('');
+  }
+  /* a barra de passos (a mesma do set): o passo de agora fica marcado, os anteriores ficam verdes e "Cancelar" fica ao lado. Passo que ainda não pode ser usado fica apagado e, ao clicar, explica o motivo. */
+  function htmlPassosPD(p, u) {
+    const et = etapaPD(p, u); const pos = ST_MC.findIndex((x) => x[0] === et); const canc = et === 'cancelado'; const multi = !!p.links;
+    const dados = ' data-id="' + p.id + '" data-ind="' + (multi ? u.ind : 0) + '"';
+    const bt = ST_MC.map((x, i) => {
+      let razao = '';
+      if (i === 0 && et !== 'solicitado_proxy' && !p.tem_numero) razao = MSG_PD.numero_apagado;
+      else if (i >= 2 && (et === 'solicitado_proxy' || canc)) razao = 'Marque como “Comprado” antes de passar para “' + x[1] + '”.';
+      else if (i >= 2 && PD.sem42) razao = MSG_PD.sem42;
+      return '<button type="button" class="sc-modo-bt mc-passo' + (pos >= 0 && i < pos ? ' feita' : '') + (razao ? ' pd-bloq' : '') + '" data-acao="mc-pd-etapa"' + dados + ' data-et="' + x[0] + '" aria-pressed="' + (x[0] === et ? 'true' : 'false') + '"' + (razao ? ' aria-disabled="true" data-razao="' + esc(razao) + '"' : '') + '>' + esc(x[1]) + '</button>';
+    }).join('');
+    const cancelar = canc ? '' : '<button type="button" class="g-btn cb-perigo" data-acao="mc-pd-cancelar"' + dados + '>' + (multi ? 'Cancelar link' : 'Cancelar pedido') + '</button>';
+    return '<div class="mc-passos pd-passos" role="group" aria-label="Status ' + (multi ? 'do link ' + u.ind + ' do pedido ' : 'do pedido ') + p.id + '">' + bt + cancelar + '</div>';
+  }
+  /* o que aconteceu com o item: quem comprou e quando, quem marcou o último passo e quando, ou o cancelamento (com o motivo e o valor a devolver) */
+  function htmlInfoUnidadePD(p, u) {
+    const et = etapaPD(p, u); if (et === 'solicitado_proxy') return '';
+    if (et === 'cancelado') {
+      return '<p class="ml-meta pd-dec">Cancelado' + (u.nome ? ' por ' + esc(u.nome) : '') + ' · ' + esc(quandoRel(u.em)) + '</p>' + (u.motivo ? '<p class="pd-motivo"><strong>Motivo do cancelamento:</strong> ' + esc(u.motivo) + '</p>' : '') +
+        '<p class="ml-meta" style="margin:0">Devolva ' + esc(brlPD(u.valor)) + ' por fora do painel.</p><p class="ml-meta" style="margin:0">Para reabrir, escolha “Solicitado para proxy” ou “Comprado” acima.</p>';
+    }
+    const a = et !== 'comprado' ? andamentoPD(p, u.ind) : null;
+    return '<p class="ml-meta pd-dec">Comprado' + (u.nome ? ' por ' + esc(u.nome) : '') + ' · ' + esc(quandoRel(u.em)) + '</p>' +
+      (a ? '<p class="ml-meta pd-dec">' + esc(ROT_ETAPA_PD[a.andamento]) + (a.nome ? ' por ' + esc(a.nome) : '') + ' · ' + esc(quandoRel(a.em)) + '</p>' : '');
+  }
+  const htmlQuemPD = (p) => '<strong>@' + esc(p.handle) + '</strong>' + (p.whatsapp_final ? ' <span class="g-chip mc-final">final ' + esc(p.whatsapp_final) + '</span>' : '') + (p.tem_numero ? '' : ' <span class="g-chip warn">número apagado</span>');
+  const htmlEditarArrobaPD = (p) => '<button type="button" class="sc-mini" data-acao="mc-pd-editar-handle" data-id="' + p.id + '">Editar @</button>';
+  const htmlEditarLinkPD = (p, u) => (etapaPD(p, u) === 'cancelado' ? '' : '<button type="button" class="sc-mini" data-acao="mc-pd-editar-link" data-id="' + p.id + '" data-ind="' + (p.links ? u.ind : 0) + '">Editar link</button>');
+
   /* ---- o cartão de cada pedido ---- */
   function htmlPedidoPD(p) {
     if (p.links) return htmlPedidoVariosPD(p);
-    const novo = p.status === 'pago';
-    const chips = '<span class="g-chip ' + CLASSE_ST_PD[p.status] + '">' + esc(ROT_ST_PD[p.status]) + '</span><span class="g-chip">' + esc(ienesPD(p.ienes)) + '</span><span class="g-chip ok pd-valor">' + esc(brlPD(p.valor_centavos)) + '</span>';
+    const u = unidadesPD(p)[0]; const novo = p.status === 'pago';
+    const chips = chipsEtapasPD(p) + '<span class="g-chip">' + esc(ienesPD(p.ienes)) + '</span><span class="g-chip ok pd-valor">' + esc(brlPD(p.valor_centavos)) + '</span>';
     const meta = 'Pago ' + esc(quandoRel(p.pago_em));
-    const quem = '<strong>@' + esc(p.handle) + '</strong>' + (p.whatsapp_final ? ' <span class="g-chip mc-final">final ' + esc(p.whatsapp_final) + '</span>' : '') + (p.tem_numero ? '' : ' <span class="g-chip warn">número apagado</span>');
-    const dec = novo ? '' : '<p class="ml-meta pd-dec">' + (p.status === 'aceito' ? 'Aceito' : 'Recusado') + (p.status_nome ? ' por ' + esc(p.status_nome) : '') + ' · ' + esc(quandoRel(p.status_em)) + '</p>';
-    const motivo = p.status === 'recusado' && p.recusa_motivo ? '<p class="pd-motivo"><strong>Motivo da recusa:</strong> ' + esc(p.recusa_motivo) + '</p>' : '';
     return '<section class="sc-card rp-card pd-card' + (novo ? ' pd-novo' : '') + '" id="pd-' + p.id + '" aria-label="Pedido ' + p.id + '">' +
       '<div class="pd-cab"><div><h2>Pedido #' + p.id + '</h2><div class="ml-meta">' + meta + '</div></div><div class="pd-chips">' + chips + '</div></div>' +
-      '<div class="pd-grade"><div class="pd-bloco"><span class="mc-rot">Pessoa</span><span>' + quem + '</span></div><div class="pd-bloco"><span class="mc-rot">Anúncio na Mercari</span>' + htmlAnuncioPD(p.link) + '</div></div>' +
-      dec + motivo + htmlAcoesPD(p) + '</section>';
+      '<div class="pd-grade"><div class="pd-bloco"><span class="mc-rot">Pessoa</span><span>' + htmlQuemPD(p) + '</span>' + htmlEditarArrobaPD(p) + '</div><div class="pd-bloco"><span class="mc-rot">Anúncio na Mercari</span>' + htmlAnuncioPD(p.link) + htmlEditarLinkPD(p, u) + '</div></div>' +
+      htmlPassosPD(p, u) + htmlInfoUnidadePD(p, u) + htmlAcoesPD(p) + '</section>';
   }
   function htmlAcoesPD(p) {
     if (p.links) return htmlAcoesVariosPD(p);
-    const zap = podeZapPD(p);
-    const b = (acao, cls, txt) => '<button type="button" class="' + cls + '" data-acao="' + acao + '" data-id="' + p.id + '">' + txt + '</button>';
-    let h;
-    if (p.status === 'pago') h = b('mc-pd-aceitar', 'g-btn primario', 'PEDIDO ACEITO') + b('mc-pd-recusar', 'g-btn cb-perigo', 'RECUSAR') + (zap ? b('mc-pd-avisar', 'sc-mini', 'Chamar no WhatsApp') : '');
-    else h = (zap ? b('mc-pd-avisar', 'sc-mini', 'Avisar no WhatsApp') : '') + (p.tem_numero ? b('mc-pd-voltar', 'sc-mini', 'Voltar para novo') : '');
-    return h ? '<div class="pd-acoes">' + h + '</div>' : '';
+    if (!podeZapPD(p)) return '';
+    return '<div class="pd-acoes"><button type="button" class="sc-mini" data-acao="mc-pd-avisar" data-id="' + p.id + '">' + (p.status === 'pago' ? 'Chamar no WhatsApp' : 'Avisar no WhatsApp') + '</button></div>';
   }
 
   /* ---- as mensagens do WhatsApp (o texto vai pronto, mas a GOM pode mudar antes de abrir) ---- */
@@ -10106,56 +10230,60 @@ const NAV = [
     erroJanPD(t); travarJanPD(false);
   }
 
-  /* aceitar */
+  /* marcar como Comprado (antes: aceitar). Vale para o pedido novo ("Solicitado para proxy") e, em pedido de 1 link, para reabrir um cancelado. */
   function pedirAceitarPD(id) {
-    const p = pedidoDoPD(id); if (!p) return; if (p.status !== 'pago') { toast(MSG_PD.status_mudou); lerPD(); return; }
-    const zap = podeZapPD(p); PD.jan = { tipo: 'aceitar', id, mexeuMsg: false };
-    abrirModal(marcaJanPD('aceitar', id) + cabJanPD(p.links ? 'Aceitar os ' + p.links.length + ' links do pedido #' + id + '?' : 'Aceitar o pedido #' + id + '?') + resumoJanPD(p) +
-      '<ul class="at-regras">' + (p.links ? '<li>Os ' + p.links.length + ' links são aceitos de uma vez (' + esc(brlPD(p.valor_centavos)) + ' no total).</li>' : '') + '<li>O pedido sai de “Novos” e vai para “Aceitos”. Fica anotado quem aceitou e quando.</li><li>Não cria Set e não tem prazo nem multa: é pagamento imediato.</li><li>Confirme só depois de comprar (ou ter certeza de que vai comprar) o item na Mercari.</li>' +
+    const p = pedidoDoPD(id); if (!p) return;
+    const de = p.status; const reabrir = de === 'recusado' && !p.links;
+    if (de !== 'pago' && !reabrir) { toast(MSG_PD.status_mudou); lerPD(); return; }
+    const zap = podeZapPD(p); PD.jan = { tipo: 'aceitar', id, de, mexeuMsg: false };
+    abrirModal(marcaJanPD('aceitar', id) + cabJanPD(p.links ? 'Marcar os ' + p.links.length + ' links do pedido #' + id + ' como Comprados?' : (reabrir ? 'Reabrir o pedido #' + id + ' como Comprado?' : 'Marcar o pedido #' + id + ' como Comprado?')) + resumoJanPD(p) +
+      '<ul class="at-regras">' + (p.links ? '<li>Os ' + p.links.length + ' links passam para “Comprado” de uma vez (' + esc(brlPD(p.valor_centavos)) + ' no total).</li>' : '') + '<li>O pedido passa para “Comprado”. Fica anotado quem marcou e quando.</li>' + (reabrir ? '<li>O pedido estava cancelado. Se o dinheiro já foi devolvido, o painel não desfaz isso.</li>' : '') + '<li>Não cria Set e não tem prazo nem multa: é pagamento imediato.</li><li>Confirme só depois de comprar (ou ter certeza de que vai comprar) o item na Mercari.</li>' +
       (zap ? '<li>Se escolher abrir o WhatsApp, a mensagem abaixo vai pronta (dá para mudar antes).</li>' : '<li>Daqui não dá para abrir o WhatsApp (' + (p.tem_numero ? 'falta a permissão “Ver número completo”' : 'o número já foi apagado') + '): avise a pessoa por outro caminho.</li>') + '</ul>' +
       (zap ? campoMsgPD(msgAceitoPD(p)) : '') + erroHtmlPD +
       '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button>' +
-      (zap ? '<button type="button" class="g-btn" data-acao="mc-pd-aceitar-ok" data-zap="0">Só aceitar</button><button type="button" class="g-btn primario" data-acao="mc-pd-aceitar-ok" data-zap="1">Aceitar e abrir o WhatsApp</button>'
-        : '<button type="button" class="g-btn primario" data-acao="mc-pd-aceitar-ok" data-zap="0">Aceitar pedido</button>') + '</div>');
+      (zap ? '<button type="button" class="g-btn" data-acao="mc-pd-aceitar-ok" data-zap="0">Só marcar</button><button type="button" class="g-btn primario" data-acao="mc-pd-aceitar-ok" data-zap="1">Marcar e abrir o WhatsApp</button>'
+        : '<button type="button" class="g-btn primario" data-acao="mc-pd-aceitar-ok" data-zap="0">Marcar como Comprado</button>') + '</div>');
   }
   async function aceitarOkPD(comZap) {
     const j = janAbertaPD('aceitar'); if (!j || PD.gravando) return;
     const p = pedidoDoPD(j.id); if (!p) { fecharModal(); toast(MSG_PD.pedido_inexistente); return; }
     const texto = comZap ? valorMC('pd-msg').trim() : '';
     if (comZap && !podeZapPD(p)) return erroJanPD(MSG_PD.sem_zap);
-    if (comZap && !texto) return erroJanPD('Escreva a mensagem, ou use “Só aceitar”.');
+    if (comZap && !texto) return erroJanPD('Escreva a mensagem, ou use “Só marcar”.');
     const wa = comZap ? abrirJanelaZapPD() : null;      /* tem de ser aqui, ainda no clique */
     PD.gravando = true; travarJanPD(true);
     try {
-      const r = await rpc('gom_mercari_pedido_status', { p_id: j.id, p_status: 'aceito', p_de: 'pago' });
+      const r = await rpc('gom_mercari_pedido_status', { p_id: j.id, p_status: 'aceito', p_de: j.de });
       if (!r.ok) { fecharJanelaZapPD(wa); falhaJanPD(r, 'status'); return; }
       const d = r.dados;
       if (!d || d.ok !== true || typeof d.mudou !== 'boolean') { fecharJanelaZapPD(wa); fecharModal(); toast('Não consegui confirmar a mudança. Use “Atualizar” e confira o pedido.'); await lerPD(); return; }
       if (d.mudou === false) {      /* já estava aceito (outra pessoa, ou um clique repetido): não avisa a pessoa de novo sem a GOM querer */
-        fecharJanelaZapPD(wa); fecharModal(); toast('O pedido #' + j.id + ' já estava aceito (talvez por outra pessoa). Não abri o WhatsApp. Para avisar a pessoa, use “Avisar no WhatsApp” na aba Aceitos.'); await lerPD(); return;
+        fecharJanelaZapPD(wa); fecharModal(); toast('O pedido #' + j.id + ' já estava como Comprado (talvez por outra pessoa). Não abri o WhatsApp. Para avisar a pessoa, use “Avisar no WhatsApp” no pedido.'); await lerPD(); return;
       }
       fecharModal();
       let falhaZap = '';
       if (comZap) { const z = await levarAoZapPD(j.id, texto, wa); if (!z.ok) falhaZap = z.msg; }
       await lerPD();
-      toast('Pedido #' + j.id + ' aceito (agora está em “Aceitos”).' + (falhaZap ? ' Mas não consegui abrir o WhatsApp: ' + falhaZap + ' Use “Avisar no WhatsApp” na aba Aceitos.' : ''));
+      toast('Pedido #' + j.id + ' marcado como Comprado.' + (falhaZap ? ' Mas não consegui abrir o WhatsApp: ' + falhaZap + ' Use “Avisar no WhatsApp” no pedido.' : ''));
     } finally { PD.gravando = false; }
   }
 
-  /* recusar */
+  /* cancelar (antes: recusar). Vale para o pedido novo e, em pedido de 1 link, para o que já está "Comprado" (ou mais adiante). */
   const msgJanelaRecusaPD = (p) => msgRecusadoPD(p, limparMotivoPD(valorMC('pd-motivo')));
   function pedirRecusarPD(id) {
-    const p = pedidoDoPD(id); if (!p) return; if (p.status !== 'pago') { toast(MSG_PD.status_mudou); lerPD(); return; }
-    const zap = podeZapPD(p); PD.jan = { tipo: 'recusar', id, mexeuMsg: false };
-    abrirModal(marcaJanPD('recusar', id) + cabJanPD(p.links ? 'Recusar os ' + p.links.length + ' links do pedido #' + id + '?' : 'Recusar o pedido #' + id + '?') + resumoJanPD(p) +
-      '<ul class="at-regras"><li>O pedido sai de “Novos” e vai para “Recusados”, com o motivo (as outras GOMs veem o motivo).</li><li><strong>O painel não devolve o dinheiro.</strong> Devolva ' + esc(brlPD(p.valor_centavos)) + ' por fora do painel e avise a pessoa.</li>' +
+    const p = pedidoDoPD(id); if (!p) return;
+    const de = p.status; const deComprado = de === 'aceito' && !p.links;
+    if (de !== 'pago' && !deComprado) { toast(MSG_PD.status_mudou); lerPD(); return; }
+    const zap = podeZapPD(p); PD.jan = { tipo: 'recusar', id, de, mexeuMsg: false };
+    abrirModal(marcaJanPD('recusar', id) + cabJanPD(p.links ? 'Cancelar os ' + p.links.length + ' links do pedido #' + id + '?' : 'Cancelar o pedido #' + id + '?') + resumoJanPD(p) +
+      '<ul class="at-regras"><li>O pedido passa para “Cancelado”, com o motivo (as outras GOMs veem o motivo).</li><li><strong>O painel não devolve o dinheiro.</strong> Devolva ' + esc(brlPD(p.valor_centavos)) + ' por fora do painel e avise a pessoa.</li>' + (deComprado ? '<li>O pedido estava “Comprado”: o andamento dele (warehouse, Brasil, GOM) deixa de valer.</li>' : '') +
       (zap ? '<li>Se escolher abrir o WhatsApp, a mensagem abaixo vai pronta (dá para mudar antes).</li>' : '<li>Daqui não dá para abrir o WhatsApp (' + (p.tem_numero ? 'falta a permissão “Ver número completo”' : 'o número já foi apagado') + '): avise a pessoa por outro caminho.</li>') + '</ul>' +
-      '<div class="cs-campo"><label for="pd-motivo">Motivo da recusa (de 3 a 300 letras)</label><input id="pd-motivo" type="text" maxlength="' + MOTIVO_MAX_PD + '" data-pd="motivo" autocomplete="off" placeholder="Ex.: O anúncio já foi vendido."></div>' +
+      '<div class="cs-campo"><label for="pd-motivo">Motivo do cancelamento (de 3 a 300 letras)</label><input id="pd-motivo" type="text" maxlength="' + MOTIVO_MAX_PD + '" data-pd="motivo" autocomplete="off" placeholder="Ex.: O anúncio já foi vendido."></div>' +
       '<div class="pd-motivos" role="group" aria-label="Motivos prontos">' + MOTIVOS_PD.map((m, i) => '<button type="button" class="sc-mini" data-acao="mc-pd-motivo" data-i="' + i + '">' + esc(m.replace(/\.$/, '')) + '</button>').join('') + '</div>' +
       (zap ? campoMsgPD(msgRecusadoPD(p, '')) : '') + erroHtmlPD +
       '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button>' +
-      (zap ? '<button type="button" class="g-btn cb-perigo" data-acao="mc-pd-recusar-ok" data-zap="0">Só recusar</button><button type="button" class="g-btn primario" data-acao="mc-pd-recusar-ok" data-zap="1">Recusar e abrir o WhatsApp</button>'
-        : '<button type="button" class="g-btn primario" data-acao="mc-pd-recusar-ok" data-zap="0">Recusar pedido</button>') + '</div>');
+      (zap ? '<button type="button" class="g-btn cb-perigo" data-acao="mc-pd-recusar-ok" data-zap="0">Só cancelar</button><button type="button" class="g-btn primario" data-acao="mc-pd-recusar-ok" data-zap="1">Cancelar e abrir o WhatsApp</button>'
+        : '<button type="button" class="g-btn primario" data-acao="mc-pd-recusar-ok" data-zap="0">Cancelar pedido</button>') + '</div>');
     const m = $('#pd-motivo'); if (m) m.focus();
   }
   function escolherMotivoPD(i) {
@@ -10173,20 +10301,20 @@ const NAV = [
     if (em) { const m = $('#pd-motivo'); if (m) m.setAttribute('aria-invalid', 'true'); return erroJanPD(em); }
     const texto = comZap ? valorMC('pd-msg').trim() : '';
     if (comZap && !podeZapPD(p)) return erroJanPD(MSG_PD.sem_zap);
-    if (comZap && !texto) return erroJanPD('Escreva a mensagem, ou use “Só recusar”.');
+    if (comZap && !texto) return erroJanPD('Escreva a mensagem, ou use “Só cancelar”.');
     const wa = comZap ? abrirJanelaZapPD() : null;      /* tem de ser aqui, ainda no clique */
     PD.gravando = true; travarJanPD(true);
     try {
-      const r = await rpc('gom_mercari_pedido_status', { p_id: j.id, p_status: 'recusado', p_motivo: motivo, p_de: 'pago' });
+      const r = await rpc('gom_mercari_pedido_status', { p_id: j.id, p_status: 'recusado', p_motivo: motivo, p_de: j.de });
       if (!r.ok) { fecharJanelaZapPD(wa); falhaJanPD(r, 'status'); return; }
       const d = r.dados;
       if (!d || d.ok !== true || typeof d.mudou !== 'boolean') { fecharJanelaZapPD(wa); fecharModal(); toast('Não consegui confirmar a mudança. Use “Atualizar” e confira o pedido.'); await lerPD(); return; }
-      if (d.mudou === false) { fecharJanelaZapPD(wa); fecharModal(); toast('O pedido #' + j.id + ' já estava recusado com esse motivo (talvez por outra pessoa). Não abri o WhatsApp. Para avisar a pessoa, use “Avisar no WhatsApp” na aba Recusados.'); await lerPD(); return; }
+      if (d.mudou === false) { fecharJanelaZapPD(wa); fecharModal(); toast('O pedido #' + j.id + ' já estava cancelado com esse motivo (talvez por outra pessoa). Não abri o WhatsApp. Para avisar a pessoa, use “Avisar no WhatsApp” no pedido.'); await lerPD(); return; }
       fecharModal();
       let falhaZap = '';
       if (comZap) { const z = await levarAoZapPD(j.id, texto, wa); if (!z.ok) falhaZap = z.msg; }
       await lerPD();
-      toast('Pedido #' + j.id + ' recusado (agora está em “Recusados”). Lembre de devolver ' + brlPD(p.valor_centavos) + ' por fora do painel.' + (falhaZap ? ' Não consegui abrir o WhatsApp: ' + falhaZap : ''));
+      toast('Pedido #' + j.id + ' cancelado. Lembre de devolver ' + brlPD(p.valor_centavos) + ' por fora do painel.' + (falhaZap ? ' Não consegui abrir o WhatsApp: ' + falhaZap : ''));
     } finally { PD.gravando = false; }
   }
 
@@ -10196,7 +10324,7 @@ const NAV = [
     if (!podeZapPD(p)) { toast(MSG_PD.sem_zap); return; }
     PD.jan = { tipo: 'avisar', id, mexeuMsg: false };
     abrirModal(marcaJanPD('avisar', id) + cabJanPD((p.status === 'pago' ? 'Chamar @' : 'Avisar @') + p.handle + ' no WhatsApp') + resumoJanPD(p) +
-      '<p class="ml-meta" style="margin:0">Pedido ' + esc((ROT_ST_PD[p.status] || '').toLowerCase()) + '. Abrir o WhatsApp não muda nada no pedido; fica anotado que você viu o número.</p>' +
+      '<p class="ml-meta" style="margin:0">Status: ' + esc(p.links ? 'pedido com ' + p.links.length + ' links' : ROT_ETAPA_PD[etapaPD(p, unidadesPD(p)[0])]) + '. Abrir o WhatsApp não muda nada no pedido; fica anotado que você viu o número.</p>' +
       campoMsgPD(msgDoStatusPD(p)) + erroHtmlPD +
       '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-pd-avisar-ok">Abrir o WhatsApp</button></div>');
   }
@@ -10215,14 +10343,15 @@ const NAV = [
     } finally { PD.gravando = false; }
   }
 
-  /* voltar para novo (desfazer um clique errado) */
+  /* voltar para "Solicitado para proxy" (desfazer um clique errado) */
   function pedirVoltarPD(id) {
     const p = pedidoDoPD(id); if (!p) return; if (p.status === 'pago') { toast(MSG_PD.status_mudou); lerPD(); return; }
     if (!p.tem_numero) { toast(MSG_PD.numero_apagado); return; }
     PD.jan = { tipo: 'voltar', id, de: p.status };
-    abrirModal(marcaJanPD('voltar', id) + cabJanPD('Voltar o pedido #' + id + ' para “Novos”?') + resumoJanPD(p) +
-      '<ul class="at-regras">' + (p.links ? '<li>Os ' + p.links.length + ' links voltam todos para “a decidir”: o que já foi decidido em cada link (e os motivos de recusa) é apagado.</li>' : '') + '<li>Use só se clicou sem querer. O pedido sai de “' + esc(ROT_ST_PD[p.status] + 's') + '” e volta para “Novos”, esperando uma decisão.</li><li>Isso fica anotado (quem e quando).</li><li>A mensagem que já foi mandada no WhatsApp não é desfeita' + (p.status === 'recusado' ? ', e o motivo da recusa é apagado' : '') + '.</li></ul>' + erroHtmlPD +
-      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-pd-voltar-ok">Voltar para novo</button></div>');
+    const de = p.links ? 'decidido' : ROT_ETAPA_PD[etapaPD(p, unidadesPD(p)[0])];
+    abrirModal(marcaJanPD('voltar', id) + cabJanPD('Voltar o pedido #' + id + ' para “Solicitado para proxy”?') + resumoJanPD(p) +
+      '<ul class="at-regras">' + (p.links ? '<li>Os ' + p.links.length + ' links voltam todos para “Solicitado para proxy”: o que já foi decidido em cada link (e os motivos de cancelamento) é apagado.</li><li>Use só se clicou sem querer. O andamento (warehouse, Brasil, GOM) de cada link começa de novo.</li>' : '<li>Use só se clicou sem querer. O pedido sai de “' + esc(de) + '” e volta para “Solicitado para proxy”, esperando uma decisão. O andamento (warehouse, Brasil, GOM) começa de novo.</li>') + '<li>Isso fica anotado (quem e quando).</li><li>A mensagem que já foi mandada no WhatsApp não é desfeita' + (p.status === 'recusado' ? ', e o motivo do cancelamento é apagado' : '') + '.</li></ul>' + erroHtmlPD +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-pd-voltar-ok">Voltar para Solicitado para proxy</button></div>');
   }
   async function voltarOkPD() {
     const j = janAbertaPD('voltar'); if (!j || PD.gravando) return;
@@ -10233,7 +10362,7 @@ const NAV = [
       const d = r.dados;
       if (!d || d.ok !== true || typeof d.mudou !== 'boolean') { fecharModal(); toast('Não consegui confirmar a mudança. Use “Atualizar” e confira o pedido.'); await lerPD(); return; }
       fecharModal(); await lerPD();
-      toast(d.mudou ? 'Pedido #' + j.id + ' voltou para “Novos”.' : 'O pedido #' + j.id + ' já estava em “Novos”.');
+      toast(d.mudou ? 'Pedido #' + j.id + ' voltou para “Solicitado para proxy”.' : 'O pedido #' + j.id + ' já estava em “Solicitado para proxy”.');
     } finally { PD.gravando = false; }
   }
 
@@ -10245,37 +10374,32 @@ const NAV = [
     return c;
   }
   function htmlLinkItemPD(p, k) {
-    const cls = 'pd-lk' + (k.status === 'aceito' ? ' ok' : (k.status === 'recusado' ? ' bad' : ''));
-    const dec = k.status === 'pendente' ? '' : '<p class="ml-meta pd-dec">' + esc(ROT_LK_PD[k.status]) + (k.status_nome ? ' por ' + esc(k.status_nome) : '') + ' · ' + esc(quandoRel(k.status_em)) + '</p>';
-    const mot = k.status === 'recusado' ? (k.recusa_motivo ? '<p class="pd-motivo"><strong>Motivo da recusa:</strong> ' + esc(k.recusa_motivo) + '</p>' : '') + '<p class="ml-meta" style="margin:0">Devolva ' + esc(brlPD(k.valor_centavos)) + ' por fora do painel.</p>' : '';
-    const b = (acao, c, txt) => '<button type="button" class="' + c + '" data-acao="' + acao + '" data-id="' + p.id + '" data-ind="' + k.indice + '">' + txt + '</button>';
-    const bts = k.status === 'pendente' ? b('mc-pd-lk-aceitar', 'sc-mini mc-ok', 'Aceitar este link') + b('mc-pd-lk-recusar', 'sc-mini cb-perigo', 'Recusar este link') : (p.tem_numero ? b('mc-pd-lk-voltar', 'sc-mini', 'Voltar para “a decidir”') : '');
-    return '<div class="' + cls + '" role="listitem" id="pd-' + p.id + '-l' + k.indice + '">' + htmlFotoPD(k.link, true) + '<div class="pd-lk-corpo"><div class="pd-lk-cab"><span class="mc-n" aria-label="Link ' + k.indice + '">' + k.indice + '</span><span class="g-chip ' + CLASSE_LK_PD[k.status] + '">' + esc(ROT_LK_PD[k.status]) + '</span><span class="g-chip">' + esc(ienesPD(k.ienes)) + '</span><span class="g-chip ok pd-valor">' + esc(brlPD(k.valor_centavos)) + '</span></div>' +
-      '<div>' + htmlLinkPD(k.link) + '</div>' + dec + mot + (bts ? '<div class="pd-acoes">' + bts + '</div>' : '') + '</div></div>';
+    const u = unidadePD(p, k.indice); const et = etapaPD(p, u);
+    const cls = 'pd-lk' + (et === 'cancelado' ? ' bad' : (et === 'solicitado_proxy' ? '' : ' ok'));
+    return '<div class="' + cls + '" role="listitem" id="pd-' + p.id + '-l' + k.indice + '">' + htmlFotoPD(k.link, true) + '<div class="pd-lk-corpo"><div class="pd-lk-cab"><span class="mc-n" aria-label="Link ' + k.indice + '">' + k.indice + '</span><span class="g-chip' + (CLASSE_ST_MC[et] ? ' ' + CLASSE_ST_MC[et] : '') + '">' + esc(ROT_ETAPA_PD[et]) + '</span><span class="g-chip">' + esc(ienesPD(k.ienes)) + '</span><span class="g-chip ok pd-valor">' + esc(brlPD(k.valor_centavos)) + '</span></div>' +
+      '<div>' + htmlLinkPD(k.link) + '</div>' + htmlEditarLinkPD(p, u) + htmlPassosPD(p, u) + htmlInfoUnidadePD(p, u) + '</div></div>';
   }
   function htmlPedidoVariosPD(p) {
-    const novo = p.status === 'pago'; const c = estLinksPD(p); const n = p.links.length; const decididos = c.aceito + c.recusado; const parcial = p.status === 'aceito' && c.recusado > 0;
-    const chips = '<span class="g-chip ' + CLASSE_ST_PD[p.status] + '">' + esc(parcial ? 'Aceito em parte' : ROT_ST_PD[p.status]) + '</span><span class="g-chip">' + esc(n + ' links') + '</span><span class="g-chip">' + esc(ienesPD(p.ienes)) + '</span><span class="g-chip ok pd-valor">' + esc(brlPD(p.valor_centavos)) + '</span>' + (c.recusado ? '<span class="g-chip bad">' + esc('devolver ' + brlPD(c.vr)) + '</span>' : '');
+    const novo = p.status === 'pago'; const c = estLinksPD(p); const n = p.links.length; const decididos = c.aceito + c.recusado;
+    const chips = chipsEtapasPD(p) + '<span class="g-chip">' + esc(n + ' links') + '</span><span class="g-chip">' + esc(ienesPD(p.ienes)) + '</span><span class="g-chip ok pd-valor">' + esc(brlPD(p.valor_centavos)) + '</span>' + (c.recusado ? '<span class="g-chip bad">' + esc('devolver ' + brlPD(c.vr)) + '</span>' : '');
     const meta = 'Pago ' + esc(quandoRel(p.pago_em)) + (novo && decididos ? ' · ' + esc(decididos + ' de ' + n + ' links decididos') : '');
-    const quem = '<strong>@' + esc(p.handle) + '</strong>' + (p.whatsapp_final ? ' <span class="g-chip mc-final">final ' + esc(p.whatsapp_final) + '</span>' : '') + (p.tem_numero ? '' : ' <span class="g-chip warn">número apagado</span>');
-    const dec = novo ? '' : '<p class="ml-meta pd-dec">' + (p.status === 'recusado' ? 'Recusado' : (parcial ? 'Decidido' : 'Aceito')) + (p.status_nome ? ' por ' + esc(p.status_nome) : '') + ' · ' + esc(quandoRel(p.status_em)) + '</p>';
-    const soma = decididos ? '<p class="pd-soma">' + [c.aceito ? '<strong>Aceitos:</strong> ' + esc(brlPD(c.va)) : '', c.pendente ? '<strong>A decidir:</strong> ' + esc(brlPD(c.vp)) : '', c.recusado ? '<strong>A devolver:</strong> ' + esc(brlPD(c.vr)) + ' (por fora do painel)' : ''].filter(Boolean).join(' · ') + '</p>' : '';
+    const soma = decididos ? '<p class="pd-soma">' + [c.aceito ? '<strong>Comprados:</strong> ' + esc(brlPD(c.va)) : '', c.pendente ? '<strong>Esperando você:</strong> ' + esc(brlPD(c.vp)) : '', c.recusado ? '<strong>A devolver:</strong> ' + esc(brlPD(c.vr)) + ' (por fora do painel)' : ''].filter(Boolean).join(' · ') + '</p>' : '';
     return '<section class="sc-card rp-card pd-card' + (novo ? ' pd-novo' : '') + '" id="pd-' + p.id + '" aria-label="Pedido ' + p.id + ' com ' + n + ' links">' +
       '<div class="pd-cab"><div><h2>Pedido #' + p.id + '</h2><div class="ml-meta">' + meta + '</div></div><div class="pd-chips">' + chips + '</div></div>' +
-      '<div class="pd-grade"><div class="pd-bloco"><span class="mc-rot">Pessoa</span><span>' + quem + '</span></div><div class="pd-bloco"><span class="mc-rot">Pagamento</span><span>Um pagamento só: ' + esc(brlPD(p.valor_centavos)) + ' (' + esc(ienesPD(p.ienes)) + ')</span></div></div>' +
-      '<div class="pd-links" role="list" aria-label="Links do pedido ' + p.id + '">' + p.links.map((k) => htmlLinkItemPD(p, k)).join('') + '</div>' + soma + dec + htmlAcoesPD(p) + '</section>';
+      '<div class="pd-grade"><div class="pd-bloco"><span class="mc-rot">Pessoa</span><span>' + htmlQuemPD(p) + '</span>' + htmlEditarArrobaPD(p) + '</div><div class="pd-bloco"><span class="mc-rot">Pagamento</span><span>Um pagamento só: ' + esc(brlPD(p.valor_centavos)) + ' (' + esc(ienesPD(p.ienes)) + ')</span></div></div>' +
+      '<div class="pd-links" role="list" aria-label="Links do pedido ' + p.id + '">' + p.links.map((k) => htmlLinkItemPD(p, k)).join('') + '</div>' + soma + htmlAcoesPD(p) + '</section>';
   }
-  function htmlAcoesVariosPD(p) {
+  function htmlAcoesVariosPD(p) {      /* os botões do pedido inteiro (cada link tem a sua barra de passos) */
     const zap = podeZapPD(p); const c = estLinksPD(p); const n = p.links.length;
     const b = (acao, cls, txt) => '<button type="button" class="' + cls + '" data-acao="' + acao + '" data-id="' + p.id + '">' + txt + '</button>';
     let h;
-    if (c.pendente === n) h = b('mc-pd-aceitar', 'g-btn primario', 'ACEITAR OS ' + n + ' LINKS') + b('mc-pd-recusar', 'g-btn cb-perigo', 'RECUSAR OS ' + n + ' LINKS') + (zap ? b('mc-pd-avisar', 'sc-mini', 'Chamar no WhatsApp') : '');
-    else if (c.pendente > 0) h = b('mc-pd-lk-aceitar-resto', 'g-btn primario', c.pendente === 1 ? 'ACEITAR O LINK QUE FALTA' : 'ACEITAR OS ' + c.pendente + ' QUE FALTAM') + (zap ? b('mc-pd-avisar', 'sc-mini', 'Chamar no WhatsApp') : '');
-    else h = (zap ? b('mc-pd-avisar', 'sc-mini', 'Avisar no WhatsApp') : '') + (p.tem_numero ? b('mc-pd-voltar', 'sc-mini', 'Voltar tudo para “a decidir”') : '');
+    if (c.pendente === n) h = b('mc-pd-aceitar', 'g-btn primario', 'MARCAR OS ' + n + ' LINKS COMO COMPRADOS') + b('mc-pd-recusar', 'g-btn cb-perigo', 'CANCELAR OS ' + n + ' LINKS') + (zap ? b('mc-pd-avisar', 'sc-mini', 'Chamar no WhatsApp') : '');
+    else if (c.pendente > 0) h = b('mc-pd-lk-aceitar-resto', 'g-btn primario', c.pendente === 1 ? 'MARCAR O LINK QUE FALTA COMO COMPRADO' : 'MARCAR OS ' + c.pendente + ' QUE FALTAM COMO COMPRADOS') + (zap ? b('mc-pd-avisar', 'sc-mini', 'Chamar no WhatsApp') : '');
+    else h = (zap ? b('mc-pd-avisar', 'sc-mini', 'Avisar no WhatsApp') : '') + (p.tem_numero ? b('mc-pd-voltar', 'sc-mini', 'Voltar tudo para “Solicitado para proxy”') : '');
     return h ? '<div class="pd-acoes">' + h + '</div>' : '';
   }
   function htmlLinksJanPD(p) {      /* a lista dos links dentro das janelas do pedido inteiro */
-    return '<div class="pd-lks">' + p.links.map((k) => '<p class="ml-meta" style="margin:0">Link ' + k.indice + ': ' + htmlLinkPD(k.link) + ' · ' + esc(ienesPD(k.ienes)) + ' · ' + esc(brlPD(k.valor_centavos)) + (k.status !== 'pendente' ? ' · ' + esc(ROT_LK_PD[k.status].toLowerCase()) : '') + '</p>').join('') + '</div>';
+    return '<div class="pd-lks">' + p.links.map((k) => '<p class="ml-meta" style="margin:0">Link ' + k.indice + ': ' + htmlLinkPD(k.link) + ' · ' + esc(ienesPD(k.ienes)) + ' · ' + esc(brlPD(k.valor_centavos)) + (k.status !== 'pendente' ? ' · ' + esc(k.status === 'aceito' ? 'comprado' : 'cancelado') : '') + '</p>').join('') + '</div>';
   }
   function resumoLinkPD(p, k) {      /* o resumo de UM link dentro da janela dele */
     return '<div class="pd-resumo-jan"><p style="margin:0"><strong>@' + esc(p.handle) + '</strong> · pedido #' + p.id + ' · link ' + k.indice + ' de ' + p.links.length + '</p>' +
@@ -10284,28 +10408,28 @@ const NAV = [
   /* abre a janela de UM link; devolve { p, k } ou null (e já avisa) se o link não está mais como a tela mostrava */
   function linkParaJanelaPD(id, ind, esperado) {
     const p = pedidoDoPD(id); const k = linkDoPD(p, ind); if (!p || !k) return null;
-    if (esperado === 'pendente' ? k.status !== 'pendente' : k.status === 'pendente') { toast(MSG_PD.status_mudou); lerPD(); return null; }
+    const ok = esperado === 'pendente' ? k.status === 'pendente' : (esperado === 'decidido' ? k.status !== 'pendente' : (esperado === 'aceitavel' ? k.status !== 'aceito' : k.status !== 'recusado'));      /* aceitavel: pendente ou cancelado; cancelavel: pendente ou comprado */
+    if (!ok) { toast(MSG_PD.status_mudou); lerPD(); return null; }
     return { p, k };
   }
   function pedirAceitarLinkPD(id, ind) {
-    const x = linkParaJanelaPD(id, ind, 'pendente'); if (!x) return; const p = x.p; const k = x.k; const ultimo = estLinksPD(p).pendente === 1;
-    PD.jan = { tipo: 'aceitar-link', id, ind, de: 'pendente', mexeuMsg: false };
-    abrirModal(marcaJanPD('aceitar-link', id, ind) + cabJanPD('Aceitar o link ' + ind + ' do pedido #' + id + '?') + resumoLinkPD(p, k) +
-      '<ul class="at-regras"><li>Só este link passa de “a decidir” para “aceito”. Fica anotado quem aceitou e quando.</li><li>Confirme só depois de comprar (ou ter certeza de que vai comprar) este item na Mercari.</li>' +
-      (ultimo ? '<li>É o último link a decidir: o pedido inteiro passa para “Aceitos”.</li>' : '') +
+    const x = linkParaJanelaPD(id, ind, 'aceitavel'); if (!x) return; const p = x.p; const k = x.k; const reabrir = k.status === 'recusado';
+    PD.jan = { tipo: 'aceitar-link', id, ind, de: k.status, mexeuMsg: false };
+    abrirModal(marcaJanPD('aceitar-link', id, ind) + cabJanPD((reabrir ? 'Reabrir o link ' : 'Marcar o link ') + ind + ' do pedido #' + id + ' como Comprado?') + resumoLinkPD(p, k) +
+      '<ul class="at-regras"><li>Só este link passa para “Comprado”. Fica anotado quem marcou e quando.</li>' + (reabrir ? '<li>O link estava cancelado. Se o valor dele já foi devolvido, o painel não desfaz isso.</li>' : '') + '<li>Confirme só depois de comprar (ou ter certeza de que vai comprar) este item na Mercari.</li>' +
       '<li>Quando terminar de decidir os links, use “Avisar no WhatsApp” no pedido para mandar uma mensagem só.</li></ul>' + erroHtmlPD +
-      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-pd-lk-aceitar-ok">Aceitar o link ' + ind + '</button></div>');
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-pd-lk-aceitar-ok">Marcar o link ' + ind + ' como Comprado</button></div>');
   }
   function pedirRecusarLinkPD(id, ind) {
-    const x = linkParaJanelaPD(id, ind, 'pendente'); if (!x) return; const p = x.p; const k = x.k; const c = estLinksPD(p);
-    PD.jan = { tipo: 'recusar-link', id, ind, de: 'pendente', mexeuMsg: false };
-    abrirModal(marcaJanPD('recusar-link', id, ind) + cabJanPD('Recusar o link ' + ind + ' do pedido #' + id + '?') + resumoLinkPD(p, k) +
-      '<ul class="at-regras"><li>Só este link vai para “recusado”, com o motivo (as outras GOMs veem o motivo).</li><li><strong>O painel não devolve o dinheiro.</strong> Devolva ' + esc(brlPD(k.valor_centavos)) + ' (o valor deste link) por fora do painel e avise a pessoa.</li>' +
-      (c.pendente === 1 ? '<li>É o último link a decidir: o pedido inteiro passa para “' + (c.aceito ? 'Aceitos' : 'Recusados') + '”.</li>' : '') +
+    const x = linkParaJanelaPD(id, ind, 'cancelavel'); if (!x) return; const p = x.p; const k = x.k;
+    PD.jan = { tipo: 'recusar-link', id, ind, de: k.status, mexeuMsg: false };
+    abrirModal(marcaJanPD('recusar-link', id, ind) + cabJanPD('Cancelar o link ' + ind + ' do pedido #' + id + '?') + resumoLinkPD(p, k) +
+      '<ul class="at-regras"><li>Só este link vai para “Cancelado”, com o motivo (as outras GOMs veem o motivo).</li><li><strong>O painel não devolve o dinheiro.</strong> Devolva ' + esc(brlPD(k.valor_centavos)) + ' (o valor deste link) por fora do painel e avise a pessoa.</li>' +
+      (k.status === 'aceito' ? '<li>O link estava “Comprado”: o andamento dele (warehouse, Brasil, GOM) deixa de valer.</li>' : '') +
       '<li>Quando terminar de decidir os links, use “Avisar no WhatsApp” no pedido para mandar uma mensagem só.</li></ul>' +
-      '<div class="cs-campo"><label for="pd-motivo">Motivo da recusa (de 3 a 300 letras)</label><input id="pd-motivo" type="text" maxlength="' + MOTIVO_MAX_PD + '" data-pd="motivo" autocomplete="off" placeholder="Ex.: O anúncio já foi vendido."></div>' +
+      '<div class="cs-campo"><label for="pd-motivo">Motivo do cancelamento (de 3 a 300 letras)</label><input id="pd-motivo" type="text" maxlength="' + MOTIVO_MAX_PD + '" data-pd="motivo" autocomplete="off" placeholder="Ex.: O anúncio já foi vendido."></div>' +
       '<div class="pd-motivos" role="group" aria-label="Motivos prontos">' + MOTIVOS_PD.map((m, i) => '<button type="button" class="sc-mini" data-acao="mc-pd-motivo" data-i="' + i + '">' + esc(m.replace(/\.$/, '')) + '</button>').join('') + '</div>' + erroHtmlPD +
-      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-pd-lk-recusar-ok">Recusar o link ' + ind + '</button></div>');
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-pd-lk-recusar-ok">Cancelar o link ' + ind + '</button></div>');
     const m = $('#pd-motivo'); if (m) m.focus();
   }
   function recusarLinkOkPD() {
@@ -10318,8 +10442,8 @@ const NAV = [
     const x = linkParaJanelaPD(id, ind, 'decidido'); if (!x) return; const p = x.p; const k = x.k;
     if (!p.tem_numero) { toast(MSG_PD.numero_apagado); return; }
     PD.jan = { tipo: 'voltar-link', id, ind, de: k.status, mexeuMsg: false };
-    abrirModal(marcaJanPD('voltar-link', id, ind) + cabJanPD('Voltar o link ' + ind + ' do pedido #' + id + ' para “a decidir”?') + resumoLinkPD(p, k) +
-      '<ul class="at-regras"><li>Use só se clicou sem querer. O link sai de “' + esc(ROT_LK_PD[k.status].toLowerCase() + 's') + '” e volta para “a decidir”.</li><li>Isso fica anotado (quem e quando).</li><li>A mensagem que já foi mandada no WhatsApp não é desfeita' + (k.status === 'recusado' ? ', e o motivo da recusa deste link é apagado' : '') + '.</li></ul>' + erroHtmlPD +
+    abrirModal(marcaJanPD('voltar-link', id, ind) + cabJanPD('Voltar o link ' + ind + ' do pedido #' + id + ' para “Solicitado para proxy”?') + resumoLinkPD(p, k) +
+      '<ul class="at-regras"><li>Use só se clicou sem querer. O link sai de “' + esc(ROT_ETAPA_PD[etapaPD(p, unidadePD(p, ind))]) + '” e volta para “Solicitado para proxy”. O andamento (warehouse, Brasil, GOM) começa de novo.</li><li>Isso fica anotado (quem e quando).</li><li>A mensagem que já foi mandada no WhatsApp não é desfeita' + (k.status === 'recusado' ? ', e o motivo do cancelamento deste link é apagado' : '') + '.</li></ul>' + erroHtmlPD +
       '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-pd-lk-voltar-ok">Voltar o link ' + ind + '</button></div>');
   }
   async function decidirLinkOkPD(tipo, status, motivo) {
@@ -10333,22 +10457,22 @@ const NAV = [
       if (!d || d.ok !== true || typeof d.mudou !== 'boolean' || typeof d.pedido_status !== 'string') { fecharModal(); toast('Não consegui confirmar a mudança. Use “Atualizar” e confira o pedido.'); await lerPD(); return; }
       fecharModal(); await lerPD();
       let t;
-      if (!d.mudou) t = 'O link ' + j.ind + ' do pedido #' + j.id + ' já estava ' + (status === 'pendente' ? 'em “a decidir”' : ROT_LK_PD[status].toLowerCase()) + ' (talvez por outra pessoa).';
-      else if (status === 'aceito') t = 'Link ' + j.ind + ' do pedido #' + j.id + ' aceito.';
-      else if (status === 'recusado') t = 'Link ' + j.ind + ' do pedido #' + j.id + ' recusado. Lembre de devolver ' + brlPD(k.valor_centavos) + ' por fora do painel.';
-      else t = 'Link ' + j.ind + ' do pedido #' + j.id + ' voltou para “a decidir”.';
-      if (d.mudou && status !== 'pendente' && d.pedido_status !== 'pago') t += ' Todos os links foram decididos: o pedido foi para “' + (d.pedido_status === 'aceito' ? 'Aceitos' : 'Recusados') + '”. Use “Avisar no WhatsApp” para avisar a pessoa.';
+      if (!d.mudou) t = 'O link ' + j.ind + ' do pedido #' + j.id + ' já estava ' + (status === 'pendente' ? 'em “Solicitado para proxy”' : (status === 'aceito' ? 'como “Comprado”' : 'cancelado')) + ' (talvez por outra pessoa).';
+      else if (status === 'aceito') t = 'Link ' + j.ind + ' do pedido #' + j.id + ' marcado como Comprado.';
+      else if (status === 'recusado') t = 'Link ' + j.ind + ' do pedido #' + j.id + ' cancelado. Lembre de devolver ' + brlPD(k.valor_centavos) + ' por fora do painel.';
+      else t = 'Link ' + j.ind + ' do pedido #' + j.id + ' voltou para “Solicitado para proxy”.';
+      if (d.mudou && status !== 'pendente' && d.pedido_status !== 'pago') t += ' Todos os links foram decididos. Use “Avisar no WhatsApp” para avisar a pessoa.';
       toast(t);
     } finally { PD.gravando = false; }
   }
-  /* aceitar de uma vez os links que ainda faltam (um por um, no banco: cada um confere que ainda está “a decidir”) */
+  /* marcar como Comprados, de uma vez, os links que ainda faltam (um por um, no banco: cada um confere que ainda está em "Solicitado para proxy") */
   function pedirAceitarRestoPD(id) {
     const p = pedidoDoPD(id); if (!p || !p.links) return; const c = estLinksPD(p);
     if (p.status !== 'pago' || !c.pendente) { toast(MSG_PD.status_mudou); lerPD(); return; }
     PD.jan = { tipo: 'aceitar-resto', id, mexeuMsg: false };
-    abrirModal(marcaJanPD('aceitar-resto', id) + cabJanPD(c.pendente === 1 ? 'Aceitar o link que falta?' : 'Aceitar os ' + c.pendente + ' links que faltam?') + resumoJanPD(p) +
-      '<ul class="at-regras"><li>Vão para “aceito” só os ' + c.pendente + ' ' + (c.pendente === 1 ? 'link que ainda está' : 'links que ainda estão') + ' “a decidir” (' + esc(brlPD(c.vp)) + ' no total). Os que você já decidiu não mudam.</li><li>Fica anotado quem aceitou e quando, link por link.</li><li>Confirme só depois de comprar (ou ter certeza de que vai comprar) esses itens na Mercari.</li></ul>' + erroHtmlPD +
-      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-pd-lk-resto-ok">' + (c.pendente === 1 ? 'Aceitar o link que falta' : 'Aceitar os ' + c.pendente + ' links') + '</button></div>');
+    abrirModal(marcaJanPD('aceitar-resto', id) + cabJanPD(c.pendente === 1 ? 'Marcar o link que falta como Comprado?' : 'Marcar os ' + c.pendente + ' links que faltam como Comprados?') + resumoJanPD(p) +
+      '<ul class="at-regras"><li>Vão para “Comprado” só os ' + c.pendente + ' ' + (c.pendente === 1 ? 'link que ainda está' : 'links que ainda estão') + ' em “Solicitado para proxy” (' + esc(brlPD(c.vp)) + ' no total). Os que você já decidiu não mudam.</li><li>Fica anotado quem marcou e quando, link por link.</li><li>Confirme só depois de comprar (ou ter certeza de que vai comprar) esses itens na Mercari.</li></ul>' + erroHtmlPD +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Voltar</button><button type="button" class="g-btn primario" data-acao="mc-pd-lk-resto-ok">' + (c.pendente === 1 ? 'Marcar o link que falta' : 'Marcar os ' + c.pendente + ' links') + '</button></div>');
   }
   async function aceitarRestoOkPD() {
     const j = janAbertaPD('aceitar-resto'); if (!j || PD.gravando) return;
@@ -10360,13 +10484,104 @@ const NAV = [
       for (let i = 0; i < faltam.length; i++) {
         const r = await rpc('gom_mercari_pedido_link_status', { p_pedido: j.id, p_indice: faltam[i].indice, p_status: 'aceito', p_motivo: null, p_de: 'pendente' });
         const d = r.ok ? r.dados : null;
-        if (!r.ok || !d || d.ok !== true || typeof d.mudou !== 'boolean') {      /* parou no primeiro problema: o que já foi aceito fica aceito, e a lista é lida de novo para mostrar como ficou */
-          fecharModal(); toast((r.ok ? 'Não consegui confirmar a mudança no link ' + faltam[i].indice + '.' : msgPD(r, 'link')) + (feitos ? ' Já foram aceitos ' + feitos + ' de ' + faltam.length + ' links.' : ' Nenhum link foi aceito agora.') + ' Confira o pedido.'); await lerPD(); return;
+        if (!r.ok || !d || d.ok !== true || typeof d.mudou !== 'boolean') {      /* parou no primeiro problema: o que já foi marcado fica marcado, e a lista é lida de novo para mostrar como ficou */
+          fecharModal(); toast((r.ok ? 'Não consegui confirmar a mudança no link ' + faltam[i].indice + '.' : msgPD(r, 'link')) + (feitos ? ' Já foram marcados ' + feitos + ' de ' + faltam.length + ' links.' : ' Nenhum link foi marcado agora.') + ' Confira o pedido.'); await lerPD(); return;
         }
         feitos += 1;
       }
       fecharModal(); await lerPD();
-      toast('Pedido #' + j.id + ': ' + (feitos === 1 ? '1 link aceito' : feitos + ' links aceitos') + '. Todos os links foram decididos: o pedido foi para “Aceitos”. Use “Avisar no WhatsApp” para avisar a pessoa.');
+      toast('Pedido #' + j.id + ': ' + (feitos === 1 ? '1 link marcado' : feitos + ' links marcados') + ' como Comprado. Todos os links foram decididos. Use “Avisar no WhatsApp” para avisar a pessoa.');
+    } finally { PD.gravando = false; }
+  }
+
+  /* ================= o PASSO de cada item (Chegou na warehouse, Enviado Brasil, Chegou na GOM) e EDITAR link e @ (SQL 42) ================= */
+  function etapaClicadaPD(id, ind, alvo) {
+    const p = pedidoDoPD(id); if (!p) return;
+    const multi = !!p.links; const i = multi ? ind : 1; const u = unidadePD(p, i);
+    if (!u) { toast(MSG_PD.link_inexistente); lerPD(); return; }
+    const et = etapaPD(p, u); if (alvo === et) return;
+    if (alvo === 'solicitado_proxy') { if (multi) pedirVoltarLinkPD(id, i); else pedirVoltarPD(id); return; }
+    if (alvo === 'comprado' && (et === 'solicitado_proxy' || et === 'cancelado')) { if (multi) pedirAceitarLinkPD(id, i); else pedirAceitarPD(id); return; }
+    if (et === 'solicitado_proxy' || et === 'cancelado') { toast('Marque como “Comprado” antes de passar para “' + ROT_ETAPA_PD[alvo] + '”.'); return; }
+    if (PD.sem42) { toast(MSG_PD.sem42); return; }
+    mudarAndamentoPD(id, i, alvo, et);
+  }
+  function cancelarClicadoPD(id, ind) {
+    const p = pedidoDoPD(id); if (!p) return;
+    if (p.links) pedirRecusarLinkPD(id, ind); else pedirRecusarPD(id);
+  }
+  async function mudarAndamentoPD(id, ind, para, de) {
+    if (PD.gravando) return;
+    const p = pedidoDoPD(id); if (!p) return;
+    PD.gravando = true;      /* até o banco responder, outros cliques nos passos são ignorados */
+    try {
+      const r = await rpc('gom_mercari_pedido_andamento', { p_pedido: id, p_indice: ind, p_para: para, p_de: de });
+      if (!r.ok) { toast(msgPD(r, 'sql42')); await lerPD(); return; }
+      const d = r.dados;
+      if (!d || d.ok !== true || typeof d.mudou !== 'boolean') { toast('Não consegui confirmar a mudança. Use “Atualizar” e confira o pedido.'); await lerPD(); return; }
+      await lerPD();
+      const quem = (p.links ? 'Link ' + ind + ' do pedido #' + id : 'Pedido #' + id);
+      toast(d.mudou ? quem + ': agora está em “' + ROT_ETAPA_PD[para] + '”.' : quem + ' já estava em “' + ROT_ETAPA_PD[para] + '” (talvez por outra pessoa).');
+    } finally { PD.gravando = false; }
+  }
+  /* editar o link de UM item (o valor pago e os ienes não mudam) */
+  function pedirEditarLinkPD(id, ind) {
+    const p = pedidoDoPD(id); if (!p) return;
+    const multi = !!p.links; const i = multi ? ind : 1; const u = unidadePD(p, i);
+    if (!u) { toast(MSG_PD.link_inexistente); lerPD(); return; }
+    if (etapaPD(p, u) === 'cancelado') { toast(MSG_PD.item_cancelado); return; }
+    PD.jan = { tipo: 'editar-link', id, ind: i, de: u.link };
+    abrirModal(marcaJanPD('editar-link', id, i) + cabJanPD(multi ? 'Editar o link ' + i + ' do pedido #' + id : 'Editar o link do pedido #' + id) +
+      '<div class="pd-resumo-jan"><p style="margin:0"><strong>@' + esc(p.handle) + '</strong> · pedido #' + id + (multi ? ' · link ' + i + ' de ' + p.links.length : '') + '</p>' +
+      '<p style="margin:0">' + esc(ienesPD(u.ienes)) + ' · <strong>' + esc(brlPD(u.valor)) + '</strong> (valor pago: não muda)</p><div class="pd-anuncio">' + htmlFotoPD(u.link, true) + '<p class="ml-meta" style="margin:0">Link de agora: ' + htmlLinkPD(u.link) + '</p></div></div>' +
+      '<div class="cs-campo"><label for="pd-link-novo">Link certo do anúncio na Mercari</label><input id="pd-link-novo" type="text" maxlength="200" data-pd="link" placeholder="https://jp.mercari.com/item/m…" autocomplete="off" value="' + esc(u.link) + '"></div>' +
+      '<ul class="at-regras"><li>Troque só para corrigir um link errado do MESMO item: o valor pago e os ienes não mudam.</li><li>O link de agora não fica guardado em nenhum lugar depois da troca. Se precisar dele, copie antes.</li><li>Formato: https://jp.mercari.com/item/m… (ou /shops/product/…), sem nada depois do código.</li><li>Fica anotado quem trocou e quando (o link não vai para o registro).</li></ul>' + erroHtmlPD +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-pd-editar-link-ok">Salvar link</button></div>');
+    const f = $('#pd-link-novo'); if (f) { f.focus(); try { f.select(); } catch (e) { /* ignora */ } }
+  }
+  async function editarLinkOkPD() {
+    const j = janAbertaPD('editar-link'); if (!j || PD.gravando) return;
+    const p = pedidoDoPD(j.id); const u = p ? unidadePD(p, j.ind) : null; if (!p || !u) { fecharModal(); toast(MSG_PD.pedido_inexistente); return; }
+    const novo = valorMC('pd-link-novo').trim();
+    if (!linkOkPD(novo)) { const m = $('#pd-link-novo'); if (m) m.setAttribute('aria-invalid', 'true'); return erroJanPD(MSG_PD.link_invalido); }
+    if (novo === u.link) { fecharModal(); return toast('Esse já é o link do pedido #' + j.id + (p.links ? ' (link ' + j.ind + ')' : '') + '.'); }
+    if (p.links && p.links.some((k) => k.indice !== j.ind && k.link === novo)) return erroJanPD(MSG_PD.link_repetido);
+    PD.gravando = true; travarJanPD(true);
+    try {
+      const r = await rpc('gom_mercari_pedido_link_editar', { p_pedido: j.id, p_indice: j.ind, p_link: novo, p_de: j.de });
+      if (!r.ok) { falhaJanPD(r, 'sql42'); return; }
+      const d = r.dados;
+      if (!d || d.ok !== true || typeof d.mudou !== 'boolean') { fecharModal(); toast('Não consegui confirmar a mudança. Use “Atualizar” e confira o pedido.'); await lerPD(); return; }
+      fecharModal(); await lerPD();
+      toast(d.mudou ? 'Link trocado no pedido #' + j.id + (p.links ? ' (link ' + j.ind + ')' : '') + '.' : 'Esse já era o link do pedido #' + j.id + (p.links ? ' (link ' + j.ind + ')' : '') + '.');
+    } finally { PD.gravando = false; }
+  }
+  /* editar o @ de quem fez o pedido (vale para o pedido inteiro) */
+  function pedirEditarArrobaPD(id) {
+    const p = pedidoDoPD(id); if (!p) return;
+    PD.jan = { tipo: 'editar-handle', id, de: p.handle };
+    abrirModal(marcaJanPD('editar-handle', id) + cabJanPD('Editar o @ do pedido #' + id) +
+      '<div class="pd-resumo-jan"><p style="margin:0"><strong>@' + esc(p.handle) + '</strong> · ' + esc(ienesPD(p.ienes)) + ' · <strong>' + esc(brlPD(p.valor_centavos)) + '</strong></p><p class="ml-meta" style="margin:0">' + (p.whatsapp_final ? 'final ' + esc(p.whatsapp_final) + ' · ' : '') + 'pago ' + esc(quandoRel(p.pago_em)) + '</p></div>' +
+      '<div class="cs-campo"><label for="pd-handle-novo">@ certo da pessoa</label><input id="pd-handle-novo" type="text" maxlength="41" data-pd="handle" placeholder="@fulana" autocomplete="off" value="@' + esc(p.handle) + '"></div>' +
+      '<ul class="at-regras"><li>Troque só para corrigir um @ digitado errado. Vale para o pedido inteiro' + (p.links ? ' (os ' + p.links.length + ' links)' : '') + '.</li><li>O WhatsApp e o valor pago não mudam.</li><li>Fica anotado quem trocou e quando.</li></ul>' + erroHtmlPD +
+      '<div class="g-acoes"><button type="button" class="g-btn" data-acao="fechar">Cancelar</button><button type="button" class="g-btn primario" data-acao="mc-pd-editar-handle-ok">Salvar @</button></div>');
+    const f = $('#pd-handle-novo'); if (f) { f.focus(); try { f.select(); } catch (e) { /* ignora */ } }
+  }
+  async function editarArrobaOkPD() {
+    const j = janAbertaPD('editar-handle'); if (!j || PD.gravando) return;
+    const p = pedidoDoPD(j.id); if (!p) { fecharModal(); toast(MSG_PD.pedido_inexistente); return; }
+    const h = normHandleSC(valorMC('pd-handle-novo'));
+    if (!h) { const m = $('#pd-handle-novo'); if (m) m.setAttribute('aria-invalid', 'true'); return erroJanPD(MSG_PD.handle_vazio); }
+    if (!HANDLE_MC.test(h)) { const m = $('#pd-handle-novo'); if (m) m.setAttribute('aria-invalid', 'true'); return erroJanPD(MSG_PD.handle_invalido); }
+    if (h === p.handle) { fecharModal(); return toast('Esse já é o @ do pedido #' + j.id + '.'); }
+    PD.gravando = true; travarJanPD(true);
+    try {
+      const r = await rpc('gom_mercari_pedido_handle_editar', { p_pedido: j.id, p_handle: h, p_de: j.de });
+      if (!r.ok) { falhaJanPD(r, 'sql42'); return; }
+      const d = r.dados;
+      if (!d || d.ok !== true || typeof d.mudou !== 'boolean') { fecharModal(); toast('Não consegui confirmar a mudança. Use “Atualizar” e confira o pedido.'); await lerPD(); return; }
+      fecharModal(); await lerPD();
+      toast(d.mudou ? 'Pedido #' + j.id + ': o @ agora é @' + h + '.' : 'Esse já era o @ do pedido #' + j.id + '.');
     } finally { PD.gravando = false; }
   }
 
@@ -10379,6 +10594,12 @@ const NAV = [
     switch (acao) {
       case 'mc-pd-aba': { const k = a.getAttribute('data-aba'); if (ABAS_PD.some((x) => x[0] === k)) { PD.filtro = k; PD.limite = POR_PAGINA_PD; const ab = $('#pd-abas'); if (ab) ab.innerHTML = htmlAbasPD(); desenharListaPD(); } return true; }
       case 'mc-pd-mais': PD.limite += POR_PAGINA_PD; desenharListaPD(); return true;
+      case 'mc-pd-etapa': { const razao = a.getAttribute('data-razao'); if (razao) { toast(razao); return true; } if (!PD.gravando) etapaClicadaPD(id, ind, a.getAttribute('data-et') || ''); return true; }
+      case 'mc-pd-cancelar': if (!PD.gravando) cancelarClicadoPD(id, ind); return true;
+      case 'mc-pd-editar-link': pedirEditarLinkPD(id, ind); return true;
+      case 'mc-pd-editar-link-ok': editarLinkOkPD(); return true;
+      case 'mc-pd-editar-handle': pedirEditarArrobaPD(id); return true;
+      case 'mc-pd-editar-handle-ok': editarArrobaOkPD(); return true;
       case 'mc-pd-aceitar': pedirAceitarPD(id); return true;
       case 'mc-pd-aceitar-ok': aceitarOkPD(a.getAttribute('data-zap') === '1'); return true;
       case 'mc-pd-recusar': pedirRecusarPD(id); return true;
@@ -10408,9 +10629,10 @@ const NAV = [
   });
   document.addEventListener('keydown', (e) => {
     const t = e.target; if (!t || !t.getAttribute) return; const k = t.getAttribute('data-pd');
-    if (e.key === 'Enter' && k === 'motivo') e.preventDefault();      /* Enter no motivo não recusa sozinho: recusar é sempre um clique */
+    if (e.key === 'Enter' && k === 'motivo') e.preventDefault();      /* Enter no motivo não cancela sozinho: cancelar é sempre um clique */
+    if (e.key === 'Enter' && (k === 'link' || k === 'handle')) { e.preventDefault(); const b = $('.fundo-modal .g-btn.primario'); if (b && !b.disabled) b.click(); }      /* Enter no campo de editar salva */
   });
-  Object.assign(window.__real, { PD, normDadosPD, normPedidoPD, filtradosPD, ordenarPD, msgAceitoPD, msgRecusadoPD, msgChamarPD, erroMotivoPD, urlZapPD, limparMotivoPD, contagemPD, linkOkPD, normLinksPD, estLinksPD, msgMistoPD, msgDoStatusPD });      /* ganchos de leitura para os testes */
+  Object.assign(window.__real, { PD, normDadosPD, normPedidoPD, filtradosPD, ordenarPD, msgAceitoPD, msgRecusadoPD, msgChamarPD, erroMotivoPD, urlZapPD, limparMotivoPD, contagemPD, linkOkPD, normLinksPD, estLinksPD, msgMistoPD, msgDoStatusPD, normAndamentoPD, etapaPD, etapasPD, unidadesPD, contagemEtapasPD });      /* ganchos de leitura para os testes */
 
   window.__ir = ir; window.__rota = () => ROTA;
 
