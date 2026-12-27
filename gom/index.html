@@ -2190,7 +2190,7 @@ const NAV = [
   }
   /* "Ver como ADM" (l4_acessos.js): enquanto VC existe, a página só olha. Só passam estas funções do banco, que apenas leem e não gravam nada; todo o resto é recusado aqui, antes de sair para a rede. */
   let VC = null;
-  const LEITURAS_VC = new Set(['gom_comprovantes', 'gom_cobranca_lotes_resumo', 'gom_cobranca_lote_detalhe', 'gom_cobranca_links_abertos', 'gom_fotos_pobs', 'gom_fotos_cegs_lista', 'gom_repasse_foto', 'gom_repasses_liberado_ver', 'gom_mercari_listar', 'gom_mercari_pedidos_listar', 'gom_mercari_valores_listar', 'gom_mercari_pedidos_links_listar', 'gom_mercari_pedidos_andamento_listar']);
+  const LEITURAS_VC = new Set(['gom_comprovantes', 'gom_cobranca_lotes_resumo', 'gom_cobranca_lote_detalhe', 'gom_cobranca_links_abertos', 'gom_fotos_pobs', 'gom_fotos_cegs_lista', 'gom_repasse_foto', 'gom_repasses_liberado_ver', 'gom_mercari_listar', 'gom_mercari_pedidos_listar', 'gom_mercari_valores_listar', 'gom_mercari_pedidos_links_listar', 'gom_mercari_pedidos_andamento_listar', 'gom_mercari_pedidos_comprovantes']);
   async function rpc(nome, args) {
     if (!SB) return { ok: false, msg: 'O banco não está conectado nesta página.' };
     if (VC && !LEITURAS_VC.has(nome)) return { ok: false, erro: { message: 'ver_como' }, msg: MSG_RPC.ver_como };
@@ -9864,7 +9864,7 @@ const NAV = [
   const LINK_OK_PD = /^https:\/\/jp\.mercari\.com\/(item\/m[0-9]{6,15}|shops\/product\/[A-Za-z0-9]{10,40})$/;      /* o mesmo formato que o banco aceita */
   const SUB_SETS_MC = 'Sets da caixa Mercari: itens numerados com a claim de cada um (@, nome e final do telefone), o ID do pedido, o link do anúncio, a foto do anúncio, a foto da warehouse e o status. Os sets mais novos aparecem primeiro.';
   const SUB_PEDIDOS_PD = 'Pedidos que as pessoas pagaram direto pela calculadora do site. Você compra o item na Mercari e marca “Comprado” aqui (ou cancela, com o motivo). Depois o item segue pelos mesmos passos do set: Chegou na warehouse, Enviado Brasil e Chegou na GOM. Os mais antigos esperando você aparecem primeiro.';
-  const PD = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'solicitado_proxy', busca: '', limite: POR_PAGINA_PD, tBusca: 0, tAuto: 0, jan: null, gravando: false, sem41: false, sem42: false };
+  const PD = { dados: null, erro: '', semBanco: false, token: 0, filtro: 'solicitado_proxy', busca: '', limite: POR_PAGINA_PD, tBusca: 0, tAuto: 0, jan: null, gravando: false, sem41: false, sem42: false, semCp: false, erroCp: '' };
   const MSG_PD = {
     pedido_inexistente: 'Esse pedido não existe mais. A lista foi atualizada.',
     pedido_nao_pago: 'Esse pedido ainda não foi pago, então não dá para mexer nele.',
@@ -9879,6 +9879,8 @@ const NAV = [
     link_inexistente: 'Esse link não existe mais neste pedido. A lista foi atualizada.',
     sem41: 'Falta instalar no banco a parte dos pedidos com vários links (o SQL 41). Depois de instalar, use “Atualizar”.',
     sem42: 'Falta instalar no banco a parte dos status e de editar os pedidos (o SQL 42). Depois de instalar, use “Atualizar”.',
+    semCp: 'Falta instalar no banco a parte do comprovante de pagamento (o SQL 42 atualizado). Depois de instalar, use “Atualizar”.',
+    erroCp: 'Não consegui ler os comprovantes de pagamento agora. Use “Atualizar”.',
     nao_aceito: 'Esse item não está mais como “Comprado”. A lista foi atualizada: confira antes de mudar.',
     link_invalido: 'O link precisa ser de um anúncio da Mercari, no formato https://jp.mercari.com/item/m… (ou /shops/product/…), sem nada depois do código.',
     link_repetido: 'Esse link já está em outro item deste pedido.',
@@ -9953,9 +9955,21 @@ const NAV = [
     }
     return mapa;
   }
+  /* o comprovante de cada pedido pago (SQL 42): { pedidos: { "<id>": { recibo, transacao, em } } } vira { "<id>": { recibo, transacao } } ('' quando não tem ou não passou na conferência). null se o formato não é o esperado.
+     O endereço do recibo só vira link se passar de novo na mesma conferência da aba Comprovantes (https, sem espaço, aspas, < > ou barra invertida). */
+  function normComprovantesPD(dc) {
+    if (!dc || typeof dc !== 'object' || !dc.pedidos || typeof dc.pedidos !== 'object' || Array.isArray(dc.pedidos)) return null;
+    const mapa = {}; const ids = Object.keys(dc.pedidos);
+    for (let i = 0; i < ids.length; i++) {
+      const x = dc.pedidos[ids[i]]; if (!/^[1-9]\d{0,15}$/.test(ids[i]) || !x || typeof x !== 'object' || Array.isArray(x)) return null;
+      mapa[ids[i]] = { recibo: reciboOkCP(x.recibo) ? x.recibo : '', transacao: typeof x.transacao === 'string' && /^[A-Za-z0-9._:-]{1,80}$/.test(x.transacao) ? x.transacao : '' };
+    }
+    return mapa;
+  }
   /* dl: o que o banco respondeu em gom_mercari_pedidos_links_listar (ou null/undefined se ele ainda não existe). Pedido que não tem links nessa lista é pedido de 1 link.
-     da: o que o banco respondeu em gom_mercari_pedidos_andamento_listar (ou null/undefined se o SQL 42 ainda não foi instalado: aí ninguém passa de "Comprado"). */
-  function normDadosPD(d, dl, da) {
+     da: o que o banco respondeu em gom_mercari_pedidos_andamento_listar (ou null/undefined se o SQL 42 ainda não foi instalado: aí ninguém passa de "Comprado").
+   cp: o resultado de normComprovantesPD (ou null se ainda não existe ou não deu para ler: aí o pedido mostra o aviso no lugar do comprovante). */
+  function normDadosPD(d, dl, da, cp) {
     if (!d || typeof d !== 'object' || !Array.isArray(d.pedidos) || !d.contagens || typeof d.contagens !== 'object') return null;
     let mapa = null; let andMapa = null;
     if (dl !== undefined && dl !== null) { if (typeof dl !== 'object' || !dl.pedidos || typeof dl.pedidos !== 'object' || Array.isArray(dl.pedidos)) return null; mapa = dl.pedidos; }
@@ -9965,6 +9979,7 @@ const NAV = [
       const n = normPedidoPD(p); if (!n) return null; const arr = mapa ? mapa[String(n.id)] : undefined;
       let r = n; if (arr !== undefined) { const links = normLinksPD(arr, n); if (!links) return null; r = Object.assign(n, { links }); }
       r.and = (andMapa && andMapa[String(n.id)]) || {};
+      r.cp = (cp && cp[String(n.id)]) || { recibo: '', transacao: '' };
       return r;
     });
     const ok = lista.filter(Boolean);
@@ -9974,15 +9989,19 @@ const NAV = [
     const t = ++PD.token;
     const r = await rpc('gom_mercari_pedidos_listar');
     const rl = r.ok ? await rpc('gom_mercari_pedidos_links_listar') : null;      /* os links vêm DEPOIS da lista: todo pedido de vários links que está na lista já tinha os links gravados antes */
-    const ra = r.ok ? await rpc('gom_mercari_pedidos_andamento_listar') : null;      /* o andamento vem por último (só vale o que ainda bate com a decisão de cada item) */
+    const ra = r.ok ? await rpc('gom_mercari_pedidos_andamento_listar') : null;      /* o andamento vem depois dos links (só vale o que ainda bate com a decisão de cada item) */
+    const rc = r.ok ? await rpc('gom_mercari_pedidos_comprovantes') : null;      /* o comprovante vem por último: todo pedido pago da lista já tinha o pagamento confirmado antes. Se esta leitura falhar, os pedidos aparecem do mesmo jeito, com um aviso no lugar do comprovante. */
     if (t !== PD.token) return null;      /* saiu uma leitura mais nova depois desta: só a mais nova vale (e só ela avisa) */
     if (r.ok && !rl.ok && !semBancoMC(rl)) { PD.semBanco = false; PD.erro = rl.msg || 'Não consegui ler os links dos pedidos agora.'; }
     else if (r.ok && !ra.ok && !semBancoMC(ra)) { PD.semBanco = false; PD.erro = ra.msg || 'Não consegui ler o andamento dos pedidos agora.'; }
     else if (r.ok) {
       const sem41 = !rl.ok;      /* sem a função do SQL 41, todo pedido é de 1 link */
       const sem42 = !ra.ok;      /* sem a função do SQL 42, nenhum pedido passa de "Comprado" */
-      const d = normDadosPD(r.dados, sem41 ? null : rl.dados, sem42 ? null : ra.dados);
-      if (d) { const antes = PD.dados; PD.dados = d; PD.erro = ''; PD.semBanco = false; PD.sem41 = sem41; PD.sem42 = sem42; avisarNovosPD(antes, d); }
+      const semCp = !rc.ok && semBancoMC(rc);      /* sem a função nova do SQL 42, o pedido mostra "falta instalar" no lugar do comprovante */
+      const cpMapa = rc.ok ? normComprovantesPD(rc.dados) : null;
+      const erroCp = semCp ? '' : (rc.ok ? (cpMapa ? '' : MSG_PD.erroCp) : MSG_PD.erroCp);
+      const d = normDadosPD(r.dados, sem41 ? null : rl.dados, sem42 ? null : ra.dados, cpMapa);
+      if (d) { const antes = PD.dados; PD.dados = d; PD.erro = ''; PD.semBanco = false; PD.sem41 = sem41; PD.sem42 = sem42; PD.semCp = semCp; PD.erroCp = erroCp; avisarNovosPD(antes, d); }
       else { PD.semBanco = false; PD.erro = 'O banco respondeu algo que não entendi.'; }
     } else { PD.semBanco = semBancoMC(r); PD.erro = PD.semBanco ? '' : (r.msg || 'Não consegui ler os pedidos agora.'); }
     if ($('#mc-main')) desenharPD();
@@ -10006,7 +10025,7 @@ const NAV = [
   document.addEventListener('visibilitychange', () => { if (!document.hidden && $('#mc-main') && !$('.fundo-modal') && !PD.gravando) lerPD(); });
   function limparPD() {      /* ao sair: nada daqui fica na memória da página (o WhatsApp completo nunca chegou a ficar) */
     pararAutoPD(); clearTimeout(PD.tBusca);
-    PD.dados = null; PD.erro = ''; PD.semBanco = false; PD.token++; PD.filtro = 'solicitado_proxy'; PD.busca = ''; PD.limite = POR_PAGINA_PD; PD.jan = null; PD.gravando = false; PD.sem41 = false; PD.sem42 = false;
+    PD.dados = null; PD.erro = ''; PD.semBanco = false; PD.token++; PD.filtro = 'solicitado_proxy'; PD.busca = ''; PD.limite = POR_PAGINA_PD; PD.jan = null; PD.gravando = false; PD.sem41 = false; PD.sem42 = false; PD.semCp = false; PD.erroCp = '';
   }
 
   /* ---- a tela (dentro da aba Mercari, ao lado dos Sets) ---- */
@@ -10035,6 +10054,8 @@ const NAV = [
     if (PD.erro) h += '<div class="sc-nota warn">' + esc(PD.erro) + ' Estes dados podem estar desatualizados: use “Atualizar”.</div>';
     h += '<div class="sc-nota">Aqui ficam os pedidos que a pessoa pagou direto pela calculadora do site. Só aparecem depois que o pagamento é confirmado. Os status são os mesmos do set: o pedido novo chega em “Solicitado para proxy”; compre o item na Mercari e clique em “Comprado”; depois marque “Chegou na warehouse”, “Enviado Brasil” e “Chegou na GOM”. Se não der para comprar, clique em “Cancelar” (com o motivo) e devolva o valor por fora do painel. Pedido com vários links: cada link anda sozinho, e você devolve só o valor dos links cancelados. Pagamento imediato: não tem prazo nem multa. A tela se atualiza sozinha a cada 1 minuto.</div>';
     if (PD.sem42) h += '<div class="sc-nota warn" id="pd-sem42">' + esc(MSG_PD.sem42) + ' Enquanto isso, o pedido só passa por “Solicitado para proxy”, “Comprado” e “Cancelado”.</div>';
+    if (PD.semCp && !PD.sem42) h += '<div class="sc-nota warn" id="pd-semcp">' + esc(MSG_PD.semCp) + '</div>';
+    if (PD.erroCp) h += '<div class="sc-nota warn" id="pd-errocp">' + esc(PD.erroCp) + '</div>';
     if (c.aguardando > 0) h += '<div class="sc-nota" id="pd-aguardando">' + esc(c.aguardando === 1 ? '1 pessoa começou um pedido nos últimos 2 dias e ainda não pagou.' : milhar(c.aguardando) + ' pessoas começaram um pedido nos últimos 2 dias e ainda não pagaram.') + ' Esses só aparecem aqui depois do pagamento.</div>';
     if (!d.pode_ver_numero) h += '<div class="sc-nota warn" id="pd-sem-zap">Você não tem a permissão “Ver número completo”: dá para ver o final do telefone, mas não dá para abrir o WhatsApp daqui. Peça a permissão para a administradora.</div>';
     if (d.ignorados > 0) h += '<div class="sc-nota warn" id="pd-ignorados">' + esc(plm(d.ignorados, 'pedido veio', 'pedidos vieram')) + ' num formato que não entendi e não aparece aqui. Avise quem cuida do sistema.</div>';
@@ -10154,6 +10175,15 @@ const NAV = [
   const htmlEditarLinkPD = (p, u) => (etapaPD(p, u) === 'cancelado' ? '' : '<button type="button" class="sc-mini" data-acao="mc-pd-editar-link" data-id="' + p.id + '" data-ind="' + (p.links ? u.ind : 0) + '">Editar link</button>');
 
   /* ---- o cartão de cada pedido ---- */
+  /* o bloco "Comprovante de pagamento" do pedido (os dois cartões usam): o recibo que a InfinitePay mandou na confirmação do pagamento */
+  function htmlComprovantePD(p) {
+    const c = p.cp || { recibo: '', transacao: '' }; let corpo;
+    if (PD.semCp) corpo = '<span class="ml-meta">Ainda não dá para mostrar: falta instalar o SQL 42 atualizado no banco.</span>';
+    else if (PD.erroCp) corpo = '<span class="ml-meta">Não consegui ler agora. Use “Atualizar”.</span>';
+    else corpo = (c.recibo ? '<a class="g-btn" href="' + esc(c.recibo) + '" target="_blank" rel="noopener noreferrer" aria-label="Abrir o comprovante de pagamento do pedido ' + p.id + ' (abre em outra aba)">Abrir comprovante</a>' : '<span class="cp-sem">Sem comprovante registrado</span>') +
+      (c.transacao ? '<span class="ml-meta">Transação: ' + esc(c.transacao) + '</span>' : '');
+    return '<div class="pd-bloco" data-bloco="comprovante"><span class="mc-rot">Comprovante de pagamento</span>' + corpo + '</div>';
+  }
   function htmlPedidoPD(p) {
     if (p.links) return htmlPedidoVariosPD(p);
     const u = unidadesPD(p)[0]; const novo = p.status === 'pago';
@@ -10161,7 +10191,7 @@ const NAV = [
     const meta = 'Pago ' + esc(quandoRel(p.pago_em));
     return '<section class="sc-card rp-card pd-card' + (novo ? ' pd-novo' : '') + '" id="pd-' + p.id + '" aria-label="Pedido ' + p.id + '">' +
       '<div class="pd-cab"><div><h2>Pedido #' + p.id + '</h2><div class="ml-meta">' + meta + '</div></div><div class="pd-chips">' + chips + '</div></div>' +
-      '<div class="pd-grade"><div class="pd-bloco"><span class="mc-rot">Pessoa</span><span>' + htmlQuemPD(p) + '</span>' + htmlEditarArrobaPD(p) + '</div><div class="pd-bloco"><span class="mc-rot">Anúncio na Mercari</span>' + htmlAnuncioPD(p.link) + htmlEditarLinkPD(p, u) + '</div></div>' +
+      '<div class="pd-grade"><div class="pd-bloco"><span class="mc-rot">Pessoa</span><span>' + htmlQuemPD(p) + '</span>' + htmlEditarArrobaPD(p) + '</div><div class="pd-bloco"><span class="mc-rot">Anúncio na Mercari</span>' + htmlAnuncioPD(p.link) + htmlEditarLinkPD(p, u) + '</div>' + htmlComprovantePD(p) + '</div>' +
       htmlPassosPD(p, u) + htmlInfoUnidadePD(p, u) + htmlAcoesPD(p) + '</section>';
   }
   function htmlAcoesPD(p) {
@@ -10386,7 +10416,7 @@ const NAV = [
     const soma = decididos ? '<p class="pd-soma">' + [c.aceito ? '<strong>Comprados:</strong> ' + esc(brlPD(c.va)) : '', c.pendente ? '<strong>Esperando você:</strong> ' + esc(brlPD(c.vp)) : '', c.recusado ? '<strong>A devolver:</strong> ' + esc(brlPD(c.vr)) + ' (por fora do painel)' : ''].filter(Boolean).join(' · ') + '</p>' : '';
     return '<section class="sc-card rp-card pd-card' + (novo ? ' pd-novo' : '') + '" id="pd-' + p.id + '" aria-label="Pedido ' + p.id + ' com ' + n + ' links">' +
       '<div class="pd-cab"><div><h2>Pedido #' + p.id + '</h2><div class="ml-meta">' + meta + '</div></div><div class="pd-chips">' + chips + '</div></div>' +
-      '<div class="pd-grade"><div class="pd-bloco"><span class="mc-rot">Pessoa</span><span>' + htmlQuemPD(p) + '</span>' + htmlEditarArrobaPD(p) + '</div><div class="pd-bloco"><span class="mc-rot">Pagamento</span><span>Um pagamento só: ' + esc(brlPD(p.valor_centavos)) + ' (' + esc(ienesPD(p.ienes)) + ')</span></div></div>' +
+      '<div class="pd-grade"><div class="pd-bloco"><span class="mc-rot">Pessoa</span><span>' + htmlQuemPD(p) + '</span>' + htmlEditarArrobaPD(p) + '</div><div class="pd-bloco"><span class="mc-rot">Pagamento</span><span>Um pagamento só: ' + esc(brlPD(p.valor_centavos)) + ' (' + esc(ienesPD(p.ienes)) + ')</span></div>' + htmlComprovantePD(p) + '</div>' +
       '<div class="pd-links" role="list" aria-label="Links do pedido ' + p.id + '">' + p.links.map((k) => htmlLinkItemPD(p, k)).join('') + '</div>' + soma + htmlAcoesPD(p) + '</section>';
   }
   function htmlAcoesVariosPD(p) {      /* os botões do pedido inteiro (cada link tem a sua barra de passos) */
